@@ -2,8 +2,8 @@ import Header from '../components/Header';
 import Hero from '../components/Hero';
 import ProductCategories from '../components/ProductCategories';
 import Products from '../components/Products';
-import Menu from '../components/Menu';
 import Services from '../components/Services';
+import Subscription from '../components/Subscription';
 import About from '../components/About';
 import Testimonials from '../components/Testimonials';
 import Contact from '../components/Contact';
@@ -19,8 +19,8 @@ export default function HomePage() {
         <Hero />
         <ProductCategories />
         <Products />
-        <Menu />
         <Services />
+        <Subscription />
         <About />
         <Testimonials />
         <Contact />

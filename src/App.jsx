@@ -49,18 +49,12 @@ function App() {
           <Route path="/product/:id" element={<ProductDetailsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/cart" element={
-            <ProtectedRoute><CartPage /></ProtectedRoute>
-          } />
-          <Route path="/checkout" element={
-            <ProtectedRoute><CheckoutPage /></ProtectedRoute>
-          } />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/dashboard" element={
             <ProtectedRoute><DashboardPage /></ProtectedRoute>
           } />
-          <Route path="/order-confirmation/:id" element={
-            <ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>
-          } />
+          <Route path="/order-confirmation/:id" element={<OrderConfirmationPage />} />
           <Route path="/admin/*" element={
             <AdminRoute><AdminDashboardPage /></AdminRoute>
           } />

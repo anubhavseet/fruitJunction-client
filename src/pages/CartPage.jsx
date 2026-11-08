@@ -12,6 +12,12 @@ export default function CartPage() {
   const deliveryFee = totalAmount > 299 || totalAmount === 0 ? 0 : 40;
   const finalTotal = totalAmount + deliveryFee;
 
+  const subtotalBeforeDiscount = items.reduce(
+    (sum, item) => sum + (Number(item.product?.price || item.price || 0) * item.quantity),
+    0
+  );
+  const totalSavings = Math.max(0, subtotalBeforeDiscount - totalAmount);
+
   return (
     <div className="cart-page-wrapper">
       <Header />
@@ -102,8 +108,8 @@ export default function CartPage() {
                     <span className="qty-val">{item.quantity}</span>
                     <button
                       className="qty-btn"
-                      disabled={loading}
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      disabled={loading || item.quantity >= 20}
+                      onClick={() => updateQuantity(item.id, Math.min(20, item.quantity + 1))}
                       aria-label="Increase quantity"
                     >
                       <Plus size={14} />
@@ -137,7 +143,19 @@ export default function CartPage() {
                 <h2 className="summary-title">Order Summary</h2>
 
                 <div className="summary-row">
-                  <span>Items Subtotal</span>
+                  <span>Subtotal (Before Discount)</span>
+                  <span className="font-semibold text-gray-800">₹{subtotalBeforeDiscount.toFixed(2)}</span>
+                </div>
+
+                {totalSavings > 0 && (
+                  <div className="summary-row" style={{ color: '#16a34a' }}>
+                    <span>Discounts / Savings</span>
+                    <span className="font-semibold">-₹{totalSavings.toFixed(2)}</span>
+                  </div>
+                )}
+
+                <div className="summary-row">
+                  <span>Subtotal (After Discount)</span>
                   <span className="font-semibold text-gray-800">₹{Number(totalAmount || 0).toFixed(2)}</span>
                 </div>
 
@@ -161,7 +179,7 @@ export default function CartPage() {
                 <div className="summary-divider"></div>
 
                 <div className="summary-total-row">
-                  <span className="total-label">Total</span>
+                  <span className="total-label">Total to Pay</span>
                   <span className="total-amount-val">₹{Number(finalTotal || 0).toFixed(2)}</span>
                 </div>
 
@@ -176,7 +194,7 @@ export default function CartPage() {
                 <div className="cart-perks">
                   <div className="perk-item">
                     <Truck size={15} className="text-amber-500 perk-icon" />
-                    <span>Express 30-min farm fresh delivery</span>
+                    <span>Fast delivered across Kolkata</span>
                   </div>
                   <div className="perk-item">
                     <ShieldCheck size={15} className="text-green-500 perk-icon" />

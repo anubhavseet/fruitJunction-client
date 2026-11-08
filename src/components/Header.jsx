@@ -48,9 +48,9 @@ const Header = () => {
 
   const menuItems = [
     { name: 'Home', href: '/#home' },
-    { name: 'Menu', href: '/menu', isRoute: true },
-    { name: 'Products', href: '/#products' },
+    { name: 'Product Categories', href: '/#product-categories' },
     { name: 'Services', href: '/#services' },
+    { name: 'Subscription', href: '/#subscription' },
     { name: 'About Us', href: '/#about' },
     { name: 'Contact Us', href: '/#contact' },
   ];
@@ -80,7 +80,6 @@ const Header = () => {
       <div className="header-container">
         <div className="logo">
           <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <img src="/images/fruitJunction_logo.png" alt="Fruit Junction" className="logo-image" />
             <span className="logo-text">Fruit Junction</span>
           </Link>
         </div>

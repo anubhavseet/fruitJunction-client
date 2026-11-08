@@ -51,7 +51,7 @@ export default function RegisterPage() {
         <div className="auth-card">
           <div className="auth-header">
             <Link to="/" className="auth-logo">
-              🍊 Fruit Junction
+              Fruit Junction
             </Link>
             <h1>Create Account</h1>
             <p>Join Fruit Junction for fresh deliveries</p>

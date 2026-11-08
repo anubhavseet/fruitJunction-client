@@ -34,7 +34,7 @@ export default function LoginPage() {
         <div className="auth-card">
           <div className="auth-header">
             <Link to="/" className="auth-logo">
-              🍊 Fruit Junction
+              Fruit Junction
             </Link>
             <h1>Welcome Back</h1>
             <p>Sign in to your account to continue</p>

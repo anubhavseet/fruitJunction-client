@@ -373,3 +373,168 @@
   color: #0f172a;
   margin-bottom: 2rem;
 }
+
+
+/* ============================================================
+   Detailed Product Specs & Subscription Section (Document Item 16)
+   ============================================================ */
+.details-tagline {
+  font-size: 0.95rem;
+  color: #334155;
+  line-height: 1.6;
+  margin: 0.5rem 0 1rem 0;
+}
+
+.details-tagline strong {
+  color: #ea580c;
+  font-size: 0.9rem;
+}
+
+.spec-info-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 3rem 2.5rem;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+  margin-top: 2rem;
+  margin-bottom: 3.5rem;
+}
+
+.spec-lead-text {
+  font-size: 1.05rem;
+  color: #334155;
+  line-height: 1.8;
+  margin-bottom: 0.75rem;
+}
+
+.spec-sub-text {
+  font-size: 0.95rem;
+  color: #64748b;
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+.spec-tags-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ea580c;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.spec-divider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 2rem 0;
+}
+
+.spec-section {
+  margin-bottom: 1.5rem;
+}
+
+.spec-heading {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.spec-bullets {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.spec-bullets li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 0.98rem;
+  color: #334155;
+  line-height: 1.6;
+}
+
+.spec-bullets li::before {
+  content: '•';
+  position: absolute;
+  left: 0.25rem;
+  color: #ea580c;
+  font-size: 1.3rem;
+  line-height: 1;
+  top: 0;
+}
+
+.spec-details-list li strong {
+  color: #0f172a;
+  font-weight: 700;
+  min-width: 120px;
+  display: inline-block;
+}
+
+.spec-subscription-box {
+  background: #fffbf5;
+  border: 1.5px solid #fed7aa;
+  border-radius: 20px;
+  padding: 2rem;
+  margin-top: 1rem;
+}
+
+.plan-pill-btn {
+  flex: 1;
+  min-width: 240px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.25rem;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: all 0.2s ease;
+}
+
+.plan-pill-btn:hover {
+  border-color: #ea580c;
+  transform: translateY(-2px);
+}
+
+.plan-pill-btn.active {
+  border-color: #ea580c;
+  background: #fff7ed;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.15);
+}
+
+.plan-pill-btn strong {
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.plan-pill-btn span {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.btn-subscribe-now {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.85rem 1.8rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
+}
+
+.btn-subscribe-now:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+}

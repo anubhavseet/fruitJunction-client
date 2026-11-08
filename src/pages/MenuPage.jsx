@@ -1,8 +1,9 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { GET_PRODUCTS } from '../lib/graphql/queries';
 import { useCart } from '../context/CartContext';
+import { PRODUCTS_CATALOG, ALL_CATEGORIES } from '../data/productsCatalog';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import {
@@ -16,201 +17,43 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Eye,
+  Info,
+  Sparkles,
 } from 'lucide-react';
 import './MenuPage.css';
 
-// Fallback products in case GraphQL server is spinning up or offline
-const FALLBACK_PRODUCTS = [
-  {
-    id: 1,
-    name: 'Cream Chia Paneer Salad',
-    description: 'Nutritious fresh paneer tossed with nutrient-rich chia seeds, bell peppers and mild dressings.',
-    price: 249,
-    salePrice: 199,
-    category: 'Paneer Based Protein Salad',
-    imageUrl: '/images/products/paneer_salad.png',
-    inStock: true,
-  },
-  {
-    id: 2,
-    name: 'High Protein Rajma Salad (250 Gms)',
-    description: 'Wholesome red kidney beans mixed with sweet corn, onions, capsicum and zesty lemon herb dressing.',
-    price: 349,
-    salePrice: 289,
-    category: 'Paneer Based Protein Salad',
-    imageUrl: '/images/products/paneer_salad.png',
-    inStock: true,
-  },
-  {
-    id: 3,
-    name: 'Lettuce Paprika Paneer Salad',
-    description: 'Crunchy iceberg lettuce topped with marinated paprika grilled cottage cheese cubes and olives.',
-    price: 499,
-    salePrice: 349,
-    category: 'Paneer Based Protein Salad',
-    imageUrl: '/images/products/paneer_salad.png',
-    inStock: true,
-  },
-  {
-    id: 4,
-    name: 'Paneer Protein Salad Classic',
-    description: 'Fresh malai paneer with diced tomatoes, English cucumbers and a pinch of roasted cumin.',
-    price: 239,
-    salePrice: 189,
-    category: 'Paneer Based Protein Salad',
-    imageUrl: '/images/products/paneer_salad.png',
-    inStock: true,
-  },
-  {
-    id: 5,
-    name: 'Creamy Fruit Bowl Deluxe',
-    description: 'A vibrant medley of seasonal fresh fruits with light honey-yogurt and pomegranate seeds.',
-    price: 299,
-    salePrice: 249,
-    category: 'Fresh Mixed Fruit Salad',
-    imageUrl: '/images/products/creamy_fruit_bowl.png',
-    inStock: true,
-  },
-  {
-    id: 6,
-    name: 'Exotic Fruit Mix Bowl',
-    description: 'Hand-picked kiwi, dragon fruit, blueberries, red grapes, and crisp Washington apples.',
-    price: 279,
-    salePrice: 219,
-    category: 'Fresh Mixed Fruit Salad',
-    imageUrl: '/images/products/fruit_salad_classic.png',
-    inStock: true,
-  },
-  {
-    id: 7,
-    name: 'Tropical Mango Fruit Bowl',
-    description: 'Freshly diced Alphonso mangoes, pineapple slices, ripe papaya and roasted chia sprinkles.',
-    price: 259,
-    salePrice: 209,
-    category: 'Fresh Mixed Fruit Salad',
-    imageUrl: '/images/products/tropical_fruit_bowl.png',
-    inStock: true,
-  },
-  {
-    id: 8,
-    name: 'Seasonal Citrus Bowl',
-    description: 'Refreshing sweet lime segments, Nagpur oranges, mint leaves, and a dash of black salt.',
-    price: 219,
-    salePrice: 179,
-    category: 'Fresh Mixed Fruit Salad',
-    imageUrl: '/images/products/seasonal_fruit_mix.png',
-    inStock: true,
-  },
-  {
-    id: 9,
-    name: 'Loki Mint Detox Juice – 300 ML',
-    description: 'Cold-pressed bottle gourd infused with garden fresh mint, ginger, and lemon for natural cleansing.',
-    price: 129,
-    salePrice: 99,
-    category: 'Healthy Detox Juices',
-    imageUrl: '/images/products/green_detox_juice.png',
-    inStock: true,
-  },
-  {
-    id: 10,
-    name: 'Amla Anar Detox Juice – 300 ML',
-    description: 'Immunity-boosting Indian gooseberry paired with antioxidant-rich pomegranate juice.',
-    price: 149,
-    salePrice: 129,
-    category: 'Healthy Detox Juices',
-    imageUrl: '/images/products/green_detox_juice.png',
-    inStock: true,
-  },
-  {
-    id: 11,
-    name: 'Lemon Mint Green Cooler – 300 ML',
-    description: 'Zesty organic lemon juice cold-blended with peppermint, cucumber, and pink Himalayan salt.',
-    price: 109,
-    salePrice: 89,
-    category: 'Healthy Detox Juices',
-    imageUrl: '/images/products/orange_juice.png',
-    inStock: true,
-  },
-  {
-    id: 12,
-    name: 'Carrot Beet Ginger Detox – 300 ML',
-    description: 'Root vegetable booster with fresh carrots, ruby red beets, and a spicy kick of ginger.',
-    price: 139,
-    salePrice: 119,
-    category: 'Healthy Detox Juices',
-    imageUrl: '/images/products/pomegranate_juice.png',
-    inStock: true,
-  },
-  {
-    id: 13,
-    name: 'Pure Cold Pressed Orange Juice',
-    description: '100% natural, freshly squeezed Nagpur oranges with pulp. No added sugar or preservatives.',
-    price: 149,
-    salePrice: 129,
-    category: 'Fresh Fruit Juices',
-    imageUrl: '/images/products/orange_juice.png',
-    inStock: true,
-  },
-  {
-    id: 14,
-    name: 'Watermelon Fresh Juice – 300 ML',
-    description: 'Hydrating, naturally sweet Indian watermelons cold pressed fresh on order.',
-    price: 119,
-    salePrice: 99,
-    category: 'Fresh Fruit Juices',
-    imageUrl: '/images/products/watermelon_juice.png',
-    inStock: true,
-  },
-  {
-    id: 15,
-    name: 'Fresh Pomegranate Juice – 300 ML',
-    description: 'Ruby red arils pressed pure for heart health and glowing vitality. Zero water added.',
-    price: 179,
-    salePrice: 149,
-    category: 'Fresh Fruit Juices',
-    imageUrl: '/images/products/pomegranate_juice.png',
-    inStock: true,
-  },
-  {
-    id: 16,
-    name: 'Wild Berry Blast Smoothie',
-    description: 'Strawberries, blueberries, cranberries blended with rich Greek yogurt and wildflower honey.',
-    price: 189,
-    salePrice: 159,
-    category: 'Fresh Fruit Smoothies',
-    imageUrl: '/images/products/berry_smoothie.png',
-    inStock: true,
-  },
-  {
-    id: 17,
-    name: 'Alphonso Mango Smoothie',
-    description: 'Velvety mango puree with chilled almond milk, chia seeds, and cardamom essence.',
-    price: 179,
-    salePrice: 149,
-    category: 'Fresh Fruit Smoothies',
-    imageUrl: '/images/products/mango_smoothie.png',
-    inStock: true,
-  },
-  {
-    id: 18,
-    name: 'Green Energy Avocado Smoothie',
-    description: 'Hass avocado, baby spinach, green apple, and tender coconut water for sustained vitality.',
-    price: 199,
-    salePrice: 179,
-    category: 'Fresh Fruit Smoothies',
-    imageUrl: '/images/products/green_detox_juice.png',
-    inStock: true,
-  },
-];
+// Normalize any legacy categories from backend
+function normalizeCategory(cat) {
+  if (!cat) return 'Fresh Fruit Bowls';
+  const c = cat.toLowerCase();
+  if (c.includes('paneer') || c.includes('salad') && !c.includes('sprout') && !c.includes('fruit')) {
+    return 'Healthy Salads';
+  }
+  if (c.includes('fruit salad') || c.includes('bowl') || c.includes('fruit')) {
+    if (c.includes('juice')) return 'Fresh & Healthy Juices';
+    return 'Fresh Fruit Bowls';
+  }
+  if (c.includes('detox')) return 'Detox & Wellness Drinks';
+  if (c.includes('juice') || c.includes('smoothie') || c.includes('beverage')) return 'Fresh & Healthy Juices';
+  if (c.includes('sprout')) return 'Healthy Sprouts';
+  if (c.includes('nut') || c.includes('dry fruit')) return 'Healthy Dry Fruits & Nuts';
+  if (c.includes('seed')) return 'Healthy Seeds';
+  return cat;
+}
 
 export default function MenuPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const categoryParam = searchParams.get('category');
+
   const { addToCart, loading: cartLoading } = useCart();
 
   // Notification if user was redirected after adding an item from landing page
   const [justAddedItem, setJustAddedItem] = useState(location.state?.justAdded || null);
+
+  // More Info modal product
+  const [infoProduct, setInfoProduct] = useState(null);
 
   // Clear just-added state from history so page refresh doesn't keep showing it
   useEffect(() => {
@@ -223,31 +66,50 @@ export default function MenuPage() {
     fetchPolicy: 'cache-and-network',
   });
 
-  const rawProducts = data?.products && data.products.length > 0 ? data.products : FALLBACK_PRODUCTS;
+  // Merge GraphQL products or fallback to comprehensive PRODUCTS_CATALOG
+  const rawProducts = useMemo(() => {
+    if (data?.products && data.products.length > 0) {
+      return data.products.map((p) => {
+        const catalogMatch = PRODUCTS_CATALOG.find((cat) => cat.id === Number(p.id) || cat.name === p.name);
+        return {
+          ...p,
+          category: normalizeCategory(p.category),
+          ingredients: catalogMatch?.ingredients || [],
+          mixedFruitsAndJuice: catalogMatch?.mixedFruitsAndJuice || p.description,
+          keyBenefits: catalogMatch?.keyBenefits || [],
+          details: catalogMatch?.details || null,
+        };
+      });
+    }
+    return PRODUCTS_CATALOG;
+  }, [data]);
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [selectedCategory, setSelectedCategory] = useState(categoryParam || 'ALL');
   const [sortBy, setSortBy] = useState('FEATURED');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
 
-  // Local card quantities state
+  // Requirement: maximum 16 items per page, then use pagination
+  const itemsPerPage = 16;
+
+  // Sync categoryParam from URL if it changes
+  useEffect(() => {
+    if (categoryParam) {
+      setSelectedCategory(categoryParam);
+    }
+  }, [categoryParam]);
+
+  // Local card quantities state (capped at max 20)
   const [quantities, setQuantities] = useState({});
 
   const handleQuantityChange = (productId, delta) => {
     setQuantities((prev) => {
       const current = prev[productId] || 1;
-      const next = Math.max(1, current + delta);
+      const next = Math.min(20, Math.max(1, current + delta));
       return { ...prev, [productId]: next };
     });
   };
-
-  // Categories list
-  const categories = useMemo(() => {
-    const set = new Set(rawProducts.map((p) => p.category));
-    return ['ALL', ...Array.from(set)];
-  }, [rawProducts]);
 
   // Filter and Sort logic
   const filteredAndSortedProducts = useMemo(() => {
@@ -265,7 +127,8 @@ export default function MenuPage() {
         (p) =>
           p.name.toLowerCase().includes(query) ||
           p.category.toLowerCase().includes(query) ||
-          (p.description && p.description.toLowerCase().includes(query)),
+          (p.description && p.description.toLowerCase().includes(query)) ||
+          (p.mixedFruitsAndJuice && p.mixedFruitsAndJuice.toLowerCase().includes(query)),
       );
     }
 
@@ -301,7 +164,7 @@ export default function MenuPage() {
 
   const handleAddToCart = async (product) => {
     const qty = quantities[product.id] || 1;
-    await addToCart(product.id, qty);
+    await addToCart(product.id, qty, product);
     setJustAddedItem(product.name);
   };
 
@@ -341,7 +204,7 @@ export default function MenuPage() {
             Our Fresh & Healthy <span className="highlight">Menu</span>
           </h1>
           <p className="menu-hero-subtitle">
-            Hand-crafted fruit bowls, paneer protein salads, and raw cold-pressed juices delivered in 30 minutes across Kolkata.
+            Hand-crafted fruit bowls, paneer protein salads, and raw cold-pressed juices – Fast delivered in kolkata.
           </p>
         </div>
 
@@ -366,7 +229,7 @@ export default function MenuPage() {
 
           {/* Categories Pills */}
           <div className="menu-categories-pills">
-            {categories.map((cat) => (
+            {ALL_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 className={`category-pill-btn ${selectedCategory === cat ? 'active' : ''}`}
@@ -381,7 +244,7 @@ export default function MenuPage() {
           <div className="menu-sub-toolbar">
             <span className="results-count-badge">
               Showing {filteredAndSortedProducts.length > 0 ? `${startIndex + 1} - ${endIndex}` : '0'} of{' '}
-              {filteredAndSortedProducts.length} items
+              {filteredAndSortedProducts.length} items (Max 16 per page)
             </span>
 
             <div className="menu-sort-controls">
@@ -469,12 +332,40 @@ export default function MenuPage() {
                       )}
                     </div>
 
+                    {/* More Info button */}
+                    <button
+                      type="button"
+                      className="btn-menu-more-info"
+                      onClick={() => setInfoProduct(prod)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.35rem',
+                        background: '#fff7ed',
+                        color: '#ea580c',
+                        border: '1px solid rgba(234, 88, 12, 0.25)',
+                        padding: '0.4rem 0.65rem',
+                        borderRadius: '8px',
+                        fontSize: '0.8rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        marginBottom: '0.65rem',
+                        width: '100%',
+                        transition: 'all 0.2s ease'
+                      }}
+                    >
+                      <Info size={13} />
+                      <span>More Info (Mixed Ingredients)</span>
+                    </button>
+
                     {/* Quantity & Add to Cart */}
                     <div className="menu-card-actions-row">
                       <div className="menu-card-qty-box">
                         <button
                           className="menu-qty-btn"
                           onClick={() => handleQuantityChange(prod.id, -1)}
+                          disabled={qty <= 1}
                           aria-label="Decrease quantity"
                         >
                           <Minus size={13} />
@@ -483,6 +374,7 @@ export default function MenuPage() {
                         <button
                           className="menu-qty-btn"
                           onClick={() => handleQuantityChange(prod.id, 1)}
+                          disabled={qty >= 20}
                           aria-label="Increase quantity"
                         >
                           <Plus size={13} />
@@ -538,6 +430,230 @@ export default function MenuPage() {
           </div>
         )}
       </main>
+
+      {/* More Info Modal */}
+      {infoProduct && (
+        <div
+          className="more-info-modal-backdrop"
+          onClick={() => setInfoProduct(null)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '1rem'
+          }}
+        >
+          <div
+            className="more-info-modal-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#ffffff',
+              borderRadius: '24px',
+              maxWidth: '520px',
+              width: '100%',
+              padding: '2rem',
+              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.25)',
+              position: 'relative',
+              maxHeight: '90vh',
+              overflowY: 'auto'
+            }}
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setInfoProduct(null)}
+              style={{
+                position: 'absolute',
+                top: '1.25rem',
+                right: '1.25rem',
+                background: '#f1f5f9',
+                border: 'none',
+                borderRadius: '50%',
+                width: '36px',
+                height: '36px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: '#64748b'
+              }}
+              title="Close"
+            >
+              <X size={20} />
+            </button>
+
+            {/* Header info */}
+            <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <img
+                src={infoProduct.imageUrl || infoProduct.image}
+                alt={infoProduct.name}
+                style={{
+                  width: '84px',
+                  height: '84px',
+                  objectFit: 'cover',
+                  borderRadius: '16px',
+                  border: '1px solid #e2e8f0'
+                }}
+              />
+              <div>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    background: '#fff7ed',
+                    color: '#ea580c',
+                    fontSize: '0.75rem',
+                    fontWeight: '800',
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '6px',
+                    textTransform: 'uppercase',
+                    marginBottom: '0.35rem'
+                  }}
+                >
+                  {infoProduct.category}
+                </span>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                  {infoProduct.name}
+                </h3>
+                <p style={{ margin: '0.25rem 0 0 0', fontWeight: '700', color: '#ea580c', fontSize: '1.1rem' }}>
+                  ₹{infoProduct.salePrice || infoProduct.price}
+                </p>
+              </div>
+            </div>
+
+            {/* Mixed Fruits & Ingredients Box */}
+            <div
+              style={{
+                background: '#f8fafc',
+                border: '1.5px solid #e2e8f0',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                marginBottom: '1.25rem'
+              }}
+            >
+              <h4
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  fontSize: '0.95rem',
+                  fontWeight: '800',
+                  color: '#0f172a',
+                  margin: '0 0 0.6rem 0'
+                }}
+              >
+                <Sparkles size={16} color="#ea580c" />
+                <span>What's Mixed Inside (Fruits, Juices & Greens)</span>
+              </h4>
+              <p style={{ fontSize: '0.92rem', color: '#334155', lineHeight: '1.6', margin: 0, fontWeight: '500' }}>
+                {infoProduct.mixedFruitsAndJuice ||
+                  (Array.isArray(infoProduct.ingredients) ? infoProduct.ingredients.join(', ') : infoProduct.description)}
+              </p>
+            </div>
+
+            {/* Detailed ingredients breakdown if available */}
+            {infoProduct.ingredients && Array.isArray(infoProduct.ingredients) && infoProduct.ingredients.length > 0 && (
+              <div style={{ marginBottom: '1.25rem' }}>
+                <h5 style={{ fontSize: '0.88rem', fontWeight: '700', color: '#475569', marginBottom: '0.5rem' }}>
+                  Fresh Ingredients Breakdown:
+                </h5>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                  {infoProduct.ingredients.map((ing, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #cbd5e1',
+                        padding: '0.25rem 0.65rem',
+                        borderRadius: '20px',
+                        fontSize: '0.8rem',
+                        color: '#334155',
+                        fontWeight: '600'
+                      }}
+                    >
+                      ✓ {ing}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Key Benefits */}
+            {infoProduct.keyBenefits && infoProduct.keyBenefits.length > 0 && (
+              <div style={{ marginBottom: '1.5rem' }}>
+                <h5 style={{ fontSize: '0.88rem', fontWeight: '700', color: '#475569', marginBottom: '0.5rem' }}>
+                  Key Health Benefits:
+                </h5>
+                <ul style={{ paddingLeft: '1.2rem', margin: 0, fontSize: '0.86rem', color: '#475569', lineHeight: '1.6' }}>
+                  {infoProduct.keyBenefits.slice(0, 3).map((ben, bIdx) => (
+                    <li key={bIdx}>{ben}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Action buttons in modal */}
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  addToCart(infoProduct.id, 1, infoProduct);
+                  setInfoProduct(null);
+                }}
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  padding: '0.85rem',
+                  background: 'linear-gradient(135deg, #ea580c 0%, #f97316 100%)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  fontWeight: '700',
+                  fontSize: '0.92rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <ShoppingBag size={16} />
+                <span>Add to Cart</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  navigate(`/product/${infoProduct.id}`);
+                  setInfoProduct(null);
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.4rem',
+                  padding: '0.85rem 1.25rem',
+                  background: '#f8fafc',
+                  color: '#0f172a',
+                  border: '1.5px solid #e2e8f0',
+                  borderRadius: '12px',
+                  fontWeight: '700',
+                  fontSize: '0.92rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <span>Full Details</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>
