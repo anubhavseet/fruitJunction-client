@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useAuth } from '../context/AuthContext';
@@ -40,7 +40,7 @@ export default function SubscriptionCheckoutPage() {
     skip: !isAuthenticated,
     fetchPolicy: 'network-only',
   });
-  const addresses = addrData?.myAddresses || [];
+  const addresses = useMemo(() => addrData?.myAddresses || [], [addrData]);
 
   const [createSubscription] = useMutation(CREATE_SUBSCRIPTION_MUTATION);
   const [verifySubscriptionPayment] = useMutation(VERIFY_SUBSCRIPTION_PAYMENT_MUTATION);

@@ -274,7 +274,7 @@ export default function AdminDashboardPage() {
       });
       toast.success(`${prod.name} is now ${!prod.inStock ? 'In Stock' : 'Out of Stock'}`);
       refetchProducts();
-    } catch (err) {
+    } catch {
       toast.error('Failed to update stock status');
     }
   };

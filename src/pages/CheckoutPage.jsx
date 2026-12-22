@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useCart } from '../context/CartContext';
@@ -37,7 +37,7 @@ export default function CheckoutPage() {
     skip: !isAuthenticated,
     fetchPolicy: 'cache-and-network',
   });
-  const addresses = addressData?.myAddresses || [];
+  const addresses = useMemo(() => addressData?.myAddresses || [], [addressData]);
 
   const [addAddressMutation] = useMutation(ADD_ADDRESS_MUTATION);
   const [createOrderMutation] = useMutation(CREATE_ORDER);
