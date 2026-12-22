@@ -5,9 +5,10 @@ import {
   ADMIN_GET_DAILY_DELIVERIES,
   ADMIN_GET_SUBSCRIPTIONS,
   ADMIN_UPDATE_DELIVERY_STATUS,
+  ADMIN_UPDATE_SUBSCRIPTION_STATUS,
 } from '../lib/graphql/queries';
 import { toast } from 'sonner';
-import { CheckCircle2, XCircle, Printer, Phone, Truck } from 'lucide-react';
+import { CheckCircle2, XCircle, Printer, Phone, Truck, Download } from 'lucide-react';
 
 const SLOT_LABELS = {
   SLOT_6_8_AM: '6–8 AM',
@@ -46,6 +47,46 @@ export default function AdminSubscriptionsTab() {
   const subscriptions = subsData?.adminSubscriptions || [];
 
   const [updateDelivery] = useMutation(ADMIN_UPDATE_DELIVERY_STATUS);
+  const [updateSubStatus] = useMutation(ADMIN_UPDATE_SUBSCRIPTION_STATUS);
+
+  const handleSubStatusChange = async (subscriptionId, nextStatus) => {
+    try {
+      await updateSubStatus({ variables: { subscriptionId, status: nextStatus } });
+      toast.success(`Subscription marked ${nextStatus.replace(/_/g, ' ')}`);
+      refetchSubs();
+      refetchDeliveries();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update subscription status');
+    }
+  };
+
+  const handleExportDispatchCsv = () => {
+    const header = ['Date', 'Pincode', 'Slot', 'Customer', 'Phone', 'Plan', 'Address', 'Notes', 'Rider', 'Status'];
+    const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = deliveries.map((del) => {
+      const sub = del.subscription || {};
+      return [
+        del.deliveryDate,
+        sub.pincode,
+        SLOT_LABELS[sub.timeSlot] || sub.timeSlot,
+        sub.user?.name,
+        sub.user?.phoneNumber,
+        sub.plan?.name,
+        sub.deliveryAddress,
+        sub.notes,
+        del.assignedRider,
+        del.status,
+      ].map(escape).join(',');
+    });
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fruit-junction-dispatch-${date}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleStatus = async (del, status) => {
     try {
@@ -139,13 +180,23 @@ export default function AdminSubscriptionsTab() {
             style={{ padding: '0.45rem 0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', width: '130px' }}
           />
           {view === 'dispatch' && (
-            <button
-              type="button"
-              onClick={() => window.print()}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.85rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, cursor: 'pointer' }}
-            >
-              <Printer size={15} /> Print Sheet
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleExportDispatchCsv}
+                disabled={deliveries.length === 0}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.85rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, cursor: deliveries.length ? 'pointer' : 'not-allowed' }}
+              >
+                <Download size={15} /> CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.85rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, cursor: 'pointer' }}
+              >
+                <Printer size={15} /> Print Sheet
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -291,9 +342,22 @@ export default function AdminSubscriptionsTab() {
                       <div style={{ fontSize: '0.76rem', color: '#64748b' }}>ends {sub.endDate}</div>
                     </td>
                     <td style={{ padding: '0.75rem 1rem' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: '999px', background: sub.status === 'ACTIVE' ? '#dcfce7' : '#f1f5f9', color: sub.status === 'ACTIVE' ? '#166534' : '#475569' }}>
-                        {sub.status}
-                      </span>
+                      <select
+                        className="status-select-sm"
+                        aria-label={`Status for ${sub.user?.name || 'subscriber'}`}
+                        value={sub.status}
+                        onChange={(e) => handleSubStatusChange(sub.id, e.target.value)}
+                      >
+                        <option value="PENDING_PAYMENT">PENDING PAYMENT</option>
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="PAUSED">PAUSED</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                      </select>
+                      <div style={{ fontSize: '0.74rem', color: sub.paymentStatus === 'PAID' ? '#166534' : sub.paymentStatus === 'FAILED' ? '#b91c1c' : '#b45309', fontWeight: 700, marginTop: '0.25rem' }}>
+                        Pay: {sub.paymentStatus}
+                        {sub.razorpayPaymentId ? ` · ${sub.razorpayPaymentId}` : ''}
+                      </div>
                     </td>
                     <td style={{ padding: '0.75rem 1rem' }}>
                       {sub.user?.phoneNumber && (

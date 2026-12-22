@@ -9,6 +9,7 @@ import {
   GET_ALL_PAYMENTS,
   GET_PRODUCTS,
   UPDATE_ORDER_STATUS,
+  ADMIN_UPDATE_USER,
   CREATE_PRODUCT,
   UPDATE_PRODUCT,
   DELETE_PRODUCT,
@@ -33,9 +34,54 @@ import {
   CheckCircle2,
   Calendar,
   Menu,
+  RefreshCw,
+  Download,
+  Phone,
+  ArrowRight,
+  AlertCircle,
 } from 'lucide-react';
 import AdminSubscriptionsTab from '../components/AdminSubscriptionsTab';
 import './AdminDashboard.css';
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.VITE_GRAPHQL_URI
+    ? import.meta.env.VITE_GRAPHQL_URI.replace(/\/graphql\/?$/, '')
+    : 'http://localhost:3000')
+).replace(/\/$/, '');
+
+const ORDER_STATUSES = [
+  'PENDING',
+  'CONFIRMED',
+  'PREPARING',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'CANCELLED',
+];
+
+const PAYMENT_STATUSES = ['PENDING', 'PAID', 'FAILED', 'REFUNDED'];
+
+const NEXT_STAGE_MAP = {
+  PENDING: { status: 'CONFIRMED', label: 'Confirm' },
+  CONFIRMED: { status: 'PREPARING', label: 'Prepare' },
+  PREPARING: { status: 'OUT_FOR_DELIVERY', label: 'Dispatch' },
+  OUT_FOR_DELIVERY: { status: 'DELIVERED', label: 'Deliver' },
+};
+
+function escapeCsvCell(val) {
+  return `"${String(val ?? '').replace(/"/g, '""')}"`;
+}
+
+function downloadCsvFile(filename, headers, rows) {
+  const csv = [headers.join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const CANONICAL_CATEGORIES = [
   'Fresh Fruit Bowls',
@@ -59,20 +105,41 @@ export default function AdminDashboardPage() {
   };
 
   // Queries
-  const { data: statsData, refetch: refetchStats } = useQuery(GET_DASHBOARD_STATS);
-  const { data: ordersData, refetch: refetchOrders } = useQuery(GET_ALL_ORDERS);
-  const { data: usersData } = useQuery(GET_ALL_USERS);
-  const { data: paymentsData } = useQuery(GET_ALL_PAYMENTS);
-  const { data: productsData, refetch: refetchProducts } = useQuery(GET_PRODUCTS);
+  const { data: statsData, error: statsError, refetch: refetchStats } = useQuery(GET_DASHBOARD_STATS, { fetchPolicy: 'network-only' });
+  const { data: ordersData, error: ordersError, refetch: refetchOrders } = useQuery(GET_ALL_ORDERS, { fetchPolicy: 'network-only' });
+  const { data: usersData, error: usersError, refetch: refetchUsers } = useQuery(GET_ALL_USERS, { fetchPolicy: 'network-only' });
+  const { data: paymentsData, error: paymentsError, refetch: refetchPayments } = useQuery(GET_ALL_PAYMENTS, { fetchPolicy: 'network-only' });
+  const { data: productsData, error: productsError, refetch: refetchProducts } = useQuery(GET_PRODUCTS, { fetchPolicy: 'network-only' });
 
   const stats = statsData?.dashboardStats;
   const orders = ordersData?.allOrders || [];
   const users = usersData?.users || [];
   const payments = paymentsData?.allPayments || [];
   const products = productsData?.products || [];
+  const apiError = statsError || ordersError || usersError || paymentsError || productsError;
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefreshAll = async () => {
+    setIsRefreshing(true);
+    try {
+      await Promise.all([
+        refetchStats(),
+        refetchOrders(),
+        refetchUsers(),
+        refetchPayments(),
+        refetchProducts(),
+      ]);
+      toast.success('Admin data refreshed');
+    } catch {
+      toast.error('Some data failed to refresh');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Mutations
   const [updateOrderStatusMutation] = useMutation(UPDATE_ORDER_STATUS);
+  const [adminUpdateUserMutation] = useMutation(ADMIN_UPDATE_USER);
   const [createProductMutation] = useMutation(CREATE_PRODUCT);
   const [updateProductMutation] = useMutation(UPDATE_PRODUCT);
   const [deleteProductMutation] = useMutation(DELETE_PRODUCT);
@@ -105,15 +172,79 @@ export default function AdminDashboardPage() {
     delivery: 'Fast delivered in kolkata',
   });
 
-  // Orders Filter
+  // Orders Filters
   const [orderFilter, setOrderFilter] = useState('ALL');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderPaymentStatusFilter, setOrderPaymentStatusFilter] = useState('ALL');
+  const [orderPaymentMethodFilter, setOrderPaymentMethodFilter] = useState('ALL');
+
+  // Users Filters
+  const [userSearch, setUserSearch] = useState('');
+
+  // Payments Filters
+  const [paymentTypeFilter, setPaymentTypeFilter] = useState('ALL');
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('ALL');
+  const [paymentSearch, setPaymentSearch] = useState('');
+
+  const orderStatusCounts = ORDER_STATUSES.reduce((acc, st) => {
+    acc[st] = orders.filter((o) => o.status === st).length;
+    return acc;
+  }, {});
 
   const filteredOrders = orders.filter((o) => {
-    if (orderFilter === 'ALL') return true;
-    return o.status === orderFilter;
+    if (orderFilter !== 'ALL' && o.status !== orderFilter) return false;
+    if (orderPaymentStatusFilter !== 'ALL' && o.paymentStatus !== orderPaymentStatusFilter) return false;
+    if (orderPaymentMethodFilter !== 'ALL' && o.paymentMethod !== orderPaymentMethodFilter) return false;
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      o.id?.toLowerCase().includes(q) ||
+      o.user?.name?.toLowerCase().includes(q) ||
+      o.user?.email?.toLowerCase().includes(q) ||
+      String(o.user?.phoneNumber || '').includes(q) ||
+      o.deliveryAddress?.toLowerCase().includes(q) ||
+      o.notes?.toLowerCase().includes(q)
+    );
   });
 
-  // Handle Order Status Change
+  const userById = users.reduce((acc, u) => {
+    acc[u.userId] = u;
+    return acc;
+  }, {});
+
+  const filteredUsers = users.filter((u) => {
+    const q = userSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      u.name?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q) ||
+      String(u.phoneNumber || '').includes(q)
+    );
+  });
+
+  const filteredPayments = payments.filter((p) => {
+    if (paymentTypeFilter !== 'ALL' && (p.paymentType || 'ORDER') !== paymentTypeFilter) return false;
+    if (paymentStatusFilter !== 'ALL' && p.status !== paymentStatusFilter) return false;
+    const q = paymentSearch.trim().toLowerCase();
+    if (!q) return true;
+    const cust = userById[p.userId];
+    return (
+      p.razorpayOrderId?.toLowerCase().includes(q) ||
+      p.razorpayPaymentId?.toLowerCase().includes(q) ||
+      p.orderId?.toLowerCase().includes(q) ||
+      p.subscriptionId?.toLowerCase().includes(q) ||
+      cust?.name?.toLowerCase().includes(q) ||
+      cust?.email?.toLowerCase().includes(q)
+    );
+  });
+
+  const paidPaymentsTotal = payments
+    .filter((p) => p.status === 'PAID')
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const pendingPaymentsCount = payments.filter((p) => p.status === 'PENDING').length;
+  const failedPaymentsCount = payments.filter((p) => p.status === 'FAILED').length;
+
+  // Handle Order Status / Payment Status Change
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       await updateOrderStatusMutation({
@@ -124,11 +255,72 @@ export default function AdminDashboardPage() {
           },
         },
       });
-      toast.success(`Order #${orderId.slice(0, 6)} updated to ${newStatus}`);
+      toast.success(`Order #${orderId.slice(0, 8).toUpperCase()} updated to ${newStatus.replace(/_/g, ' ')}`);
       refetchOrders();
       refetchStats();
     } catch (err) {
       toast.error(err?.message || 'Failed to update order status');
+    }
+  };
+
+  const handlePaymentStatusChange = async (orderId, newPaymentStatus) => {
+    try {
+      await updateOrderStatusMutation({
+        variables: {
+          input: {
+            orderId,
+            paymentStatus: newPaymentStatus,
+          },
+        },
+      });
+      toast.success(`Payment for #${orderId.slice(0, 8).toUpperCase()} marked ${newPaymentStatus}`);
+      refetchOrders();
+      refetchStats();
+      refetchPayments();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update payment status');
+    }
+  };
+
+  const handleExportOrdersCsv = () => {
+    downloadCsvFile(
+      `fruit-junction-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Order ID', 'Customer', 'Phone', 'Email', 'Address', 'Items', 'Subtotal', 'Delivery Fee', 'Total', 'Method', 'Payment Status', 'Order Status', 'Razorpay Payment ID', 'Notes', 'Placed At'],
+      filteredOrders.map((o) => [
+        o.id,
+        o.user?.name,
+        o.user?.phoneNumber,
+        o.user?.email,
+        o.deliveryAddress,
+        (o.items || []).map((i) => `${i.productName} x${i.quantity}`).join('; '),
+        (Number(o.totalAmount || 0) - Number(o.deliveryFee || 0)).toFixed(2),
+        Number(o.deliveryFee || 0).toFixed(2),
+        Number(o.totalAmount || 0).toFixed(2),
+        o.paymentMethod,
+        o.paymentStatus,
+        o.status,
+        o.razorpayPaymentId || '',
+        o.notes || '',
+        o.createdAt,
+      ]),
+    );
+  };
+
+  const handleAdminUpdateUser = async (targetUser, patch) => {
+    try {
+      await adminUpdateUserMutation({
+        variables: {
+          input: {
+            userId: targetUser.userId,
+            ...patch,
+          },
+        },
+      });
+      toast.success(`Updated ${targetUser.name}`);
+      refetchUsers();
+      refetchStats();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update user');
     }
   };
 
@@ -164,7 +356,7 @@ export default function AdminDashboardPage() {
 
         const targetEndpoint = uploadUrl?.startsWith('http')
           ? uploadUrl
-          : `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}${uploadUrl || '/api/admin/upload'}`;
+          : `${API_BASE_URL}${uploadUrl || '/api/admin/upload'}`;
 
         const response = await fetch(targetEndpoint, {
           method: 'POST',
@@ -469,7 +661,27 @@ export default function AdminDashboardPage() {
               {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
             </h1>
           </div>
-          <div className="admin-topbar-actions">
+          <div className="admin-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button
+              type="button"
+              onClick={handleRefreshAll}
+              disabled={isRefreshing}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                padding: '0.45rem 0.8rem',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                background: '#fff',
+                color: '#334155',
+                fontSize: '0.82rem',
+                fontWeight: '700',
+                cursor: isRefreshing ? 'not-allowed' : 'pointer',
+              }}
+            >
+              <RefreshCw size={14} /> {isRefreshing ? 'Refreshing...' : 'Refresh'}
+            </button>
             <div className="admin-user-pill">
               <div className="admin-avatar">{user?.name ? user.name[0] : 'A'}</div>
               <span className="admin-name">{user?.name} (Admin)</span>
@@ -478,6 +690,27 @@ export default function AdminDashboardPage() {
         </header>
 
         <div className="admin-content-inner">
+          {apiError && (
+            <div
+              role="alert"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.6rem',
+                padding: '0.85rem 1.1rem',
+                marginBottom: '1rem',
+                borderRadius: '12px',
+                background: '#fef2f2',
+                border: '1px solid #fecaca',
+                color: '#b91c1c',
+                fontSize: '0.88rem',
+                fontWeight: '600',
+              }}
+            >
+              <AlertCircle size={18} />
+              <span>API error: {apiError.message}. Check your session or click Refresh.</span>
+            </div>
+          )}
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div>
@@ -529,6 +762,63 @@ export default function AdminDashboardPage() {
                     <h3 className="stat-info-value">{stats?.activeUsers ?? users.length}</h3>
                   </div>
                 </div>
+
+                <div className="stat-card" onClick={() => selectAdminTab('subscriptions')} style={{ cursor: 'pointer' }}>
+                  <div className="stat-icon-wrapper" style={{ background: '#fff7ed', color: '#ea580c' }}>
+                    <Calendar size={24} />
+                  </div>
+                  <div>
+                    <p className="stat-info-title">Active Subscriptions</p>
+                    <h3 className="stat-info-value">{stats?.activeSubscriptions ?? 0}</h3>
+                    <p style={{ fontSize: '0.74rem', color: '#64748b', margin: '2px 0 0' }}>
+                      ₹{Number(stats?.subscriptionRevenue || 0).toFixed(0)} paid
+                    </p>
+                  </div>
+                </div>
+
+                <div className="stat-card" onClick={() => { setOrderFilter('DELIVERED'); selectAdminTab('orders'); }} style={{ cursor: 'pointer' }}>
+                  <div className="stat-icon-wrapper" style={{ background: '#dcfce7', color: '#15803d' }}>
+                    <CheckCircle2 size={24} />
+                  </div>
+                  <div>
+                    <p className="stat-info-title">Delivered Orders</p>
+                    <h3 className="stat-info-value">{stats?.deliveredOrders ?? orderStatusCounts.DELIVERED ?? 0}</h3>
+                  </div>
+                </div>
+
+                <div className="stat-card" onClick={() => selectAdminTab('products')} style={{ cursor: 'pointer' }}>
+                  <div className="stat-icon-wrapper" style={{ background: '#f1f5f9', color: '#334155' }}>
+                    <Package size={24} />
+                  </div>
+                  <div>
+                    <p className="stat-info-title">Menu Products</p>
+                    <h3 className="stat-info-value">{stats?.totalProducts ?? products.length}</h3>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+                <button
+                  type="button"
+                  className="btn-admin-primary"
+                  onClick={() => { setOrderFilter('PENDING'); selectAdminTab('orders'); }}
+                >
+                  Pending Orders ({orderStatusCounts.PENDING || 0})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectAdminTab('subscriptions')}
+                  style={{ padding: '0.55rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', fontWeight: '700', fontSize: '0.86rem', cursor: 'pointer' }}
+                >
+                  Morning Dispatch
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setPaymentStatusFilter('PENDING'); selectAdminTab('payments'); }}
+                  style={{ padding: '0.55rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', fontWeight: '700', fontSize: '0.86rem', cursor: 'pointer' }}
+                >
+                  Pending Payments ({pendingPaymentsCount})
+                </button>
               </div>
 
               {/* Recent Orders in Overview */}
@@ -818,36 +1108,101 @@ export default function AdminDashboardPage() {
           {/* TAB 3: ORDERS */}
           {activeTab === 'orders' && (
             <div className="admin-card">
-              <div className="admin-card-header">
+              <div className="admin-card-header" style={{ flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
-                  <h3 className="admin-card-title">Orders Management</h3>
+                  <h3 className="admin-card-title">Orders Management ({filteredOrders.length})</h3>
                   <p style={{ color: '#64748b', fontSize: '0.85rem' }}>
-                    Track, prepare, and change fulfillment status for customer orders
+                    Track, search, advance fulfillment stages, and update payment status (COD / Razorpay)
                   </p>
                 </div>
-                {/* Filter buttons */}
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  {['ALL', 'PENDING', 'CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'].map(
-                    (st) => (
-                      <button
-                        key={st}
-                        onClick={() => setOrderFilter(st)}
-                        style={{
-                          background: orderFilter === st ? '#0f172a' : '#f1f5f9',
-                          color: orderFilter === st ? '#fff' : '#475569',
-                          border: 'none',
-                          padding: '0.4rem 0.75rem',
-                          borderRadius: '8px',
-                          fontSize: '0.78rem',
-                          fontWeight: '700',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {st.replace(/_/g, ' ')}
-                      </button>
-                    ),
-                  )}
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    className="catalog-search-input"
+                    placeholder="Search ID, name, phone, address..."
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                  />
+                  <select
+                    value={orderPaymentMethodFilter}
+                    onChange={(e) => setOrderPaymentMethodFilter(e.target.value)}
+                    aria-label="Filter by payment method"
+                    style={{ padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.82rem' }}
+                  >
+                    <option value="ALL">All Methods</option>
+                    <option value="RAZORPAY">Razorpay</option>
+                    <option value="CASH_ON_DELIVERY">COD</option>
+                  </select>
+                  <select
+                    value={orderPaymentStatusFilter}
+                    onChange={(e) => setOrderPaymentStatusFilter(e.target.value)}
+                    aria-label="Filter by payment status"
+                    style={{ padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.82rem' }}
+                  >
+                    <option value="ALL">All Payments</option>
+                    {PAYMENT_STATUSES.map((ps) => (
+                      <option key={ps} value={ps}>{ps}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleExportOrdersCsv}
+                    disabled={filteredOrders.length === 0}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      padding: '0.45rem 0.85rem',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      background: '#fff',
+                      fontWeight: '700',
+                      fontSize: '0.82rem',
+                      cursor: filteredOrders.length ? 'pointer' : 'not-allowed',
+                    }}
+                  >
+                    <Download size={14} /> CSV
+                  </button>
                 </div>
+              </div>
+
+              {/* Status filter pills with counts */}
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', padding: '0.75rem 1.5rem', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                <button
+                  type="button"
+                  onClick={() => setOrderFilter('ALL')}
+                  style={{
+                    background: orderFilter === 'ALL' ? '#0f172a' : '#fff',
+                    color: orderFilter === 'ALL' ? '#fff' : '#475569',
+                    border: '1px solid #cbd5e1',
+                    padding: '0.35rem 0.7rem',
+                    borderRadius: '999px',
+                    fontSize: '0.76rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  ALL ({orders.length})
+                </button>
+                {ORDER_STATUSES.map((st) => (
+                  <button
+                    type="button"
+                    key={st}
+                    onClick={() => setOrderFilter(st)}
+                    style={{
+                      background: orderFilter === st ? '#0f172a' : '#fff',
+                      color: orderFilter === st ? '#fff' : '#475569',
+                      border: '1px solid #cbd5e1',
+                      padding: '0.35rem 0.7rem',
+                      borderRadius: '999px',
+                      fontSize: '0.76rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {st.replace(/_/g, ' ')} ({orderStatusCounts[st] || 0})
+                  </button>
+                ))}
               </div>
 
               <div className="admin-table-container">
@@ -858,73 +1213,151 @@ export default function AdminDashboardPage() {
                       <th>Customer & Address</th>
                       <th>Items Ordered</th>
                       <th>Total</th>
-                      <th>Change Status</th>
+                      <th>Fulfillment Stage</th>
                       <th>Payment</th>
                       <th>Placed At</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredOrders.map((ord) => (
-                      <tr key={ord.id}>
-                        <td>
-                          <strong>#{ord.id.slice(0, 8).toUpperCase()}</strong>
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: '600' }}>{ord.user?.name}</div>
-                          <div style={{ fontSize: '0.78rem', color: '#64748b', maxWidth: '200px' }}>
-                            {ord.deliveryAddress}
-                          </div>
-                        </td>
-                        <td>
-                          <div style={{ fontSize: '0.82rem' }}>
-                            {ord.items?.map((it) => (
-                              <div key={it.id}>
-                                {it.productName} × {it.quantity}
-                              </div>
-                            ))}
-                          </div>
-                        </td>
-                        <td>
-                          <strong>₹{Number(ord.totalAmount).toFixed(2)}</strong>
-                        </td>
-                        <td>
-                          <select
-                            className="status-select-sm"
-                            value={ord.status}
-                            onChange={(e) => handleStatusChange(ord.id, e.target.value)}
-                          >
-                            <option value="PENDING">PENDING</option>
-                            <option value="CONFIRMED">CONFIRMED</option>
-                            <option value="PREPARING">PREPARING</option>
-                            <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
-                            <option value="DELIVERED">DELIVERED</option>
-                            <option value="CANCELLED">CANCELLED</option>
-                          </select>
-                        </td>
-                        <td>
-                          <span
-                            style={{
-                              padding: '3px 8px',
-                              borderRadius: '8px',
-                              fontSize: '0.75rem',
-                              fontWeight: '700',
-                              background: ord.paymentStatus === 'PAID' ? '#dcfce7' : '#fef3c7',
-                              color: ord.paymentStatus === 'PAID' ? '#15803d' : '#b45309',
-                            }}
-                          >
-                            {ord.paymentStatus}
-                          </span>
-                        </td>
-                        <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                          {new Date(ord.createdAt).toLocaleString('en-IN', {
-                            day: 'numeric',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
+                    {filteredOrders.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8' }}>
+                          No orders match your current filters.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      filteredOrders.map((ord) => {
+                        const nextStage = NEXT_STAGE_MAP[ord.status];
+                        const phoneDigits = String(ord.user?.phoneNumber || '').replace(/\D/g, '').slice(-10);
+                        return (
+                          <tr key={ord.id}>
+                            <td>
+                              <strong>#{ord.id.slice(0, 8).toUpperCase()}</strong>
+                              {ord.razorpayPaymentId && (
+                                <div style={{ fontSize: '0.7rem', color: '#64748b', fontFamily: 'monospace' }}>
+                                  {ord.razorpayPaymentId}
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: '600', display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                                <span>{ord.user?.name || 'Customer'}</span>
+                                {phoneDigits.length === 10 && (
+                                  <a
+                                    href={`https://wa.me/91${phoneDigits}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.74rem', color: '#16a34a', fontWeight: '700', textDecoration: 'none' }}
+                                  >
+                                    <Phone size={12} /> {phoneDigits}
+                                  </a>
+                                )}
+                              </div>
+                              <div style={{ fontSize: '0.78rem', color: '#64748b', maxWidth: '220px' }}>
+                                {ord.deliveryAddress}
+                              </div>
+                              {ord.notes && (
+                                <div style={{ fontSize: '0.74rem', color: '#b45309', marginTop: '2px' }}>
+                                  Note: {ord.notes}
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <div style={{ fontSize: '0.82rem' }}>
+                                {ord.items?.map((it) => (
+                                  <div key={it.id}>
+                                    {it.productName} × {it.quantity}
+                                  </div>
+                                ))}
+                              </div>
+                            </td>
+                            <td>
+                              <strong>₹{Number(ord.totalAmount).toFixed(2)}</strong>
+                              <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                                {Number(ord.deliveryFee || 0) > 0
+                                  ? `Incl. ₹${Number(ord.deliveryFee).toFixed(0)} del.`
+                                  : 'Free del.'}
+                              </div>
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-start' }}>
+                                <select
+                                  className="status-select-sm"
+                                  aria-label={`Order status for ${ord.id.slice(0, 8)}`}
+                                  value={ord.status}
+                                  onChange={(e) => handleStatusChange(ord.id, e.target.value)}
+                                >
+                                  {ORDER_STATUSES.map((st) => (
+                                    <option key={st} value={st}>{st.replace(/_/g, ' ')}</option>
+                                  ))}
+                                </select>
+                                {nextStage && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStatusChange(ord.id, nextStage.status)}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '3px',
+                                      border: 'none',
+                                      background: '#fff7ed',
+                                      color: '#ea580c',
+                                      fontSize: '0.72rem',
+                                      fontWeight: '700',
+                                      padding: '3px 8px',
+                                      borderRadius: '6px',
+                                      cursor: 'pointer',
+                                    }}
+                                  >
+                                    {nextStage.label} <ArrowRight size={11} />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-start' }}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#475569' }}>
+                                  {ord.paymentMethod === 'CASH_ON_DELIVERY' ? 'COD' : 'RAZORPAY'}
+                                </span>
+                                <select
+                                  className="status-select-sm"
+                                  aria-label={`Payment status for ${ord.id.slice(0, 8)}`}
+                                  value={ord.paymentStatus}
+                                  onChange={(e) => handlePaymentStatusChange(ord.id, e.target.value)}
+                                  style={{
+                                    background:
+                                      ord.paymentStatus === 'PAID'
+                                        ? '#dcfce7'
+                                        : ord.paymentStatus === 'FAILED' || ord.paymentStatus === 'REFUNDED'
+                                          ? '#fee2e2'
+                                          : '#fef3c7',
+                                    color:
+                                      ord.paymentStatus === 'PAID'
+                                        ? '#15803d'
+                                        : ord.paymentStatus === 'FAILED' || ord.paymentStatus === 'REFUNDED'
+                                          ? '#b91c1c'
+                                          : '#b45309',
+                                    fontWeight: '700',
+                                  }}
+                                >
+                                  {PAYMENT_STATUSES.map((ps) => (
+                                    <option key={ps} value={ps}>{ps}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            </td>
+                            <td style={{ fontSize: '0.8rem', color: '#64748b', whiteSpace: 'nowrap' }}>
+                              {new Date(ord.createdAt).toLocaleString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -934,8 +1367,20 @@ export default function AdminDashboardPage() {
           {/* TAB 4: USERS */}
           {activeTab === 'users' && (
             <div className="admin-card">
-              <div className="admin-card-header">
-                <h3 className="admin-card-title">Registered Users</h3>
+              <div className="admin-card-header" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div>
+                  <h3 className="admin-card-title">Registered Users ({filteredUsers.length})</h3>
+                  <p style={{ color: '#64748b', fontSize: '0.84rem' }}>
+                    Manage customer roles, account access, and direct WhatsApp contact
+                  </p>
+                </div>
+                <input
+                  type="text"
+                  className="catalog-search-input"
+                  placeholder="Search name, email, phone..."
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                />
               </div>
 
               <div className="admin-table-container">
@@ -951,37 +1396,67 @@ export default function AdminDashboardPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {users.map((u) => (
-                      <tr key={u.userId}>
-                        <td>
-                          <strong>{u.name}</strong>
-                        </td>
-                        <td>{u.email}</td>
-                        <td>+91 {u.phoneNumber}</td>
-                        <td>
-                          <span
-                            style={{
-                              background: u.role === 'ADMIN' ? '#fef3c7' : '#f1f5f9',
-                              color: u.role === 'ADMIN' ? '#b45309' : '#475569',
-                              padding: '2px 8px',
-                              borderRadius: '6px',
-                              fontSize: '0.75rem',
-                              fontWeight: '700',
-                            }}
-                          >
-                            {u.role}
-                          </span>
-                        </td>
-                        <td>
-                          <span style={{ color: u.isActive ? '#15803d' : '#dc2626', fontWeight: '700' }}>
-                            {u.isActive ? 'Active' : 'Disabled'}
-                          </span>
-                        </td>
-                        <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                          {new Date(u.createdAt).toLocaleDateString()}
-                        </td>
-                      </tr>
-                    ))}
+                    {filteredUsers.map((u) => {
+                      const isSelf = u.userId === user?.userId;
+                      const digits = String(u.phoneNumber || '').replace(/\D/g, '').slice(-10);
+                      return (
+                        <tr key={u.userId}>
+                          <td>
+                            <strong>{u.name}</strong> {isSelf && <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(You)</span>}
+                          </td>
+                          <td>{u.email}</td>
+                          <td>
+                            {digits.length === 10 ? (
+                              <a
+                                href={`https://wa.me/91${digits}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ color: '#16a34a', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              >
+                                <Phone size={12} /> +91 {digits}
+                              </a>
+                            ) : (
+                              `+91 ${u.phoneNumber}`
+                            )}
+                          </td>
+                          <td>
+                            <select
+                              className="status-select-sm"
+                              disabled={isSelf}
+                              aria-label={`Role for ${u.name}`}
+                              value={u.role}
+                              onChange={(e) => handleAdminUpdateUser(u, { role: e.target.value })}
+                            >
+                              <option value="CUSTOMER">CUSTOMER</option>
+                              <option value="ADMIN">ADMIN</option>
+                            </select>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              disabled={isSelf}
+                              onClick={() => handleAdminUpdateUser(u, { isActive: !u.isActive })}
+                              style={{
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '4px 10px',
+                                fontSize: '0.76rem',
+                                fontWeight: '700',
+                                background: u.isActive ? '#dcfce7' : '#fee2e2',
+                                color: u.isActive ? '#15803d' : '#dc2626',
+                                cursor: isSelf ? 'not-allowed' : 'pointer',
+                                opacity: isSelf ? 0.65 : 1,
+                              }}
+                            >
+                              {u.isActive ? 'Active' : 'Disabled'}
+                            </button>
+                          </td>
+                          <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                            {new Date(u.createdAt).toLocaleDateString()}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -991,8 +1466,43 @@ export default function AdminDashboardPage() {
           {/* TAB 5: PAYMENTS */}
           {activeTab === 'payments' && (
             <div className="admin-card">
-              <div className="admin-card-header">
-                <h3 className="admin-card-title">Razorpay Transactions Audit Log</h3>
+              <div className="admin-card-header" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div>
+                  <h3 className="admin-card-title">Razorpay Transactions Audit Log ({filteredPayments.length})</h3>
+                  <p style={{ color: '#64748b', fontSize: '0.82rem' }}>
+                    Paid: <strong style={{ color: '#15803d' }}>₹{paidPaymentsTotal.toFixed(2)}</strong> • Pending: <strong>{pendingPaymentsCount}</strong> • Failed: <strong style={{ color: '#b91c1c' }}>{failedPaymentsCount}</strong>
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <input
+                    type="text"
+                    className="catalog-search-input"
+                    placeholder="Search Razorpay ID, ref, customer..."
+                    value={paymentSearch}
+                    onChange={(e) => setPaymentSearch(e.target.value)}
+                  />
+                  <select
+                    value={paymentTypeFilter}
+                    onChange={(e) => setPaymentTypeFilter(e.target.value)}
+                    aria-label="Filter payment type"
+                    style={{ padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.82rem' }}
+                  >
+                    <option value="ALL">All Types</option>
+                    <option value="ORDER">Orders</option>
+                    <option value="SUBSCRIPTION">Subscriptions</option>
+                  </select>
+                  <select
+                    value={paymentStatusFilter}
+                    onChange={(e) => setPaymentStatusFilter(e.target.value)}
+                    aria-label="Filter payment status"
+                    style={{ padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.82rem' }}
+                  >
+                    <option value="ALL">All Statuses</option>
+                    {PAYMENT_STATUSES.map((ps) => (
+                      <option key={ps} value={ps}>{ps}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="admin-table-container">
@@ -1000,7 +1510,7 @@ export default function AdminDashboardPage() {
                   <thead>
                     <tr>
                       <th>Type</th>
-                      <th>Reference</th>
+                      <th>Customer / Ref</th>
                       <th>Payment ID</th>
                       <th>Razorpay Order ID</th>
                       <th>Amount</th>
@@ -1009,16 +1519,17 @@ export default function AdminDashboardPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {payments.length === 0 ? (
+                    {filteredPayments.length === 0 ? (
                       <tr>
                         <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#888' }}>
-                          No payment transactions recorded yet.
+                          No payment transactions match your filters.
                         </td>
                       </tr>
                     ) : (
-                      payments.map((p) => {
+                      filteredPayments.map((p) => {
                         const isSub = p.paymentType === 'SUBSCRIPTION';
                         const refId = isSub ? p.subscriptionId : p.orderId;
+                        const cust = userById[p.userId];
                         const statusStyle =
                           p.status === 'PAID'
                             ? { background: '#dcfce7', color: '#15803d' }
@@ -1042,8 +1553,13 @@ export default function AdminDashboardPage() {
                                 {p.paymentType || 'ORDER'}
                               </span>
                             </td>
-                            <td style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}>
-                              {refId ? `#${refId.slice(0, 8).toUpperCase()}` : '—'}
+                            <td>
+                              <div style={{ fontWeight: '600', fontSize: '0.84rem' }}>
+                                {cust?.name || 'Customer'}
+                              </div>
+                              <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#64748b' }}>
+                                {refId ? `#${refId.slice(0, 8).toUpperCase()}` : '—'}
+                              </div>
                             </td>
                             <td>
                               <strong>{p.razorpayPaymentId || 'PENDING'}</strong>

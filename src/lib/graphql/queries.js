@@ -382,13 +382,19 @@ export const GET_ALL_ORDERS = gql`
       id
       status
       totalAmount
+      deliveryFee
       paymentStatus
+      paymentMethod
+      razorpayOrderId
+      razorpayPaymentId
+      notes
       deliveryAddress
       createdAt
       user {
         userId
         name
         email
+        phoneNumber
       }
       items {
         id
@@ -406,6 +412,7 @@ export const UPDATE_ORDER_STATUS = gql`
     updateOrderStatus(input: $input) {
       id
       status
+      paymentStatus
       updatedAt
     }
   }
@@ -425,6 +432,16 @@ export const GET_ALL_USERS = gql`
   }
 `;
 
+export const ADMIN_UPDATE_USER = gql`
+  mutation AdminUpdateUser($input: AdminUpdateUserInput!) {
+    adminUpdateUser(input: $input) {
+      userId
+      role
+      isActive
+    }
+  }
+`;
+
 export const GET_DASHBOARD_STATS = gql`
   query GetDashboardStats {
     dashboardStats {
@@ -434,6 +451,8 @@ export const GET_DASHBOARD_STATS = gql`
       activeSubscriptions
       activeUsers
       pendingOrders
+      deliveredOrders
+      totalProducts
     }
   }
 `;
@@ -792,6 +811,17 @@ export const ADMIN_UPDATE_DELIVERY_STATUS = gql`
       status
       assignedRider
       proofNote
+    }
+  }
+`;
+
+export const ADMIN_UPDATE_SUBSCRIPTION_STATUS = gql`
+  mutation AdminUpdateSubscriptionStatus($subscriptionId: ID!, $status: SubscriptionStatus!) {
+    adminUpdateSubscriptionStatus(subscriptionId: $subscriptionId, status: $status) {
+      id
+      status
+      remainingDeliveries
+      completedDeliveries
     }
   }
 `;
