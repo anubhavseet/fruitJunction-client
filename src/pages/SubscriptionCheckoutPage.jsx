@@ -4,6 +4,13 @@ import { useQuery, useMutation } from '@apollo/client/react';
 import { useAuth } from '../context/AuthContext';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { loadRazorpayScript } from '../utils/razorpay';
+import {
+  getMinStartDateIso,
+  isSundayIso,
+  generateDeliveryPreview,
+  getCutoffMessage,
+  formatShortDate,
+} from '../utils/subscriptionDates';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import {
@@ -13,17 +20,24 @@ import {
   VERIFY_SUBSCRIPTION_PAYMENT_MUTATION,
 } from '../lib/graphql/queries';
 import { toast } from 'sonner';
-import { Check, ArrowLeft, Calendar, Clock, MapPin, ShieldCheck } from 'lucide-react';
+import { Check, ArrowLeft, Calendar, Clock, MapPin, ShieldCheck, AlertCircle, Plus } from 'lucide-react';
 
-function getTomorrowIso() {
-  const dt = new Date();
-  dt.setDate(dt.getDate() + 1);
-  return dt.toISOString().slice(0, 10);
+function getSavedZonePincode() {
+  try {
+    const raw = localStorage.getItem('fj_selected_zone');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.pincode) return String(parsed.pincode);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return '';
 }
 
 export default function SubscriptionCheckoutPage() {
   const { slug } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialSlot =
     searchParams.get('slot') === 'SLOT_8_9_AM' ? 'SLOT_8_9_AM' : 'SLOT_6_8_AM';
   const navigate = useNavigate();
@@ -45,23 +59,54 @@ export default function SubscriptionCheckoutPage() {
   const [createSubscription] = useMutation(CREATE_SUBSCRIPTION_MUTATION);
   const [verifySubscriptionPayment] = useMutation(VERIFY_SUBSCRIPTION_PAYMENT_MUTATION);
 
-  const [startDate, setStartDate] = useState(getTomorrowIso());
+  const minStartDate = useMemo(
+    () => getMinStartDateIso(plan?.deliveryDays),
+    [plan?.deliveryDays],
+  );
+
+  const [startDate, setStartDate] = useState(() => getMinStartDateIso());
   const [timeSlot, setTimeSlot] = useState(initialSlot);
   const [selectedAddressId, setSelectedAddressId] = useState('');
+  const [useManualAddress, setUseManualAddress] = useState(false);
   const [manualAddress, setManualAddress] = useState('');
-  const [pincode, setPincode] = useState('');
+  const [pincode, setPincode] = useState(() => getSavedZonePincode());
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (addresses.length > 0 && !selectedAddressId) {
+    if (startDate < minStartDate) {
+      setStartDate(minStartDate);
+    }
+  }, [minStartDate, startDate]);
+
+  useEffect(() => {
+    if (addresses.length > 0 && !selectedAddressId && !useManualAddress) {
       const def = addresses.find((a) => a.isDefault) || addresses[0];
       setSelectedAddressId(def.id);
-      setPincode(def.pincode || '');
+      setPincode(def.pincode || getSavedZonePincode());
     }
-  }, [addresses, selectedAddressId]);
+  }, [addresses, selectedAddressId, useManualAddress]);
+
+  const schedulePreview = useMemo(() => {
+    if (!plan) return null;
+    return generateDeliveryPreview(startDate, plan.durationDays, plan.deliveryDays);
+  }, [plan, startDate]);
+
+  const sundaySelected = isSundayIso(startDate);
+  const cutoffHint = useMemo(() => getCutoffMessage(), []);
+  const returnToPath = `/subscribe/${slug}?slot=${timeSlot}`;
+  const loginHref = `/login?redirect=${encodeURIComponent(returnToPath)}`;
+  const registerHref = `/register?redirect=${encodeURIComponent(returnToPath)}`;
+
+  const handleSlotChange = (nextSlot) => {
+    setTimeSlot(nextSlot);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('slot', nextSlot);
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const handleSelectAddress = (addr) => {
+    setUseManualAddress(false);
     setSelectedAddressId(addr.id);
     setPincode(addr.pincode || '');
   };
@@ -69,24 +114,29 @@ export default function SubscriptionCheckoutPage() {
   const handleStartSubscription = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
-      toast.error('Please login to start a subscription');
-      navigate('/login');
+      toast.error('Please sign in to activate your subscription');
+      navigate(loginHref);
       return;
     }
 
     let finalAddress = manualAddress.trim();
     let finalPincode = pincode.trim();
 
-    if (selectedAddressId && addresses.length > 0) {
+    if (!useManualAddress && selectedAddressId && addresses.length > 0) {
       const addr = addresses.find((a) => a.id === selectedAddressId);
       if (addr) {
         finalAddress = `${addr.addressLine1}${addr.addressLine2 ? ', ' + addr.addressLine2 : ''}, ${addr.city}, ${addr.state} - ${addr.pincode}`;
-        finalPincode = addr.pincode;
+        finalPincode = String(addr.pincode || '').trim();
       }
     }
 
-    if (!finalAddress || !finalPincode) {
-      toast.error('Please provide your Kolkata delivery address and pincode');
+    if (!finalAddress) {
+      toast.error('Please provide your Kolkata delivery address');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(finalPincode)) {
+      toast.error('Please enter a valid 6-digit Kolkata pincode');
       return;
     }
 
@@ -127,7 +177,7 @@ export default function SubscriptionCheckoutPage() {
           },
         });
         toast.success('Subscription activated! Your morning deliveries are scheduled.');
-        navigate('/dashboard');
+        navigate('/dashboard?tab=subscriptions');
         return;
       }
 
@@ -135,10 +185,10 @@ export default function SubscriptionCheckoutPage() {
       const scriptLoaded = await loadRazorpayScript();
       if (!scriptLoaded || !window.Razorpay) {
         toast.error(
-          'Could not load Razorpay checkout. Your pending subscription is saved in your dashboard to retry payment.',
+          'Could not load Razorpay checkout. Your pending subscription is saved in My Subscriptions to retry payment.',
         );
         setIsSubmitting(false);
-        navigate('/dashboard');
+        navigate('/dashboard?tab=subscriptions');
         return;
       }
 
@@ -148,7 +198,7 @@ export default function SubscriptionCheckoutPage() {
         amount,
         currency,
         name: 'Fruit Junction',
-        description: `${plan.name} (${plan.durationDays} morning deliveries)`,
+        description: `${plan.name} (${plan.durationDays} Mon–Sat deliveries)`,
         order_id: razorpayOrderId,
         prefill: {
           name: user?.name || '',
@@ -169,7 +219,7 @@ export default function SubscriptionCheckoutPage() {
               },
             });
             toast.success('Payment verified! Subscription is now active.');
-            navigate('/dashboard');
+            navigate('/dashboard?tab=subscriptions');
           } catch (err) {
             toast.error(err?.message || 'Payment verification failed');
           } finally {
@@ -200,7 +250,7 @@ export default function SubscriptionCheckoutPage() {
       <Header />
       <main style={{ flex: 1, maxWidth: '960px', width: '100%', margin: '0 auto', padding: 'calc(var(--header-h) + var(--safe-top) + 1rem) 1rem calc(3.5rem + var(--safe-bottom))' }}>
         <Link
-          to="/#subscription"
+          to="/plans"
           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', textDecoration: 'none', fontWeight: 600, marginBottom: '1.5rem' }}
         >
           <ArrowLeft size={16} /> Back to Plans
@@ -217,15 +267,20 @@ export default function SubscriptionCheckoutPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '1.25rem', alignItems: 'start' }}>
             {/* Left: Plan Summary */}
             <div style={{ background: '#fff', borderRadius: '20px', padding: '2rem', border: '1px solid #e2e8f0' }}>
-              {plan.badge && (
-                <span style={{ display: 'inline-block', background: '#fff7ed', color: '#ea580c', fontSize: '0.75rem', fontWeight: 800, padding: '0.25rem 0.7rem', borderRadius: '999px', marginBottom: '0.75rem' }}>
-                  {plan.badge}
-                </span>
-              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                {plan.badge ? (
+                  <span style={{ display: 'inline-block', background: '#fff7ed', color: '#ea580c', fontSize: '0.75rem', fontWeight: 800, padding: '0.25rem 0.7rem', borderRadius: '999px' }}>
+                    {plan.badge}
+                  </span>
+                ) : <span />}
+                <Link to="/plans" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ea580c', textDecoration: 'none' }}>
+                  Switch plan
+                </Link>
+              </div>
               <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>{plan.name}</h1>
               <p style={{ color: '#64748b', fontSize: '0.92rem', lineHeight: 1.55, marginBottom: '1.25rem' }}>{plan.description}</p>
 
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem', marginBottom: '0.6rem' }}>
                 <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#0f172a' }}>
                   ₹{Number(plan.price).toLocaleString('en-IN')}
                 </span>
@@ -233,10 +288,10 @@ export default function SubscriptionCheckoutPage() {
               </div>
 
               <p style={{ fontSize: '0.85rem', color: '#16a34a', fontWeight: 700, marginBottom: '1.25rem' }}>
-                {plan.durationDays} morning deliveries (~₹{Math.round(plan.price / plan.durationDays)}/drop)
+                {plan.durationDays} Mon–Sat morning drops (~₹{Math.round(plan.price / plan.durationDays)}/drop) · Sundays off
               </p>
 
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 {(plan.features || []).map((f, i) => (
                   <li key={i} style={{ display: 'flex', gap: '0.5rem', fontSize: '0.9rem', color: '#334155' }}>
                     <Check size={16} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -244,6 +299,24 @@ export default function SubscriptionCheckoutPage() {
                   </li>
                 ))}
               </ul>
+
+              {schedulePreview?.startDate && (
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '0.85rem 1rem', fontSize: '0.84rem', color: '#334155' }}>
+                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '0.35rem' }}>Estimated Schedule Preview</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
+                    <span style={{ color: '#64748b' }}>First drop</span>
+                    <strong>{formatShortDate(schedulePreview.startDate)}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
+                    <span style={{ color: '#64748b' }}>Estimated end</span>
+                    <strong>{formatShortDate(schedulePreview.endDate)}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.4rem', marginTop: '0.4rem', borderTop: '1px dashed #cbd5e1' }}>
+                    <span style={{ color: '#64748b' }}>Morning delivery</span>
+                    <strong style={{ color: '#16a34a' }}>FREE</strong>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Right: Schedule & Address Form */}
@@ -255,37 +328,48 @@ export default function SubscriptionCheckoutPage() {
 
               {!isAuthenticated && (
                 <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', padding: '0.85rem 1rem', borderRadius: '10px', fontSize: '0.88rem', color: '#9a3412' }}>
-                  Please <Link to="/login" style={{ color: '#ea580c', fontWeight: 700 }}>log in</Link> or <Link to="/register" style={{ color: '#ea580c', fontWeight: 700 }}>create an account</Link> to activate your subscription.
+                  Please <Link to={loginHref} style={{ color: '#ea580c', fontWeight: 700 }}>log in</Link> or <Link to={registerHref} style={{ color: '#ea580c', fontWeight: 700 }}>create an account</Link> to activate your subscription — you will return straight to this plan.
                 </div>
               )}
 
               <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem' }}>
-                  <Calendar size={15} /> Start Date (orders lock at 8 PM IST)
+                <label htmlFor="sub-start-date" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem' }}>
+                  <Calendar size={15} /> Start Date (Mon–Sat)
                 </label>
                 <input
+                  id="sub-start-date"
                   type="date"
                   value={startDate}
-                  min={getTomorrowIso()}
+                  min={minStartDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   required
                   style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem' }}
                 />
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: '#64748b' }}>
+                  {cutoffHint}
+                </p>
+                {sundaySelected && (
+                  <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: '#b45309', display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600 }}>
+                    <AlertCircle size={14} /> No drops on Sundays — your first delivery will automatically start on Monday ({formatShortDate(schedulePreview?.startDate)}).
+                  </p>
+                )}
               </div>
 
               <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem' }}>
+                <label id="sub-slot-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem' }}>
                   <Clock size={15} /> Morning Time Slot
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
+                <div role="radiogroup" aria-labelledby="sub-slot-label" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
                   {[
                     { value: 'SLOT_6_8_AM', label: '6:00 – 8:00 AM' },
                     { value: 'SLOT_8_9_AM', label: '8:00 – 9:00 AM' },
                   ].map((s) => (
                     <button
                       type="button"
+                      role="radio"
+                      aria-checked={timeSlot === s.value}
                       key={s.value}
-                      onClick={() => setTimeSlot(s.value)}
+                      onClick={() => handleSlotChange(s.value)}
                       style={{
                         padding: '0.7rem',
                         borderRadius: '10px',
@@ -303,10 +387,24 @@ export default function SubscriptionCheckoutPage() {
               </div>
 
               <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem' }}>
-                  <MapPin size={15} /> Delivery Address (Kolkata)
-                </label>
-                {addresses.length > 0 ? (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.88rem', color: '#334155', margin: 0 }}>
+                    <MapPin size={15} /> Delivery Address (Kolkata)
+                  </label>
+                  {addresses.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseManualAddress((prev) => !prev);
+                        if (!useManualAddress) setPincode(getSavedZonePincode());
+                      }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', border: 'none', background: 'none', color: '#ea580c', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', padding: 0 }}
+                    >
+                      <Plus size={13} /> {useManualAddress ? 'Use saved address' : 'Enter different address'}
+                    </button>
+                  )}
+                </div>
+                {addresses.length > 0 && !useManualAddress ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     {addresses.map((addr) => (
                       <label
@@ -338,9 +436,12 @@ export default function SubscriptionCheckoutPage() {
                     />
                     <input
                       type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      pattern="\d{6}"
                       placeholder="Kolkata Pincode (e.g., 700091)"
                       value={pincode}
-                      onChange={(e) => setPincode(e.target.value)}
+                      onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       required
                       style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
                     />
@@ -349,10 +450,11 @@ export default function SubscriptionCheckoutPage() {
               </div>
 
               <div>
-                <label style={{ fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem', display: 'block' }}>
+                <label htmlFor="sub-notes" style={{ fontWeight: 700, fontSize: '0.88rem', color: '#334155', marginBottom: '0.4rem', display: 'block' }}>
                   Delivery / Dietary Note (Optional)
                 </label>
                 <input
+                  id="sub-notes"
                   type="text"
                   placeholder="e.g., Leave at security gate / No papaya / Sugar-free"
                   value={notes}
@@ -363,30 +465,32 @@ export default function SubscriptionCheckoutPage() {
 
               <button
                 type="submit"
-                disabled={isSubmitting || !isOnline}
+                disabled={isSubmitting || !isOnline || !isAuthenticated}
                 style={{
                   width: '100%',
                   minHeight: '52px',
                   padding: '0.85rem',
                   borderRadius: '14px',
                   border: 'none',
-                  background: 'var(--citrus-orange)',
+                  background: !isAuthenticated ? '#94a3b8' : 'var(--citrus-orange)',
                   color: '#fff',
                   fontSize: '1rem',
                   fontWeight: 800,
-                  cursor: isSubmitting || !isOnline ? 'not-allowed' : 'pointer',
-                  boxShadow: 'var(--shadow-citrus)',
+                  cursor: isSubmitting || !isOnline || !isAuthenticated ? 'not-allowed' : 'pointer',
+                  boxShadow: isAuthenticated ? 'var(--shadow-citrus)' : 'none',
                 }}
               >
                 {!isOnline
                   ? 'Offline — reconnect to subscribe'
-                  : isSubmitting
-                    ? 'Activating...'
-                    : `Pay ₹${Number(plan.price).toLocaleString('en-IN')} & Activate`}
+                  : !isAuthenticated
+                    ? 'Sign in above to continue'
+                    : isSubmitting
+                      ? 'Activating...'
+                      : `Pay ₹${Number(plan.price).toLocaleString('en-IN')} & Activate`}
               </button>
 
               <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
-                <ShieldCheck size={14} color="#16a34a" /> Secured by Razorpay • Pause or skip anytime before 8 PM
+                <ShieldCheck size={14} color="#16a34a" /> One-time prepaid pass via Razorpay • Pause or skip before 8 PM IST
               </p>
             </form>
           </div>

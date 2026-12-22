@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getSafeRedirectPath } from '../utils/subscriptionDates';
 import { toast } from 'sonner';
 import './AuthPages.css';
 
@@ -15,6 +16,12 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get('redirect');
+  const redirectTo = getSafeRedirectPath(redirectParam, '/');
+  const loginHref = redirectParam
+    ? `/login?redirect=${encodeURIComponent(redirectParam)}`
+    : '/login';
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -37,7 +44,7 @@ export default function RegisterPage() {
         password: formData.password,
       });
       toast.success('Account created successfully!');
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       toast.error(err?.message || 'Registration failed. Please try again.');
     } finally {
@@ -144,7 +151,7 @@ export default function RegisterPage() {
           <div className="auth-footer">
             <p>
               Already have an account?{' '}
-              <Link to="/login">Sign in</Link>
+              <Link to={loginHref}>Sign in</Link>
             </p>
           </div>
         </div>

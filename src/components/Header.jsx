@@ -7,6 +7,7 @@ import {
   MapPin,
   X,
   Package,
+  Calendar,
   Shield,
   LogOut,
   Phone,
@@ -226,6 +227,13 @@ const Header = () => {
                     >
                       <Package size={16} /> My orders & profile
                     </Link>
+                    <Link
+                      to="/dashboard?tab=subscriptions"
+                      className="dropdown-item"
+                      onClick={() => setIsUserMenuOpen(false)}
+                    >
+                      <Calendar size={16} /> My subscriptions
+                    </Link>
                     {isAdmin && (
                       <Link
                         to="/admin"
@@ -317,6 +325,11 @@ const Header = () => {
                 <li>
                   <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
                     <Package size={18} /> My dashboard
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dashboard?tab=subscriptions" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Calendar size={18} /> My subscriptions
                   </Link>
                 </li>
                 {isAdmin && (

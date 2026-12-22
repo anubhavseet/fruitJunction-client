@@ -1,18 +1,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
+import { getTomorrowIstIso } from '../utils/subscriptionDates';
 import {
   ADMIN_GET_DAILY_DELIVERIES,
   ADMIN_GET_SUBSCRIPTIONS,
   ADMIN_UPDATE_DELIVERY_STATUS,
 } from '../lib/graphql/queries';
 import { toast } from 'sonner';
-import { CheckCircle2, XCircle, Printer, Phone } from 'lucide-react';
-
-function getTomorrowIso() {
-  const dt = new Date();
-  dt.setDate(dt.getDate() + 1);
-  return dt.toISOString().slice(0, 10);
-}
+import { CheckCircle2, XCircle, Printer, Phone, Truck } from 'lucide-react';
 
 const SLOT_LABELS = {
   SLOT_6_8_AM: '6–8 AM',
@@ -21,9 +16,11 @@ const SLOT_LABELS = {
 
 export default function AdminSubscriptionsTab() {
   const [view, setView] = useState('dispatch'); // 'dispatch' | 'subscribers'
-  const [date, setDate] = useState(getTomorrowIso());
+  const [date, setDate] = useState(() => getTomorrowIstIso());
   const [pincodeFilter, setPincodeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [riderDrafts, setRiderDrafts] = useState({});
+  const [noteDrafts, setNoteDrafts] = useState({});
 
   const {
     data: deliveriesData,
@@ -40,7 +37,10 @@ export default function AdminSubscriptionsTab() {
     loading: loadingSubs,
     refetch: refetchSubs,
   } = useQuery(ADMIN_GET_SUBSCRIPTIONS, {
-    variables: { pincode: pincodeFilter.trim() || undefined },
+    variables: {
+      status: statusFilter === 'ALL' ? undefined : statusFilter,
+      pincode: pincodeFilter.trim() || undefined,
+    },
     fetchPolicy: 'network-only',
   });
   const subscriptions = subsData?.adminSubscriptions || [];
@@ -55,6 +55,7 @@ export default function AdminSubscriptionsTab() {
             deliveryId: del.id,
             status,
             assignedRider: riderDrafts[del.id] ?? del.assignedRider ?? undefined,
+            proofNote: noteDrafts[del.id] ?? del.proofNote ?? undefined,
           },
         },
       });
@@ -114,6 +115,21 @@ export default function AdminSubscriptionsTab() {
               onChange={(e) => setDate(e.target.value)}
               style={{ padding: '0.45rem 0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
             />
+          )}
+          {view === 'subscribers' && (
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter subscription status"
+              style={{ padding: '0.45rem 0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff' }}
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="PENDING_PAYMENT">Pending Payment</option>
+              <option value="PAUSED">Paused</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
           )}
           <input
             type="text"
@@ -176,21 +192,40 @@ export default function AdminSubscriptionsTab() {
                           {sub?.notes && <div style={{ fontSize: '0.76rem', color: '#64748b' }}>Note: {sub.notes}</div>}
                         </td>
                         <td style={{ padding: '0.75rem 1rem' }}>
-                          <input
-                            type="text"
-                            placeholder="Assign rider"
-                            value={riderDrafts[del.id] ?? del.assignedRider ?? ''}
-                            onChange={(e) => setRiderDrafts((prev) => ({ ...prev, [del.id]: e.target.value }))}
-                            style={{ width: '115px', padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
-                          />
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                            <input
+                              type="text"
+                              placeholder="Assign rider"
+                              value={riderDrafts[del.id] ?? del.assignedRider ?? ''}
+                              onChange={(e) => setRiderDrafts((prev) => ({ ...prev, [del.id]: e.target.value }))}
+                              style={{ width: '130px', padding: '0.35rem 0.5rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                            />
+                            <input
+                              type="text"
+                              placeholder="Proof / note"
+                              value={noteDrafts[del.id] ?? del.proofNote ?? ''}
+                              onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [del.id]: e.target.value }))}
+                              style={{ width: '130px', padding: '0.3rem 0.5rem', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.76rem' }}
+                            />
+                          </div>
                         </td>
                         <td style={{ padding: '0.75rem 1rem', whiteSpace: 'nowrap' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '0.2rem 0.5rem', borderRadius: '999px', background: del.status === 'DELIVERED' ? '#dcfce7' : del.status === 'SKIPPED' ? '#e2e8f0' : '#ffedd5', color: del.status === 'DELIVERED' ? '#166534' : del.status === 'SKIPPED' ? '#475569' : '#9a3412' }}>
-                              {del.status}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '0.2rem 0.5rem', borderRadius: '999px', background: del.status === 'DELIVERED' ? '#dcfce7' : del.status === 'SKIPPED' ? '#e2e8f0' : del.status === 'OUT_FOR_DELIVERY' ? '#dbeafe' : '#ffedd5', color: del.status === 'DELIVERED' ? '#166534' : del.status === 'SKIPPED' ? '#475569' : del.status === 'OUT_FOR_DELIVERY' ? '#1d4ed8' : '#9a3412' }}>
+                              {del.status.replace(/_/g, ' ')}
                             </span>
                             {del.status !== 'SKIPPED' && del.status !== 'DELIVERED' && (
                               <>
+                                {del.status !== 'OUT_FOR_DELIVERY' && (
+                                  <button
+                                    type="button"
+                                    title="Mark Out for Delivery"
+                                    onClick={() => handleStatus(del, 'OUT_FOR_DELIVERY')}
+                                    style={{ border: 'none', background: '#dbeafe', color: '#1d4ed8', borderRadius: '6px', padding: '0.25rem 0.45rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.75rem', fontWeight: 700 }}
+                                  >
+                                    <Truck size={13} /> Out
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   title="Mark Delivered"

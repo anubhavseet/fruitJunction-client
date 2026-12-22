@@ -304,6 +304,8 @@ export const GET_MY_ORDERS = gql`
       status
       totalAmount
       paymentStatus
+      paymentMethod
+      razorpayPaymentId
       deliveryAddress
       createdAt
       items {
@@ -324,6 +326,8 @@ export const GET_ORDER = gql`
       status
       totalAmount
       paymentStatus
+      paymentMethod
+      razorpayPaymentId
       deliveryAddress
       notes
       createdAt
@@ -703,6 +707,17 @@ export const RESUME_SUBSCRIPTION_MUTATION = gql`
         deliveryDate
         status
       }
+    }
+  }
+`;
+
+export const UPDATE_SUBSCRIPTION_PREFERENCES_MUTATION = gql`
+  mutation UpdateSubscriptionPreferences($input: UpdateSubscriptionPreferencesInput!) {
+    updateSubscriptionPreferences(input: $input) {
+      id
+      timeSlot
+      notes
+      status
     }
   }
 `;

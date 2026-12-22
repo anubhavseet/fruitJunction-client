@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useAuth } from '../context/AuthContext';
+import { loadRazorpayScript } from '../utils/razorpay';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import BottomSheet from '../components/BottomSheet';
@@ -11,6 +12,8 @@ import {
   GET_MY_ADDRESSES,
   ADD_ADDRESS_MUTATION,
   REMOVE_ADDRESS_MUTATION,
+  CREATE_PAYMENT_ORDER,
+  VERIFY_PAYMENT,
 } from '../lib/graphql/queries';
 import { toast } from 'sonner';
 import {
@@ -23,14 +26,34 @@ import {
   ArrowRight,
   Shield,
   Calendar,
+  CreditCard,
 } from 'lucide-react';
 import './DashboardPage.css';
 
+const VALID_TABS = new Set(['orders', 'subscriptions', 'addresses', 'profile']);
+
 export default function DashboardPage() {
   const { user, isAdmin } = useAuth();
-  const [activeTab, setActiveTab] = useState('orders');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = VALID_TABS.has(searchParams.get('tab')) ? searchParams.get('tab') : 'orders';
+  const [activeTab, setActiveTabState] = useState(initialTab);
+  const [payingOrderId, setPayingOrderId] = useState(null);
 
-  const { data: ordersData, loading: loadingOrders } = useQuery(GET_MY_ORDERS, {
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab && VALID_TABS.has(paramTab) && paramTab !== activeTab) {
+      setActiveTabState(paramTab);
+    }
+  }, [searchParams, activeTab]);
+
+  const setActiveTab = (tab) => {
+    setActiveTabState(tab);
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tab);
+    setSearchParams(next, { replace: true });
+  };
+
+  const { data: ordersData, loading: loadingOrders, refetch: refetchOrders } = useQuery(GET_MY_ORDERS, {
     fetchPolicy: 'network-only',
   });
   const orders = ordersData?.myOrders || [];
@@ -42,6 +65,91 @@ export default function DashboardPage() {
 
   const [addAddressMutation] = useMutation(ADD_ADDRESS_MUTATION);
   const [removeAddressMutation] = useMutation(REMOVE_ADDRESS_MUTATION);
+  const [createPaymentOrder] = useMutation(CREATE_PAYMENT_ORDER);
+  const [verifyPayment] = useMutation(VERIFY_PAYMENT);
+
+  const handlePayOrder = async (order) => {
+    setPayingOrderId(order.id);
+    try {
+      const { data: payData } = await createPaymentOrder({
+        variables: { orderId: order.id },
+      });
+      const { razorpayOrderId, amount, currency, keyId } = payData.createPaymentOrder;
+      const isSimulated =
+        razorpayOrderId.startsWith('order_sim_') ||
+        razorpayOrderId.startsWith('order_mock_');
+
+      if (isSimulated) {
+        await verifyPayment({
+          variables: {
+            input: {
+              orderId: order.id,
+              razorpayPaymentId: `pay_sim_${Date.now()}`,
+              razorpayOrderId,
+              razorpaySignature: 'simulated_sig',
+            },
+          },
+        });
+        toast.success('Payment confirmed (test simulation)!');
+        refetchOrders();
+        setPayingOrderId(null);
+        return;
+      }
+
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded || !window.Razorpay) {
+        toast.error('Could not load Razorpay checkout. Please try again.');
+        setPayingOrderId(null);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount,
+        currency: currency || 'INR',
+        name: 'Fruit Junction',
+        description: `Order #${order.id.slice(0, 8).toUpperCase()}`,
+        order_id: razorpayOrderId,
+        prefill: {
+          name: user?.name || '',
+          email: user?.email || '',
+          contact: user?.phoneNumber ? String(user.phoneNumber) : '',
+        },
+        theme: { color: '#ea580c' },
+        handler: async (response) => {
+          try {
+            await verifyPayment({
+              variables: {
+                input: {
+                  orderId: order.id,
+                  razorpayPaymentId: response.razorpay_payment_id,
+                  razorpayOrderId: response.razorpay_order_id,
+                  razorpaySignature: response.razorpay_signature,
+                },
+              },
+            });
+            toast.success('Payment verified!');
+            refetchOrders();
+          } catch (err) {
+            toast.error(err?.message || 'Payment verification failed');
+          } finally {
+            setPayingOrderId(null);
+          }
+        },
+        modal: {
+          ondismiss: () => setPayingOrderId(null),
+        },
+      });
+      rzp.on('payment.failed', (respErr) => {
+        toast.error(respErr?.error?.description || 'Payment failed. Please try again.');
+        setPayingOrderId(null);
+      });
+      rzp.open();
+    } catch (err) {
+      toast.error(err?.message || 'Could not start payment');
+      setPayingOrderId(null);
+    }
+  };
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
@@ -308,9 +416,36 @@ export default function DashboardPage() {
                       <span className="order-footer-address">
                         📍 {order.deliveryAddress}
                       </span>
-                      <span className="order-footer-total">
-                        Total: ₹{Number(order.totalAmount).toFixed(2)}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                        {order.paymentMethod === 'RAZORPAY' &&
+                          order.paymentStatus !== 'PAID' &&
+                          order.status !== 'CANCELLED' && (
+                            <button
+                              type="button"
+                              disabled={payingOrderId === order.id}
+                              onClick={() => handlePayOrder(order)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.3rem',
+                                border: 'none',
+                                background: '#ea580c',
+                                color: '#fff',
+                                fontWeight: 700,
+                                fontSize: '0.82rem',
+                                padding: '0.45rem 0.85rem',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <CreditCard size={14} />{' '}
+                              {payingOrderId === order.id ? 'Opening...' : 'Complete Payment'}
+                            </button>
+                          )}
+                        <span className="order-footer-total">
+                          Total: ₹{Number(order.totalAmount).toFixed(2)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 ))}

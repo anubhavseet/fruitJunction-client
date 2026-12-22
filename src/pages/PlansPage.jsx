@@ -161,6 +161,7 @@ export default function PlansPage() {
           <div className="plans-compact-stack">
             {others.map((plan) => {
               const pPerDay = plan.durationDays ? Math.round(Number(plan.price) / plan.durationDays) : null;
+              const previewFeature = (plan.features || [])[1] || (plan.features || [])[0] || plan.description;
               return (
                 <article key={plan.id} className="plan-compact-card">
                   <div className="plan-compact-copy">
@@ -169,8 +170,13 @@ export default function PlansPage() {
                       {plan.tag && <span className="plan-starter-chip">{plan.tag}</span>}
                     </div>
                     <p className="price-num">
-                      {plan.durationDays} morning drops{pPerDay ? ` · ~₹${pPerDay}/day` : ''}
+                      {plan.durationDays} Mon–Sat drops{pPerDay ? ` · ~₹${pPerDay}/day` : ''}
                     </p>
+                    {previewFeature && (
+                      <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+                        {previewFeature}
+                      </p>
+                    )}
                   </div>
                   <div className="plan-compact-right">
                     <strong className="price-num">
@@ -189,6 +195,45 @@ export default function PlansPage() {
             })}
           </div>
         </div>
+
+        <section
+          aria-label="How morning subscriptions work"
+          style={{
+            marginTop: '1.75rem',
+            background: '#fff',
+            border: '1px solid var(--border-color)',
+            borderRadius: '20px',
+            padding: '1.25rem 1.4rem',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
+            gap: '1rem',
+          }}
+        >
+          <div>
+            <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--ink)' }}>
+              Mon–Sat morning drops
+            </strong>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+              Sundays are excluded automatically. Every pass counts exact delivery days, not calendar days.
+            </p>
+          </div>
+          <div>
+            <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--ink)' }}>
+              8:00 PM IST cutoff
+            </strong>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+              Skip a day, pause, or change your slot before 8 PM for next morning. Skipped days roll over automatically.
+            </p>
+          </div>
+          <div>
+            <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--ink)' }}>
+              One-time prepaid pass
+            </strong>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+              No surprise auto-debits. Pay securely via Razorpay and renew only when you are ready.
+            </p>
+          </div>
+        </section>
       </main>
 
       <Footer />

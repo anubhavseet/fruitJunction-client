@@ -1774,7 +1774,11 @@
 
 @media (max-width: 768px) {
   .footer {
-    padding: 1.5rem 0 calc(var(--bottom-nav-h) + var(--safe-bottom) + 0.85rem);
+    display: none;
+  }
+
+  .App {
+    padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 1rem);
   }
 
   .footer-content {
@@ -2367,11 +2371,6 @@
   }
 
   /* Clear bottom tab bar on mobile */
-  .footer {
-    padding-top: 1.5rem;
-    padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 0.85rem);
-  }
-
   .fj-install-bar,
   .fj-update-toast {
     bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 10px);
@@ -3228,6 +3227,7 @@
 .promo-plans-section {
   padding: 1.65rem 0 0.75rem;
   background: var(--surface-canvas);
+  scroll-margin-top: 88px;
 }
 
 .promo-plans-card {

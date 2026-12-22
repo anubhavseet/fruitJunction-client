@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getSafeRedirectPath } from '../utils/subscriptionDates';
 import { toast } from 'sonner';
 import './AuthPages.css';
 
@@ -11,8 +12,16 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
-  const from = location.state?.from?.pathname || '/';
+  const redirectParam = searchParams.get('redirect');
+  const stateFrom = location.state?.from
+    ? `${location.state.from.pathname}${location.state.from.search || ''}`
+    : null;
+  const from = getSafeRedirectPath(redirectParam || stateFrom, '/');
+  const registerHref = redirectParam
+    ? `/register?redirect=${encodeURIComponent(redirectParam)}`
+    : '/register';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -80,7 +89,7 @@ export default function LoginPage() {
           <div className="auth-footer">
             <p>
               Don't have an account?{' '}
-              <Link to="/register">Create one</Link>
+              <Link to={registerHref}>Create one</Link>
             </p>
           </div>
         </div>
