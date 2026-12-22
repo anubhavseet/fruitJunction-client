@@ -25,11 +25,25 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800" }
       ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!sw\\.js|registerSW\\.js|manifest\\.webmanifest|workbox-.*\\.js|assets/|icons/|images/).*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|sw\\.js|registerSW\\.js|manifest\\.webmanifest|workbox-.*\\.js|assets/|icons/|images/).*)",
       "destination": "/index.html"
     }
   ]
