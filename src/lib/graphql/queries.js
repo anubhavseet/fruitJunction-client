@@ -536,10 +536,34 @@ export const GET_ALL_PAYMENTS = gql`
       currency
       razorpayOrderId
       razorpayPaymentId
+      gatewayMethod
+      failureCode
+      failureReason
+      amountRefunded
+      razorpayRefundId
+      capturedAt
+      needsManualReview
+      reviewNote
       status
       orderId
       subscriptionId
       userId
+      createdAt
+    }
+  }
+`;
+
+export const GET_WEBHOOK_EVENTS = gql`
+  query GetWebhookEvents($limit: Int) {
+    webhookEvents(limit: $limit) {
+      id
+      eventId
+      eventType
+      razorpayOrderId
+      razorpayPaymentId
+      status
+      errorMessage
+      processedAt
       createdAt
     }
   }

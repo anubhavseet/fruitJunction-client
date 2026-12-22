@@ -184,6 +184,7 @@ export default function AdminDashboardPage() {
   // Payments Filters
   const [paymentTypeFilter, setPaymentTypeFilter] = useState('ALL');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('ALL');
+  const [paymentReviewOnly, setPaymentReviewOnly] = useState(false);
   const [paymentSearch, setPaymentSearch] = useState('');
 
   const orderStatusCounts = ORDER_STATUSES.reduce((acc, st) => {
@@ -225,14 +226,18 @@ export default function AdminDashboardPage() {
   const filteredPayments = payments.filter((p) => {
     if (paymentTypeFilter !== 'ALL' && (p.paymentType || 'ORDER') !== paymentTypeFilter) return false;
     if (paymentStatusFilter !== 'ALL' && p.status !== paymentStatusFilter) return false;
+    if (paymentReviewOnly && !p.needsManualReview) return false;
     const q = paymentSearch.trim().toLowerCase();
     if (!q) return true;
     const cust = userById[p.userId];
     return (
       p.razorpayOrderId?.toLowerCase().includes(q) ||
       p.razorpayPaymentId?.toLowerCase().includes(q) ||
+      p.razorpayRefundId?.toLowerCase().includes(q) ||
       p.orderId?.toLowerCase().includes(q) ||
       p.subscriptionId?.toLowerCase().includes(q) ||
+      p.failureReason?.toLowerCase().includes(q) ||
+      p.reviewNote?.toLowerCase().includes(q) ||
       cust?.name?.toLowerCase().includes(q) ||
       cust?.email?.toLowerCase().includes(q)
     );
@@ -243,6 +248,7 @@ export default function AdminDashboardPage() {
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const pendingPaymentsCount = payments.filter((p) => p.status === 'PENDING').length;
   const failedPaymentsCount = payments.filter((p) => p.status === 'FAILED').length;
+  const reviewPaymentsCount = payments.filter((p) => p.needsManualReview).length;
 
   // Handle Order Status / Payment Status Change
   const handleStatusChange = async (orderId, newStatus) => {
@@ -1471,6 +1477,13 @@ export default function AdminDashboardPage() {
                   <h3 className="admin-card-title">Razorpay Transactions Audit Log ({filteredPayments.length})</h3>
                   <p style={{ color: '#64748b', fontSize: '0.82rem' }}>
                     Paid: <strong style={{ color: '#15803d' }}>₹{paidPaymentsTotal.toFixed(2)}</strong> • Pending: <strong>{pendingPaymentsCount}</strong> • Failed: <strong style={{ color: '#b91c1c' }}>{failedPaymentsCount}</strong>
+                    {reviewPaymentsCount > 0 && (
+                      <>
+                        {' '}• <button type="button" onClick={() => setPaymentReviewOnly((prev) => !prev)} style={{ border: 'none', background: paymentReviewOnly ? '#92400e' : '#fef3c7', color: paymentReviewOnly ? '#fff' : '#92400e', fontWeight: '700', padding: '2px 8px', borderRadius: '999px', fontSize: '0.76rem', cursor: 'pointer' }}>
+                          {reviewPaymentsCount} Needs Review
+                        </button>
+                      </>
+                    )}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -1563,10 +1576,25 @@ export default function AdminDashboardPage() {
                             </td>
                             <td>
                               <strong>{p.razorpayPaymentId || 'PENDING'}</strong>
+                              {p.gatewayMethod && (
+                                <div style={{ fontSize: '0.72rem', color: '#475569', textTransform: 'uppercase' }}>
+                                  {p.gatewayMethod}
+                                </div>
+                              )}
+                              {p.failureReason && (
+                                <div style={{ fontSize: '0.72rem', color: '#b91c1c', maxWidth: '200px' }}>
+                                  {p.failureReason}
+                                </div>
+                              )}
                             </td>
                             <td style={{ fontFamily: 'monospace' }}>{p.razorpayOrderId}</td>
                             <td>
                               <strong>₹{Number(p.amount).toFixed(2)}</strong> {p.currency}
+                              {Number(p.amountRefunded || 0) > 0 && (
+                                <div style={{ fontSize: '0.72rem', color: '#b91c1c' }}>
+                                  Refunded: ₹{Number(p.amountRefunded).toFixed(2)}
+                                </div>
+                              )}
                             </td>
                             <td>
                               <span
@@ -1580,6 +1608,11 @@ export default function AdminDashboardPage() {
                               >
                                 {p.status}
                               </span>
+                              {p.needsManualReview && (
+                                <div style={{ marginTop: '4px', fontSize: '0.7rem', fontWeight: '700', color: '#92400e', background: '#fef3c7', padding: '2px 6px', borderRadius: '6px', maxWidth: '200px' }}>
+                                  Review: {p.reviewNote || 'Check Razorpay Dashboard'}
+                                </div>
+                              )}
                             </td>
                             <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
                               {new Date(p.createdAt).toLocaleString()}

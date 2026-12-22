@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useAuth } from '../context/AuthContext';
@@ -7,7 +7,7 @@ import { GET_ORDER, CREATE_PAYMENT_ORDER, VERIFY_PAYMENT } from '../lib/graphql/
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { toast } from 'sonner';
-import { CheckCircle2, Clock, MapPin, ArrowRight, CreditCard } from 'lucide-react';
+import { CheckCircle2, Clock, MapPin, ArrowRight, CreditCard, RefreshCw } from 'lucide-react';
 import './CartPage.css';
 
 export default function OrderConfirmationPage() {
@@ -27,6 +27,16 @@ export default function OrderConfirmationPage() {
     order.paymentMethod === 'RAZORPAY' &&
     order.paymentStatus !== 'PAID' &&
     order.status !== 'CANCELLED';
+
+  useEffect(() => {
+    if (!order || order.paymentMethod !== 'RAZORPAY' || order.paymentStatus !== 'PENDING') {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      refetch();
+    }, 4500);
+    return () => clearTimeout(timer);
+  }, [order, refetch]);
 
   const handleCompletePayment = async () => {
     if (!order) return;
@@ -208,28 +218,51 @@ export default function OrderConfirmationPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {canCompletePayment && (
-                <button
-                  type="button"
-                  disabled={isPaying}
-                  onClick={handleCompletePayment}
-                  style={{
-                    background: '#ea580c',
-                    color: '#fff',
-                    fontWeight: '700',
-                    padding: '0.9rem',
-                    borderRadius: '12px',
-                    border: 'none',
-                    cursor: isPaying ? 'not-allowed' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.5rem',
-                    fontSize: '0.98rem',
-                  }}
-                >
-                  <CreditCard size={18} />
-                  <span>{isPaying ? 'Opening Razorpay...' : 'Complete Payment'}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    disabled={isPaying}
+                    onClick={handleCompletePayment}
+                    style={{
+                      background: '#ea580c',
+                      color: '#fff',
+                      fontWeight: '700',
+                      padding: '0.9rem',
+                      borderRadius: '12px',
+                      border: 'none',
+                      cursor: isPaying ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.5rem',
+                      fontSize: '0.98rem',
+                    }}
+                  >
+                    <CreditCard size={18} />
+                    <span>{isPaying ? 'Opening Razorpay...' : 'Complete Payment'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    style={{
+                      background: '#f8fafc',
+                      color: '#334155',
+                      fontWeight: '600',
+                      padding: '0.65rem',
+                      borderRadius: '10px',
+                      border: '1px solid #cbd5e1',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.4rem',
+                      fontSize: '0.86rem',
+                    }}
+                  >
+                    <RefreshCw size={15} />
+                    <span>Refresh payment status</span>
+                  </button>
+                </>
               )}
               <Link
                 to="/dashboard"
