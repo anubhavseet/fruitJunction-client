@@ -492,6 +492,11 @@ export default function AdminDashboardPage() {
                     <h3 className="stat-info-value">
                       ₹{Number(stats?.totalRevenue || 0).toFixed(2)}
                     </h3>
+                    {Number(stats?.subscriptionRevenue || 0) > 0 && (
+                      <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '2px 0 0' }}>
+                        Includes ₹{Number(stats.subscriptionRevenue).toFixed(0)} from {stats.activeSubscriptions || 0} active subs
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -994,6 +999,8 @@ export default function AdminDashboardPage() {
                 <table className="admin-table">
                   <thead>
                     <tr>
+                      <th>Type</th>
+                      <th>Reference</th>
                       <th>Payment ID</th>
                       <th>Razorpay Order ID</th>
                       <th>Amount</th>
@@ -1004,39 +1011,66 @@ export default function AdminDashboardPage() {
                   <tbody>
                     {payments.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: '#888' }}>
+                        <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#888' }}>
                           No payment transactions recorded yet.
                         </td>
                       </tr>
                     ) : (
-                      payments.map((p) => (
-                        <tr key={p.id}>
-                          <td>
-                            <strong>{p.razorpayPaymentId || 'PENDING'}</strong>
-                          </td>
-                          <td style={{ fontFamily: 'monospace' }}>{p.razorpayOrderId}</td>
-                          <td>
-                            <strong>₹{Number(p.amount).toFixed(2)}</strong> {p.currency}
-                          </td>
-                          <td>
-                            <span
-                              style={{
-                                padding: '3px 8px',
-                                borderRadius: '8px',
-                                fontSize: '0.75rem',
-                                fontWeight: '700',
-                                background: p.status === 'PAID' ? '#dcfce7' : '#fee2e2',
-                                color: p.status === 'PAID' ? '#15803d' : '#dc2626',
-                              }}
-                            >
-                              {p.status}
-                            </span>
-                          </td>
-                          <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                            {new Date(p.createdAt).toLocaleString()}
-                          </td>
-                        </tr>
-                      ))
+                      payments.map((p) => {
+                        const isSub = p.paymentType === 'SUBSCRIPTION';
+                        const refId = isSub ? p.subscriptionId : p.orderId;
+                        const statusStyle =
+                          p.status === 'PAID'
+                            ? { background: '#dcfce7', color: '#15803d' }
+                            : p.status === 'PENDING'
+                              ? { background: '#fef3c7', color: '#b45309' }
+                              : { background: '#fee2e2', color: '#dc2626' };
+
+                        return (
+                          <tr key={p.id}>
+                            <td>
+                              <span
+                                style={{
+                                  padding: '3px 8px',
+                                  borderRadius: '8px',
+                                  fontSize: '0.72rem',
+                                  fontWeight: '700',
+                                  background: isSub ? '#fff7ed' : '#f1f5f9',
+                                  color: isSub ? '#c2410c' : '#334155',
+                                }}
+                              >
+                                {p.paymentType || 'ORDER'}
+                              </span>
+                            </td>
+                            <td style={{ fontFamily: 'monospace', fontSize: '0.82rem' }}>
+                              {refId ? `#${refId.slice(0, 8).toUpperCase()}` : '—'}
+                            </td>
+                            <td>
+                              <strong>{p.razorpayPaymentId || 'PENDING'}</strong>
+                            </td>
+                            <td style={{ fontFamily: 'monospace' }}>{p.razorpayOrderId}</td>
+                            <td>
+                              <strong>₹{Number(p.amount).toFixed(2)}</strong> {p.currency}
+                            </td>
+                            <td>
+                              <span
+                                style={{
+                                  padding: '3px 8px',
+                                  borderRadius: '8px',
+                                  fontSize: '0.75rem',
+                                  fontWeight: '700',
+                                  ...statusStyle,
+                                }}
+                              >
+                                {p.status}
+                              </span>
+                            </td>
+                            <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                              {new Date(p.createdAt).toLocaleString()}
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>

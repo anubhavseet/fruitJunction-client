@@ -426,6 +426,8 @@ export const GET_DASHBOARD_STATS = gql`
     dashboardStats {
       totalOrders
       totalRevenue
+      subscriptionRevenue
+      activeSubscriptions
       activeUsers
       pendingOrders
     }
@@ -506,12 +508,14 @@ export const GET_ALL_PAYMENTS = gql`
   query GetAllPayments {
     allPayments {
       id
+      paymentType
       amount
       currency
       razorpayOrderId
       razorpayPaymentId
       status
       orderId
+      subscriptionId
       userId
       createdAt
     }
@@ -577,6 +581,7 @@ export const GET_MY_SUBSCRIPTIONS = gql`
       notes
       amountPaid
       paymentStatus
+      razorpayPaymentId
       createdAt
       plan {
         id
@@ -616,6 +621,32 @@ export const CREATE_SUBSCRIPTION_MUTATION = gql`
           slug
         }
       }
+    }
+  }
+`;
+
+export const RETRY_SUBSCRIPTION_PAYMENT_MUTATION = gql`
+  mutation RetrySubscriptionPayment($subscriptionId: ID!) {
+    retrySubscriptionPayment(subscriptionId: $subscriptionId) {
+      razorpayOrderId
+      amount
+      currency
+      keyId
+      subscription {
+        id
+        status
+        paymentStatus
+      }
+    }
+  }
+`;
+
+export const CANCEL_SUBSCRIPTION_MUTATION = gql`
+  mutation CancelSubscription($subscriptionId: ID!) {
+    cancelSubscription(subscriptionId: $subscriptionId) {
+      id
+      status
+      paymentStatus
     }
   }
 `;
@@ -692,6 +723,7 @@ export const ADMIN_GET_SUBSCRIPTIONS = gql`
       notes
       amountPaid
       paymentStatus
+      razorpayPaymentId
       createdAt
       user {
         userId

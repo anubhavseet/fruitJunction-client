@@ -231,9 +231,28 @@ export default function CheckoutPage() {
         });
 
         const { razorpayOrderId, amount, currency, keyId } = payData.createPaymentOrder;
+        const isSimulated =
+          razorpayOrderId.startsWith('order_sim_') ||
+          razorpayOrderId.startsWith('order_mock_');
+
+        if (isSimulated) {
+          await verifyPaymentMutation({
+            variables: {
+              input: {
+                orderId: order.id,
+                razorpayPaymentId: `pay_sim_${Date.now()}`,
+                razorpayOrderId,
+                razorpaySignature: 'simulated_sig',
+              },
+            },
+          });
+          toast.success('Payment confirmed (test simulation)!');
+          navigate(`/order-confirmation/${order.id}`);
+          return;
+        }
 
         const rzp = new window.Razorpay({
-          key: keyId || 'rzp_test_placeholder',
+          key: keyId,
           amount,
           currency: currency || 'INR',
           name: 'Fruit Junction',
@@ -253,8 +272,8 @@ export default function CheckoutPage() {
               });
               toast.success('Payment verified!');
               navigate(`/order-confirmation/${order.id}`);
-            } catch {
-              toast.error('Payment verification failed');
+            } catch (err) {
+              toast.error(err?.message || 'Payment verification failed');
               navigate(`/order-confirmation/${order.id}`);
             }
           },
@@ -271,9 +290,13 @@ export default function CheckoutPage() {
             },
           },
         });
+        rzp.on('payment.failed', (respErr) => {
+          toast.error(respErr?.error?.description || 'Payment failed.');
+          navigate(`/order-confirmation/${order.id}`);
+        });
         rzp.open();
-      } catch {
-        toast.info('Order placed! Opening confirmation...');
+      } catch (err) {
+        toast.error(err?.message || 'Could not initiate payment. Opening order summary...');
         navigate(`/order-confirmation/${order.id}`);
       }
     } catch (err) {

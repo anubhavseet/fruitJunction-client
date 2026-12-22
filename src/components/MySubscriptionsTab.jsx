@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
+import { useAuth } from '../context/AuthContext';
+import { loadRazorpayScript } from '../utils/razorpay';
 import {
   GET_MY_SUBSCRIPTIONS,
   SKIP_SUBSCRIPTION_DAY_MUTATION,
   PAUSE_SUBSCRIPTION_MUTATION,
   RESUME_SUBSCRIPTION_MUTATION,
+  RETRY_SUBSCRIPTION_PAYMENT_MUTATION,
+  VERIFY_SUBSCRIPTION_PAYMENT_MUTATION,
+  CANCEL_SUBSCRIPTION_MUTATION,
 } from '../lib/graphql/queries';
 import { toast } from 'sonner';
-import { Calendar, Pause, Play, SkipForward, Clock, MapPin } from 'lucide-react';
+import { Calendar, Pause, Play, SkipForward, Clock, MapPin, CreditCard, X } from 'lucide-react';
 
 function getTomorrowIso() {
   const dt = new Date();
@@ -30,6 +35,7 @@ const BADGE_STYLES = {
 };
 
 export default function MySubscriptionsTab() {
+  const { user } = useAuth();
   const { data, loading, refetch } = useQuery(GET_MY_SUBSCRIPTIONS, {
     fetchPolicy: 'network-only',
   });
@@ -38,7 +44,109 @@ export default function MySubscriptionsTab() {
   const [skipDay] = useMutation(SKIP_SUBSCRIPTION_DAY_MUTATION);
   const [pauseSub] = useMutation(PAUSE_SUBSCRIPTION_MUTATION);
   const [resumeSub] = useMutation(RESUME_SUBSCRIPTION_MUTATION);
+  const [retryPayment] = useMutation(RETRY_SUBSCRIPTION_PAYMENT_MUTATION);
+  const [verifySubscriptionPayment] = useMutation(VERIFY_SUBSCRIPTION_PAYMENT_MUTATION);
+  const [cancelSub] = useMutation(CANCEL_SUBSCRIPTION_MUTATION);
   const [busyId, setBusyId] = useState(null);
+
+  const handleCompletePayment = async (sub) => {
+    setBusyId(`pay-${sub.id}`);
+    try {
+      const { data: retryData } = await retryPayment({
+        variables: { subscriptionId: sub.id },
+      });
+      const resp = retryData?.retrySubscriptionPayment;
+      if (!resp) throw new Error('Could not initiate payment');
+
+      const { razorpayOrderId, amount, currency, keyId } = resp;
+      const isSimulated =
+        razorpayOrderId.startsWith('sub_sim_') ||
+        razorpayOrderId.startsWith('sub_mock_');
+
+      if (isSimulated) {
+        await verifySubscriptionPayment({
+          variables: {
+            input: {
+              subscriptionId: sub.id,
+              razorpayOrderId,
+              razorpayPaymentId: `pay_sim_${Date.now()}`,
+              razorpaySignature: 'simulated_sig',
+            },
+          },
+        });
+        toast.success('Subscription activated! Your morning deliveries are scheduled.');
+        refetch();
+        setBusyId(null);
+        return;
+      }
+
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded || !window.Razorpay) {
+        toast.error('Could not load Razorpay checkout. Please check your connection and retry.');
+        setBusyId(null);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount,
+        currency,
+        name: 'Fruit Junction',
+        description: `${sub.plan?.name || 'Subscription'} (${sub.totalDeliveries} morning deliveries)`,
+        order_id: razorpayOrderId,
+        prefill: {
+          name: user?.name || '',
+          email: user?.email || '',
+          contact: user?.phoneNumber ? String(user.phoneNumber) : '',
+        },
+        theme: { color: '#ea580c' },
+        handler: async (paymentResponse) => {
+          try {
+            await verifySubscriptionPayment({
+              variables: {
+                input: {
+                  subscriptionId: sub.id,
+                  razorpayOrderId: paymentResponse.razorpay_order_id,
+                  razorpayPaymentId: paymentResponse.razorpay_payment_id,
+                  razorpaySignature: paymentResponse.razorpay_signature,
+                },
+              },
+            });
+            toast.success('Payment verified! Subscription is now active.');
+            refetch();
+          } catch (err) {
+            toast.error(err?.message || 'Payment verification failed');
+          } finally {
+            setBusyId(null);
+          }
+        },
+        modal: {
+          ondismiss: () => setBusyId(null),
+        },
+      });
+      rzp.on('payment.failed', (respErr) => {
+        toast.error(respErr?.error?.description || 'Payment failed. Please try again.');
+        setBusyId(null);
+      });
+      rzp.open();
+    } catch (err) {
+      toast.error(err?.message || 'Could not start payment');
+      setBusyId(null);
+    }
+  };
+
+  const handleCancelPending = async (subscriptionId) => {
+    setBusyId(`cancel-${subscriptionId}`);
+    try {
+      await cancelSub({ variables: { subscriptionId } });
+      toast.success('Pending subscription cancelled.');
+      refetch();
+    } catch (err) {
+      toast.error(err?.message || 'Could not cancel subscription');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const handleSkip = async (subscriptionId, deliveryDate) => {
     setBusyId(`${subscriptionId}-${deliveryDate}`);
@@ -142,10 +250,30 @@ export default function MySubscriptionsTab() {
                   {sub.startDate} → {sub.endDate} • ₹{Number(sub.amountPaid).toLocaleString('en-IN')}
                 </p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                 <span style={{ background: badge.bg, color: badge.color, fontWeight: 700, fontSize: '0.75rem', padding: '0.3rem 0.75rem', borderRadius: '999px' }}>
                   {sub.status.replace(/_/g, ' ')}
                 </span>
+                {sub.status === 'PENDING_PAYMENT' && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busyId === `pay-${sub.id}`}
+                      onClick={() => handleCompletePayment(sub)}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.4rem 0.85rem', borderRadius: '8px', border: 'none', background: '#ea580c', color: '#fff', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      <CreditCard size={14} /> {busyId === `pay-${sub.id}` ? 'Opening...' : 'Complete Payment'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === `cancel-${sub.id}`}
+                      onClick={() => handleCancelPending(sub.id)}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', padding: '0.4rem 0.7rem', borderRadius: '8px', border: '1px solid #fecaca', background: '#fef2f2', color: '#b91c1c', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      <X size={14} /> Cancel
+                    </button>
+                  </>
+                )}
                 {sub.status === 'ACTIVE' && (
                   <button
                     type="button"
@@ -187,6 +315,31 @@ export default function MySubscriptionsTab() {
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                 <MapPin size={14} color="#16a34a" /> {sub.deliveryAddress}
               </span>
+              {sub.paymentStatus && (
+                <span
+                  style={{
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    padding: '0.18rem 0.55rem',
+                    borderRadius: '999px',
+                    background:
+                      sub.paymentStatus === 'PAID'
+                        ? '#dcfce7'
+                        : sub.paymentStatus === 'FAILED'
+                          ? '#fee2e2'
+                          : '#fef3c7',
+                    color:
+                      sub.paymentStatus === 'PAID'
+                        ? '#166534'
+                        : sub.paymentStatus === 'FAILED'
+                          ? '#991b1b'
+                          : '#92400e',
+                  }}
+                >
+                  Payment: {sub.paymentStatus}
+                  {sub.razorpayPaymentId ? ` (${sub.razorpayPaymentId})` : ''}
+                </span>
+              )}
             </div>
 
             {/* Upcoming 7 Scheduled Deliveries */}

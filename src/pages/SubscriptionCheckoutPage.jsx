@@ -110,17 +110,12 @@ export default function SubscriptionCheckoutPage() {
 
       const { subscription, razorpayOrderId, amount, currency, keyId } = resp;
 
-      // Ensure Razorpay SDK is lazily loaded before checking window.Razorpay
-      if (!razorpayOrderId.startsWith('sub_sim_') && !razorpayOrderId.startsWith('sub_mock_')) {
-        await loadRazorpayScript();
-      }
-
-      // Simulation mode (matches backend placeholder/fallback pattern)
-      if (
+      const isSimulated =
         razorpayOrderId.startsWith('sub_sim_') ||
-        razorpayOrderId.startsWith('sub_mock_') ||
-        !window.Razorpay
-      ) {
+        razorpayOrderId.startsWith('sub_mock_');
+
+      // Simulation mode (only when backend explicitly returns a simulated order ID)
+      if (isSimulated) {
         await verifySubscriptionPayment({
           variables: {
             input: {
@@ -136,7 +131,18 @@ export default function SubscriptionCheckoutPage() {
         return;
       }
 
-      // Live Razorpay checkout modal
+      // Ensure Razorpay SDK is lazily loaded before opening live/test checkout
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded || !window.Razorpay) {
+        toast.error(
+          'Could not load Razorpay checkout. Your pending subscription is saved in your dashboard to retry payment.',
+        );
+        setIsSubmitting(false);
+        navigate('/dashboard');
+        return;
+      }
+
+      // Live/Test Razorpay checkout modal
       const rzp = new window.Razorpay({
         key: keyId,
         amount,
@@ -171,8 +177,16 @@ export default function SubscriptionCheckoutPage() {
           }
         },
         modal: {
-          ondismiss: () => setIsSubmitting(false),
+          ondismiss: () => {
+            toast.info('Payment cancelled. You can complete it anytime from My Subscriptions.');
+            setIsSubmitting(false);
+          },
         },
+      });
+      rzp.on('payment.failed', (respErr) => {
+        const desc = respErr?.error?.description || 'Payment failed. Please try again.';
+        toast.error(desc);
+        setIsSubmitting(false);
       });
       rzp.open();
     } catch (err) {
