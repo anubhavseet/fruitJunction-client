@@ -1,87 +1,72 @@
+import { Link } from 'react-router-dom';
+
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
-  const footerLinks = {
-    company: [
-      { name: 'About Us', href: '#about' },
-      { name: 'Contact Us', href: '#contact' },
-      { name: 'Our Services', href: '#services' },
-    ],
-    products: [
-      { name: 'Fresh Fruits', href: '#products' },
-      { name: 'Salads', href: '#products' },
-      { name: 'Smoothies', href: '#products' },
-      { name: 'Juices', href: '#products' },
-    ],
-  };
-
-  const socialLinks = [
-    { name: 'Facebook', icon: '📘', href: '#' },
-    { name: 'Instagram', icon: '📷', href: '#' },
-    { name: 'Twitter', icon: '🐦', href: '#' },
-  ];
-
   return (
-    <footer className="footer">
+    <footer id="footer-contact" className="footer">
       <div className="container">
         <div className="footer-content">
-          <div className="footer-section">
-            <h3 className="footer-logo">Fruit Junction</h3>
-            <p className="footer-description">
-              Delivering nature's best—fresh fruits, juices, and more—handpicked
-              for quality and health, straight to your doorstep.
-            </p>
-            <div className="social-links">
-              {socialLinks.map((social) => (
+          <div className="footer-brand">
+            <div className="footer-brand-top">
+              <h3 className="footer-logo">Fruit Junction</h3>
+              <div className="social-links">
                 <a
-                  key={social.name}
-                  href={social.href}
+                  href="https://wa.me/917890437011"
+                  target="_blank"
+                  rel="noreferrer"
                   className="social-link"
+                  aria-label="WhatsApp Fruit Junction"
                 >
-                  <span className="social-icon">{social.icon}</span>
-                  <span className="sr-only">{social.name}</span>
+                  💬
                 </a>
-              ))}
+                <a
+                  href="tel:+917890437011"
+                  className="social-link"
+                  aria-label="Call Fruit Junction"
+                >
+                  📞
+                </a>
+                <a
+                  href="mailto:fruitjunction.in@gmail.com"
+                  className="social-link"
+                  aria-label="Email Fruit Junction"
+                >
+                  ✉️
+                </a>
+              </div>
             </div>
+            <p className="footer-description">
+              Fresh fruit bowls, protein salads & cold-pressed juices prepared daily across Kolkata.
+            </p>
           </div>
 
-          <div className="footer-section">
-            <h4 className="footer-title">Company</h4>
+          <div className="footer-col">
+            <h4 className="footer-title">Explore</h4>
             <ul className="footer-links">
-              {footerLinks.company.map((link) => (
-                <li key={link.name}>
-                  <a href={link.href}>{link.name}</a>
-                </li>
-              ))}
+              <li><Link to="/menu">Full menu</Link></li>
+              <li><Link to="/plans">Morning plans</Link></li>
+              <li><a href="/#about">Our story</a></li>
+              <li><a href="#footer-contact">Contact us</a></li>
             </ul>
           </div>
 
-          <div className="footer-section">
-            <h4 className="footer-title">Products</h4>
+          <div className="footer-col">
+            <h4 className="footer-title">Categories</h4>
             <ul className="footer-links">
-              {footerLinks.products.map((link) => (
-                <li key={link.name}>
-                  <a href={link.href}>{link.name}</a>
-                </li>
-              ))}
+              <li><Link to="/menu?category=Fresh%20Fruit%20Bowls">Fruit bowls</Link></li>
+              <li><Link to="/menu?category=Healthy%20Salads">Healthy salads</Link></li>
+              <li><Link to="/menu?category=Fresh%20%26%20Healthy%20Juices">Fresh juices</Link></li>
+              <li><Link to="/menu?category=Detox%20%26%20Wellness%20Drinks">Detox drinks</Link></li>
             </ul>
           </div>
 
-          <div className="footer-section">
-            <h4 className="footer-title">Contact Info</h4>
+          <div className="footer-contact-col">
+            <h4 className="footer-title">Contact</h4>
             <ul className="footer-contact">
-              <li>
-                <span className="contact-icon">📍</span>
-                <span>Kolkata, West Bengal</span>
-              </li>
-              <li>
-                <span className="contact-icon">📞</span>
-                <span>+91 7890437011</span>
-              </li>
-              <li>
-                <span className="contact-icon">✉️</span>
-                <span>fruitjunction.in@gmail.com</span>
-              </li>
+              <li><span>📍</span><span>Kolkata, WB</span></li>
+              <li><span>📞</span><a href="tel:+917890437011">+91 7890437011</a></li>
+              <li><span>✉️</span><a href="mailto:fruitjunction.in@gmail.com">fruitjunction.in@gmail.com</a></li>
             </ul>
           </div>
         </div>

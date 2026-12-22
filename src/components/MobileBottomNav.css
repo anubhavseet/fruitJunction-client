@@ -1,0 +1,178 @@
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: stretch;
+    height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+    padding: 6px calc(6px + var(--safe-left)) calc(6px + var(--safe-bottom)) calc(6px + var(--safe-right));
+    background: rgba(255, 253, 247, 0.96);
+    border-top: 1.5px solid var(--border-color);
+    box-shadow: 0 -8px 24px rgba(28, 20, 13, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .mbn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: var(--ink-subtle);
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 14px;
+    min-height: 48px;
+    position: relative;
+    transition: color 0.18s ease, background-color 0.18s ease;
+    user-select: none;
+  }
+
+  .mbn-item:active {
+    transform: scale(0.94);
+  }
+
+  .mbn-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 28px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .mbn-item.active {
+    color: var(--citrus-orange);
+  }
+
+  .mbn-item.active .mbn-icon-wrap {
+    background: var(--sun-yellow);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(255, 205, 5, 0.45);
+  }
+
+  .mbn-label {
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  .mbn-badge {
+    position: absolute;
+    top: -4px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--citrus-orange);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fffdf7;
+    animation: mbnBadgePop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes mbnBadgePop {
+    0% { transform: scale(0.6); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* Floating quick-commerce cart pill above mobile bottom nav (Stitch Menu spec) */
+.fj-floating-cart-wrap {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .fj-floating-cart-wrap {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 10px);
+    padding: 0 0.85rem;
+    z-index: 920;
+    pointer-events: none;
+  }
+
+  .fj-floating-cart-pill {
+    pointer-events: auto;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.45rem 0.95rem 0.45rem 0.65rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--surface-canvas);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 12px 28px rgba(28, 20, 13, 0.28);
+    border: 1.5px solid rgba(255, 205, 5, 0.35);
+    animation: fjPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fj-floating-cart-pill:active {
+    transform: scale(0.98);
+  }
+
+  .fj-fcp-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .fj-fcp-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sun-yellow);
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .fj-fcp-meta {
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .fj-fcp-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--sun-yellow);
+    font-size: 0.9rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  @keyframes fjPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}

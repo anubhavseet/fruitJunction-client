@@ -17,13 +17,17 @@ createRoot(document.getElementById('root')).render(
           <CartProvider>
             <App />
             <Toaster
-              position="top-right"
+              position="top-center"
+              offset="70px"
               toastOptions={{
                 style: {
-                  background: 'rgba(30, 30, 30, 0.95)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#fff',
-                  backdropFilter: 'blur(10px)',
+                  background: '#1C140D',
+                  border: '1.5px solid rgba(255, 205, 5, 0.45)',
+                  color: '#FFFDF7',
+                  borderRadius: '14px',
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
                 },
               }}
             />

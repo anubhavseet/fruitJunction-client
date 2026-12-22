@@ -4,6 +4,8 @@ import { useQuery, useMutation } from '@apollo/client/react';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import BottomSheet from '../components/BottomSheet';
+import MySubscriptionsTab from '../components/MySubscriptionsTab';
 import {
   GET_MY_ORDERS,
   GET_MY_ADDRESSES,
@@ -20,6 +22,7 @@ import {
   Plus,
   ArrowRight,
   Shield,
+  Calendar,
 } from 'lucide-react';
 import './DashboardPage.css';
 
@@ -41,12 +44,13 @@ export default function DashboardPage() {
   const [removeAddressMutation] = useMutation(REMOVE_ADDRESS_MUTATION);
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [newAddress, setNewAddress] = useState({
     label: 'Home',
     addressLine1: '',
     addressLine2: '',
-    city: '',
-    state: '',
+    city: 'Kolkata',
+    state: 'West Bengal',
     pincode: '',
     isDefault: false,
   });
@@ -74,16 +78,22 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDeleteAddress = async (addressId) => {
-    if (!confirm('Are you sure you want to delete this address?')) return;
+  const handleDeleteAddress = (addressId) => {
+    setDeleteTargetId(addressId);
+  };
+
+  const confirmDeleteAddress = async () => {
+    if (!deleteTargetId) return;
     try {
       await removeAddressMutation({
-        variables: { addressId },
+        variables: { addressId: deleteTargetId },
       });
       toast.success('Address deleted');
       refetchAddresses();
     } catch (err) {
       toast.error(err?.message || 'Failed to delete address');
+    } finally {
+      setDeleteTargetId(null);
     }
   };
 
@@ -175,6 +185,13 @@ export default function DashboardPage() {
             <span>My Orders ({orders.length})</span>
           </button>
           <button
+            className={`dashboard-tab-btn ${activeTab === 'subscriptions' ? 'active' : ''}`}
+            onClick={() => setActiveTab('subscriptions')}
+          >
+            <Calendar size={18} />
+            <span>My Subscriptions</span>
+          </button>
+          <button
             className={`dashboard-tab-btn ${activeTab === 'addresses' ? 'active' : ''}`}
             onClick={() => setActiveTab('addresses')}
           >
@@ -189,6 +206,9 @@ export default function DashboardPage() {
             <span>Profile Details</span>
           </button>
         </div>
+
+        {/* Tab 0: Subscriptions */}
+        {activeTab === 'subscriptions' && <MySubscriptionsTab />}
 
         {/* Tab 1: Orders */}
         {activeTab === 'orders' && (
@@ -336,7 +356,7 @@ export default function DashboardPage() {
                   border: '1px solid #eee',
                 }}
               >
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div className="dash-address-form-grid">
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', marginBottom: '4px' }}>
                       Label
@@ -347,7 +367,7 @@ export default function DashboardPage() {
                       value={newAddress.label}
                       onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })}
                       required
-                      style={{ width: '100%', padding: '0.6rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                      style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                     />
                   </div>
                   <div>
@@ -356,27 +376,31 @@ export default function DashboardPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="110001"
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      maxLength={6}
+                      placeholder="700091"
                       value={newAddress.pincode}
                       onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })}
                       required
-                      style={{ width: '100%', padding: '0.6rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                      style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                     />
                   </div>
-                  <div style={{ gridColumn: '1 / -1' }}>
+                  <div className="span-full">
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', marginBottom: '4px' }}>
                       Address Line 1
                     </label>
                     <input
                       type="text"
+                      autoComplete="street-address"
                       placeholder="Flat, building, street..."
                       value={newAddress.addressLine1}
                       onChange={(e) => setNewAddress({ ...newAddress, addressLine1: e.target.value })}
                       required
-                      style={{ width: '100%', padding: '0.6rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                      style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                     />
                   </div>
-                  <div style={{ gridColumn: '1 / -1' }}>
+                  <div className="span-full">
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', marginBottom: '4px' }}>
                       Address Line 2 (Optional)
                     </label>
@@ -385,7 +409,7 @@ export default function DashboardPage() {
                       placeholder="Landmark..."
                       value={newAddress.addressLine2}
                       onChange={(e) => setNewAddress({ ...newAddress, addressLine2: e.target.value })}
-                      style={{ width: '100%', padding: '0.6rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                      style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                     />
                   </div>
                   <div>
@@ -394,11 +418,11 @@ export default function DashboardPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="New Delhi"
+                      placeholder="Kolkata"
                       value={newAddress.city}
                       onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
                       required
-                      style={{ width: '100%', padding: '0.6rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                      style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                     />
                   </div>
                   <div>
@@ -407,11 +431,11 @@ export default function DashboardPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Delhi"
+                      placeholder="West Bengal"
                       value={newAddress.state}
                       onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
                       required
-                      style={{ width: '100%', padding: '0.6rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                      style={{ width: '100%', padding: '0.6rem', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                     />
                   </div>
                 </div>
@@ -433,7 +457,7 @@ export default function DashboardPage() {
               </form>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '1rem' }}>
               {addresses.map((addr) => (
                 <div
                   key={addr.id}
@@ -512,6 +536,37 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
+
+      <BottomSheet
+        isOpen={!!deleteTargetId}
+        onClose={() => setDeleteTargetId(null)}
+        title="Delete saved address?"
+        maxWidth={400}
+        footer={
+          <>
+            <button
+              type="button"
+              className="pis-btn-secondary"
+              style={{ flex: 1 }}
+              onClick={() => setDeleteTargetId(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="pis-btn-primary"
+              style={{ background: '#b91c1c' }}
+              onClick={confirmDeleteAddress}
+            >
+              Delete
+            </button>
+          </>
+        }
+      >
+        <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: '0.94rem' }}>
+          This address will be removed from your account. Existing orders won’t be affected.
+        </p>
+      </BottomSheet>
 
       <Footer />
     </div>

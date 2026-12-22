@@ -126,11 +126,23 @@ export const GET_PRODUCTS = gql`
       id
       name
       description
+      detailedDescription
       price
       salePrice
+      onSale
       category
       imageUrl
       inStock
+      quantity
+      preparation
+      shelfLife
+      storage
+      delivery
+      mixedFruitsAndJuice
+      ingredients
+      keyBenefits
+      createdAt
+      updatedAt
     }
   }
 `;
@@ -141,11 +153,21 @@ export const GET_PRODUCT = gql`
       id
       name
       description
+      detailedDescription
       price
       salePrice
+      onSale
       category
       imageUrl
       inStock
+      quantity
+      preparation
+      shelfLife
+      storage
+      delivery
+      mixedFruitsAndJuice
+      ingredients
+      keyBenefits
       createdAt
       updatedAt
     }
@@ -415,10 +437,24 @@ export const CREATE_PRODUCT = gql`
     createProduct(createProductInput: $input) {
       id
       name
+      description
+      detailedDescription
       price
+      salePrice
+      onSale
       category
       imageUrl
       inStock
+      quantity
+      preparation
+      shelfLife
+      storage
+      delivery
+      mixedFruitsAndJuice
+      ingredients
+      keyBenefits
+      createdAt
+      updatedAt
     }
   }
 `;
@@ -428,10 +464,24 @@ export const UPDATE_PRODUCT = gql`
     updateProduct(updateProductInput: $input) {
       id
       name
+      description
+      detailedDescription
       price
+      salePrice
+      onSale
       category
       imageUrl
       inStock
+      quantity
+      preparation
+      shelfLife
+      storage
+      delivery
+      mixedFruitsAndJuice
+      ingredients
+      keyBenefits
+      createdAt
+      updatedAt
     }
   }
 `;
@@ -447,6 +497,7 @@ export const GET_PRESIGNED_UPLOAD_URL = gql`
     getPresignedUploadUrl(filename: $filename, fileType: $fileType) {
       uploadUrl
       fileUrl
+      isS3
     }
   }
 `;
@@ -463,6 +514,237 @@ export const GET_ALL_PAYMENTS = gql`
       orderId
       userId
       createdAt
+    }
+  }
+`;
+
+// ============================================================
+// SUBSCRIPTIONS QUERIES & MUTATIONS
+// ============================================================
+
+export const GET_SUBSCRIPTION_PLANS = gql`
+  query GetSubscriptionPlans {
+    subscriptionPlans {
+      id
+      slug
+      name
+      tag
+      badge
+      description
+      price
+      periodLabel
+      durationDays
+      deliveryDays
+      features
+      popular
+      sortOrder
+    }
+  }
+`;
+
+export const GET_SUBSCRIPTION_PLAN = gql`
+  query GetSubscriptionPlan($slug: String!) {
+    subscriptionPlan(slug: $slug) {
+      id
+      slug
+      name
+      tag
+      badge
+      description
+      price
+      periodLabel
+      durationDays
+      deliveryDays
+      features
+      popular
+    }
+  }
+`;
+
+export const GET_MY_SUBSCRIPTIONS = gql`
+  query GetMySubscriptions {
+    mySubscriptions {
+      id
+      status
+      startDate
+      endDate
+      totalDeliveries
+      completedDeliveries
+      remainingDeliveries
+      timeSlot
+      deliveryAddress
+      pincode
+      notes
+      amountPaid
+      paymentStatus
+      createdAt
+      plan {
+        id
+        slug
+        name
+        price
+        periodLabel
+        durationDays
+      }
+      deliveries {
+        id
+        deliveryDate
+        status
+        assignedRider
+        proofNote
+      }
+    }
+  }
+`;
+
+export const CREATE_SUBSCRIPTION_MUTATION = gql`
+  mutation CreateSubscription($input: CreateSubscriptionInput!) {
+    createSubscription(input: $input) {
+      razorpayOrderId
+      amount
+      currency
+      keyId
+      subscription {
+        id
+        status
+        startDate
+        endDate
+        amountPaid
+        plan {
+          id
+          name
+          slug
+        }
+      }
+    }
+  }
+`;
+
+export const VERIFY_SUBSCRIPTION_PAYMENT_MUTATION = gql`
+  mutation VerifySubscriptionPayment($input: VerifySubscriptionPaymentInput!) {
+    verifySubscriptionPayment(input: $input) {
+      id
+      status
+      startDate
+      endDate
+      remainingDeliveries
+      paymentStatus
+    }
+  }
+`;
+
+export const SKIP_SUBSCRIPTION_DAY_MUTATION = gql`
+  mutation SkipSubscriptionDay($subscriptionId: ID!, $deliveryDate: String!) {
+    skipSubscriptionDay(subscriptionId: $subscriptionId, deliveryDate: $deliveryDate) {
+      id
+      status
+      endDate
+      remainingDeliveries
+      completedDeliveries
+      deliveries {
+        id
+        deliveryDate
+        status
+      }
+    }
+  }
+`;
+
+export const PAUSE_SUBSCRIPTION_MUTATION = gql`
+  mutation PauseSubscription($subscriptionId: ID!) {
+    pauseSubscription(subscriptionId: $subscriptionId) {
+      id
+      status
+      remainingDeliveries
+    }
+  }
+`;
+
+export const RESUME_SUBSCRIPTION_MUTATION = gql`
+  mutation ResumeSubscription($subscriptionId: ID!, $resumeDate: String!) {
+    resumeSubscription(subscriptionId: $subscriptionId, resumeDate: $resumeDate) {
+      id
+      status
+      endDate
+      remainingDeliveries
+      deliveries {
+        id
+        deliveryDate
+        status
+      }
+    }
+  }
+`;
+
+export const ADMIN_GET_SUBSCRIPTIONS = gql`
+  query AdminGetSubscriptions($status: SubscriptionStatus, $pincode: String) {
+    adminSubscriptions(status: $status, pincode: $pincode) {
+      id
+      status
+      startDate
+      endDate
+      totalDeliveries
+      completedDeliveries
+      remainingDeliveries
+      timeSlot
+      deliveryAddress
+      pincode
+      notes
+      amountPaid
+      paymentStatus
+      createdAt
+      user {
+        userId
+        name
+        email
+        phoneNumber
+      }
+      plan {
+        id
+        name
+        slug
+        price
+      }
+    }
+  }
+`;
+
+export const ADMIN_GET_DAILY_DELIVERIES = gql`
+  query AdminGetDailyDeliveries($date: String!, $pincode: String) {
+    adminDailyDeliveries(date: $date, pincode: $pincode) {
+      id
+      deliveryDate
+      status
+      assignedRider
+      proofNote
+      subscription {
+        id
+        timeSlot
+        deliveryAddress
+        pincode
+        notes
+        remainingDeliveries
+        user {
+          userId
+          name
+          phoneNumber
+        }
+        plan {
+          id
+          name
+        }
+      }
+    }
+  }
+`;
+
+export const ADMIN_UPDATE_DELIVERY_STATUS = gql`
+  mutation AdminUpdateDeliveryStatus($input: UpdateSubscriptionDeliveryInput!) {
+    adminUpdateDeliveryStatus(input: $input) {
+      id
+      status
+      assignedRider
+      proofNote
     }
   }
 `;

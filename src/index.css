@@ -1,13 +1,151 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap');
+/* Fruit Junction — Sunlit Citrus Design System */
+:root {
+  /* Brand Palette: Tangerine Orange + Alphonso Mango Yellow */
+  --sun-yellow: #ffcd05;
+  --sun-yellow-soft: #fff4b8;
+  --honey-amber: #f59e0b;
+  --citrus-orange: #ea580c;
+  --citrus-orange-hover: #c2410c;
+  --citrus-orange-soft: #fff1e6;
+  --leaf-green: #15803d;
+  --leaf-green-soft: #e6f7ed;
+
+  /* Surfaces & Ink (Daylight Warm-White Market aesthetic) */
+  --surface-canvas: #fffdf7;
+  --surface-card: #ffffff;
+  --surface-sunwash: #fff8e1;
+  --surface-muted: #f8f2e4;
+  --ink: #1c140d;
+  --ink-secondary: #5c5044;
+  --ink-subtle: #7e7062;
+  --border-color: #ece1cc;
+  --border-strong: #d8c6a6;
+
+  /* Legacy aliases mapped to unified tokens */
+  --primary-color: var(--sun-yellow);
+  --secondary-color: var(--citrus-orange);
+  --dark-color: var(--ink);
+  --text-color: var(--ink-secondary);
+  --light-bg: var(--surface-sunwash);
+  --white: #ffffff;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(28, 20, 13, 0.05);
+  --shadow-sm: 0 4px 12px rgba(28, 20, 13, 0.06);
+  --shadow-md: 0 10px 28px rgba(28, 20, 13, 0.09);
+  --shadow-citrus: 0 8px 22px rgba(234, 88, 12, 0.24);
+  --shadow: var(--shadow-sm);
+  --shadow-lg: var(--shadow-md);
+  --premium-shadow: var(--shadow-sm);
+  --premium-shadow-lg: var(--shadow-md);
+  --premium-glow: 0 8px 24px rgba(255, 205, 5, 0.35);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Layout & Safe Areas */
+  --header-h: 68px;
+  --bottom-nav-h: 66px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background: var(--surface-canvas);
+}
 
 body {
   margin: 0;
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--surface-canvas);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100dvh;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid var(--citrus-orange);
+  outline-offset: 2px;
+}
+
+/* Tabular numbers for crisp currency alignment */
+.price-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prevent iOS Safari zoom on input focus */
+@media (max-width: 768px) {
+  :root {
+    --header-h: 58px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Respect user motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared image fallback glyph */
+.img-fallback-glyph {
+  font-size: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--surface-sunwash);
 }

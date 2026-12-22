@@ -3,8 +3,25 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/images/fruitJunction_logo.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- PWA & Mobile Theme -->
+  <meta name="theme-color" content="#EA580C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Fruit Junction" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Fonts: Bricolage Grotesque (Display) + Plus Jakarta Sans (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
 
   <!-- Primary Meta Tags -->
   <title>Fruit Junction - Fresh Fruits, Salads & Juices Delivered | Kolkata</title>
@@ -21,7 +38,7 @@
   <meta property="og:title" content="Fruit Junction - Fresh Fruits, Salads & Juices Delivered" />
   <meta property="og:description"
     content="Delivering nature's best—fresh fruits, healthy salads, smoothies, and juices handpicked for quality. Order online in Kolkata, West Bengal." />
-  <meta property="og:image" content="/images/fruitJunction_logo.png" />
+  <meta property="og:image" content="/icons/icon-512.png" />
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
@@ -29,7 +46,7 @@
   <meta property="twitter:title" content="Fruit Junction - Fresh Fruits, Salads & Juices Delivered" />
   <meta property="twitter:description"
     content="Delivering nature's best—fresh fruits, healthy salads, smoothies, and juices handpicked for quality. Order online in Kolkata, West Bengal." />
-  <meta property="twitter:image" content="/images/fruitJunction_logo.png" />
+  <meta property="twitter:image" content="/icons/icon-512.png" />
 
   <!-- Additional SEO -->
   <meta name="robots" content="index, follow" />
@@ -52,7 +69,6 @@
 
 <body>
   <div id="root"></div>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

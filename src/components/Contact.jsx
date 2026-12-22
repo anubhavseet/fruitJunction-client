@@ -1,173 +1,121 @@
 import { useState } from 'react';
-import { useScrollAnimation } from '../hooks/useScrollAnimation';
-import { useBackground } from '../context/BackgroundContext';
+import { toast } from 'sonner';
+import { ArrowRight } from 'lucide-react';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
   });
 
-  const [sectionRef, isVisible] = useScrollAnimation({ threshold: 0.1, once: true });
-  const { currentBackground } = useBackground();
-
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle form submission here
-    console.log('Form submitted:', formData);
-    alert('Thank you for contacting us! We will get back to you soon.');
+    toast.success('Message received! Our Kolkata team will reach out shortly.');
     setFormData({ name: '', email: '', phone: '', message: '' });
   };
 
   const contactInfo = [
-    {
-      icon: '📍',
-      title: 'Address',
-      info: 'Kolkata, West Bengal, India',
-      link: '#'
-    },
-    {
-      icon: '📞',
-      title: 'Phone',
-      info: '+91 7890437011',
-      link: 'tel:+917890437011'
-    },
-    {
-      icon: '✉️',
-      title: 'Email',
-      info: 'fruitjunction.in@gmail.com',
-      link: 'mailto:fruitjunction.in@gmail.com'
-    },
-    {
-      icon: '🕒',
-      title: 'Hours',
-      info: 'Mon-Sat: 8AM - 8PM',
-      link: '#'
-    },
+    { icon: '📍', title: 'Service area', info: 'Kolkata, West Bengal', link: '#contact' },
+    { icon: '📞', title: 'Phone / WhatsApp', info: '+91 7890437011', link: 'tel:+917890437011' },
+    { icon: '✉️', title: 'Email', info: 'fruitjunction.in@gmail.com', link: 'mailto:fruitjunction.in@gmail.com' },
+    { icon: '🕒', title: 'Hours', info: 'Mon–Sat: 6 AM – 8 PM', link: '#contact' },
   ];
 
   return (
-    <section
-      id="contact"
-      className="contact-section"
-      style={{
-        background: `linear-gradient(135deg, ${currentBackground.colors[1]}dd, ${currentBackground.colors[2]}dd)`,
-        transition: 'background 1.5s ease-in-out'
-      }}
-    >
+    <section id="contact" className="contact-section">
       <div className="container">
-        <div className={`section-header fade-in-up ${isVisible ? 'animate-on-scroll' : ''}`} ref={sectionRef}>
-          <div className="section-title-wrapper">
-            <span className="section-label">Let's Connect</span>
-            <h2 className="section-title animated-title">
-              <span className="title-line">We're Here</span>
-              <span className="title-line highlight">For You, Always!</span>
-            </h2>
-          </div>
+        <div className="section-header">
+          <span className="section-label">Get in touch</span>
+          <h2 className="section-title">
+            Questions, custom boxes, <span className="highlight">or bulk orders?</span>
+          </h2>
           <p className="section-subtitle">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+            Drop us a note and we’ll get back quickly.
           </p>
         </div>
 
         <div className="contact-content">
-          <div className={`contact-info fade-in-left ${isVisible ? 'animate-on-scroll' : ''}`}>
-            <h3>Contact Information</h3>
-            <p className="contact-description">
-              Reach out to us through any of these channels. We're here to help you with all your fresh fruit needs!
-            </p>
-
+          <div>
             <div className="contact-info-grid">
-              {contactInfo.map((item, index) => (
-                <div
-                  key={index}
-                  className="contact-info-card"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <div className="contact-icon-wrapper">
-                    <span className="contact-icon">{item.icon}</span>
-                  </div>
+              {contactInfo.map((item) => (
+                <div key={item.title} className="contact-info-card">
+                  <div className="contact-icon-wrapper">{item.icon}</div>
                   <h4>{item.title}</h4>
                   <a href={item.link}>{item.info}</a>
                 </div>
               ))}
             </div>
-
-            <div className="social-contact">
-              <h4>Follow Us</h4>
-              <div className="social-icons">
-                <a href="#" className="social-icon" aria-label="Facebook">📘</a>
-                <a href="#" className="social-icon" aria-label="Instagram">📷</a>
-                <a href="#" className="social-icon" aria-label="Twitter">🐦</a>
-                <a href="#" className="social-icon" aria-label="WhatsApp">💬</a>
-              </div>
-            </div>
           </div>
 
-          <div className={`contact-form-wrapper fade-in-right ${isVisible ? 'animate-on-scroll' : ''}`}>
+          <div className="contact-form-wrapper">
             <form className="contact-form" onSubmit={handleSubmit}>
               <div className="form-group">
-                <label htmlFor="name">Full Name</label>
+                <label htmlFor="contact-name">Full name</label>
                 <input
                   type="text"
-                  id="name"
+                  id="contact-name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  placeholder="Enter your name"
+                  autoComplete="name"
+                  placeholder="Your name"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="email">Email Address</label>
+                <label htmlFor="contact-email">Email address</label>
                 <input
                   type="email"
-                  id="email"
+                  id="contact-email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  placeholder="Enter your email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="phone">Phone Number</label>
+                <label htmlFor="contact-phone">Phone number</label>
                 <input
                   type="tel"
-                  id="phone"
+                  id="contact-phone"
                   name="phone"
+                  inputMode="numeric"
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="Enter your phone number"
+                  placeholder="10-digit mobile number"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="message">Message</label>
+                <label htmlFor="contact-message">Message</label>
                 <textarea
-                  id="message"
+                  id="contact-message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  rows="5"
-                  placeholder="Tell us how we can help you..."
-                ></textarea>
+                  rows="4"
+                  placeholder="Tell us about your order or question..."
+                />
               </div>
 
               <button type="submit" className="submit-btn">
-                <span>Send Message</span>
-                <span className="btn-icon">→</span>
+                <span>Send message</span>
+                <ArrowRight size={18} />
               </button>
             </form>
           </div>
@@ -178,4 +126,3 @@ const Contact = () => {
 };
 
 export default Contact;
-
