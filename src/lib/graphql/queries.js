@@ -850,3 +850,178 @@ export const ADMIN_UPDATE_SUBSCRIPTION_STATUS = gql`
   }
 `;
 
+// ============================================================
+// WHATSAPP ADMIN INBOX QUERIES & MUTATIONS
+// ============================================================
+
+export const GET_WHATSAPP_STATUS = gql`
+  query GetWhatsAppStatus {
+    whatsappStatus {
+      enabled
+      configured
+      apiVersion
+      webhookUrl
+      unreadTotal
+      templates {
+        name
+        label
+        description
+        placeholders
+      }
+    }
+  }
+`;
+
+export const GET_WHATSAPP_CONVERSATIONS = gql`
+  query GetWhatsAppConversations($filter: String, $search: String) {
+    whatsappConversations(filter: $filter, search: $search) {
+      id
+      waId
+      userId
+      customerName
+      lastMessageText
+      lastMessageAt
+      lastCustomerMessageAt
+      unreadCount
+      botPaused
+      status
+      user {
+        userId
+        name
+        email
+        phoneNumber
+      }
+    }
+  }
+`;
+
+export const GET_WHATSAPP_MESSAGES = gql`
+  query GetWhatsAppMessages($conversationId: ID!, $limit: Int) {
+    whatsappMessages(conversationId: $conversationId, limit: $limit) {
+      id
+      conversationId
+      waMessageId
+      direction
+      source
+      type
+      body
+      templateName
+      deliveryStatus
+      errorMessage
+      linkedOrderId
+      linkedSubscriptionId
+      createdAt
+    }
+  }
+`;
+
+export const GET_WHATSAPP_CUSTOMER_CONTEXT = gql`
+  query GetWhatsAppCustomerContext($conversationId: ID!) {
+    whatsappCustomerContext(conversationId: $conversationId) {
+      withinServiceWindow
+      user {
+        userId
+        name
+        email
+        phoneNumber
+        whatsappOptIn
+      }
+      recentOrders {
+        id
+        status
+        paymentStatus
+        totalAmount
+        createdAt
+      }
+      subscriptions {
+        id
+        status
+        remainingDeliveries
+        totalDeliveries
+        timeSlot
+        endDate
+        plan {
+          id
+          name
+        }
+      }
+    }
+  }
+`;
+
+export const START_WHATSAPP_CHAT = gql`
+  mutation StartWhatsAppChat($input: StartWhatsAppChatInput!) {
+    startWhatsAppChat(input: $input) {
+      id
+      waId
+      userId
+      customerName
+      lastCustomerMessageAt
+      unreadCount
+      botPaused
+      status
+    }
+  }
+`;
+
+export const SEND_WHATSAPP_MESSAGE = gql`
+  mutation SendWhatsAppMessage($conversationId: ID!, $text: String!) {
+    sendWhatsAppMessage(conversationId: $conversationId, text: $text) {
+      id
+      conversationId
+      direction
+      source
+      type
+      body
+      deliveryStatus
+      errorMessage
+      createdAt
+    }
+  }
+`;
+
+export const SEND_WHATSAPP_TEMPLATE = gql`
+  mutation SendWhatsAppTemplate($input: SendWhatsAppTemplateInput!) {
+    sendWhatsAppTemplate(input: $input) {
+      id
+      conversationId
+      direction
+      source
+      type
+      body
+      templateName
+      deliveryStatus
+      errorMessage
+      createdAt
+    }
+  }
+`;
+
+export const SET_WHATSAPP_BOT_PAUSED = gql`
+  mutation SetConversationBotPaused($conversationId: ID!, $paused: Boolean!) {
+    setConversationBotPaused(conversationId: $conversationId, paused: $paused) {
+      id
+      botPaused
+    }
+  }
+`;
+
+export const MARK_WHATSAPP_CONVERSATION_READ = gql`
+  mutation MarkConversationRead($conversationId: ID!) {
+    markConversationRead(conversationId: $conversationId) {
+      id
+      unreadCount
+    }
+  }
+`;
+
+export const UPDATE_WHATSAPP_CONVERSATION_STATUS = gql`
+  mutation UpdateConversationStatus($conversationId: ID!, $status: WhatsAppConversationStatus!) {
+    updateConversationStatus(conversationId: $conversationId, status: $status) {
+      id
+      status
+      unreadCount
+    }
+  }
+`;
+

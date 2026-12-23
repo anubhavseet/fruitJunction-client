@@ -14,6 +14,8 @@ import {
   UPDATE_PRODUCT,
   DELETE_PRODUCT,
   GET_PRESIGNED_UPLOAD_URL,
+  GET_WHATSAPP_STATUS,
+  START_WHATSAPP_CHAT,
 } from '../lib/graphql/queries';
 import { toast } from 'sonner';
 import {
@@ -39,8 +41,10 @@ import {
   Phone,
   ArrowRight,
   AlertCircle,
+  MessageSquare,
 } from 'lucide-react';
 import AdminSubscriptionsTab from '../components/AdminSubscriptionsTab';
+import AdminWhatsAppTab from '../components/AdminWhatsAppTab';
 import './AdminDashboard.css';
 
 const API_BASE_URL = (
@@ -110,6 +114,25 @@ export default function AdminDashboardPage() {
   const { data: usersData, error: usersError, refetch: refetchUsers } = useQuery(GET_ALL_USERS, { fetchPolicy: 'network-only' });
   const { data: paymentsData, error: paymentsError, refetch: refetchPayments } = useQuery(GET_ALL_PAYMENTS, { fetchPolicy: 'network-only' });
   const { data: productsData, error: productsError, refetch: refetchProducts } = useQuery(GET_PRODUCTS, { fetchPolicy: 'network-only' });
+  const { data: waStatusData } = useQuery(GET_WHATSAPP_STATUS, { fetchPolicy: 'network-only', pollInterval: 20000 });
+  const [startWhatsAppChat] = useMutation(START_WHATSAPP_CHAT);
+  const [initialWhatsAppConvId, setInitialWhatsAppConvId] = useState(null);
+  const waUnreadTotal = waStatusData?.whatsappStatus?.unreadTotal || 0;
+
+  const handleOpenInPanelChat = async (phone, customerName, userId) => {
+    try {
+      const { data } = await startWhatsAppChat({
+        variables: { input: { phone: String(phone), customerName, userId } },
+      });
+      const convId = data?.startWhatsAppChat?.id;
+      if (convId) {
+        setInitialWhatsAppConvId(convId);
+        selectAdminTab('messages');
+      }
+    } catch (err) {
+      toast.error(err?.message || 'Could not open WhatsApp chat');
+    }
+  };
 
   const stats = statsData?.dashboardStats;
   const orders = ordersData?.allOrders || [];
@@ -628,6 +651,15 @@ export default function AdminDashboardPage() {
           >
             <Calendar size={18} />
             <span>Subscriptions</span>
+          </button>
+          <button
+            className={`sidebar-nav-btn ${activeTab === 'messages' ? 'active' : ''}`}
+            onClick={() => selectAdminTab('messages')}
+          >
+            <MessageSquare size={18} />
+            <span>
+              Messages{waUnreadTotal > 0 ? ` (${waUnreadTotal})` : ''}
+            </span>
           </button>
         </nav>
 
@@ -1249,14 +1281,23 @@ export default function AdminDashboardPage() {
                               <div style={{ fontWeight: '600', display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                                 <span>{ord.user?.name || 'Customer'}</span>
                                 {phoneDigits.length === 10 && (
-                                  <a
-                                    href={`https://wa.me/91${phoneDigits}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.74rem', color: '#16a34a', fontWeight: '700', textDecoration: 'none' }}
-                                  >
-                                    <Phone size={12} /> {phoneDigits}
-                                  </a>
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenInPanelChat(phoneDigits, ord.user?.name, ord.user?.userId)}
+                                      style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.72rem', color: '#ea580c', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '6px', padding: '1px 6px', fontWeight: '700', cursor: 'pointer' }}
+                                    >
+                                      <MessageSquare size={11} /> Chat
+                                    </button>
+                                    <a
+                                      href={`https://wa.me/91${phoneDigits}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.74rem', color: '#16a34a', fontWeight: '700', textDecoration: 'none' }}
+                                    >
+                                      <Phone size={12} /> {phoneDigits}
+                                    </a>
+                                  </>
                                 )}
                               </div>
                               <div style={{ fontSize: '0.78rem', color: '#64748b', maxWidth: '220px' }}>
@@ -1413,14 +1454,23 @@ export default function AdminDashboardPage() {
                           <td>{u.email}</td>
                           <td>
                             {digits.length === 10 ? (
-                              <a
-                                href={`https://wa.me/91${digits}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                style={{ color: '#16a34a', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                              >
-                                <Phone size={12} /> +91 {digits}
-                              </a>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenInPanelChat(digits, u.name, u.userId)}
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.72rem', color: '#ea580c', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '6px', padding: '1px 6px', fontWeight: '700', cursor: 'pointer' }}
+                                >
+                                  <MessageSquare size={11} /> Chat
+                                </button>
+                                <a
+                                  href={`https://wa.me/91${digits}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  style={{ color: '#16a34a', fontWeight: '600', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                >
+                                  <Phone size={12} /> +91 {digits}
+                                </a>
+                              </div>
                             ) : (
                               `+91 ${u.phoneNumber}`
                             )}
@@ -1628,6 +1678,12 @@ export default function AdminDashboardPage() {
           )}
 
           {activeTab === 'subscriptions' && <AdminSubscriptionsTab />}
+          {activeTab === 'messages' && (
+            <AdminWhatsAppTab
+              initialConversationId={initialWhatsAppConvId}
+              onClearInitial={() => setInitialWhatsAppConvId(null)}
+            />
+          )}
         </div>
       </div>
 
