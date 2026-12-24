@@ -20,7 +20,7 @@ const Hero = () => {
           <div className="stitch-hero-grid">
             <div className="stitch-hero-copy">
               <h1 className="stitch-hero-title">
-                Morning-fresh bowls &amp; juices
+                Fresh fruit bowls, salads &amp; juices in Kolkata
               </h1>
               <p className="stitch-hero-desc">
                 Hand-cut in Salt Lake every dawn. Zero added sugar, zero preservatives.

@@ -1,38 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Core Pages -->
   <url>
-    <loc>https://www.fruitjunction.in/</loc>
+    <loc>https://fruitjunction.in/</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.fruitjunction.in/menu</loc>
+    <loc>https://fruitjunction.in/menu</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.fruitjunction.in/plans</loc>
+    <loc>https://fruitjunction.in/plans</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.fruitjunction.in/subscribe/trial-7-day</loc>
+    <loc>https://fruitjunction.in/delivery-areas</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
+
+  <!-- Subscription Plans -->
   <url>
-    <loc>https://www.fruitjunction.in/subscribe/solo-morning</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.fruitjunction.in/subscribe/health-routine</loc>
+    <loc>https://fruitjunction.in/subscribe/trial-7-day</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.fruitjunction.in/subscribe/family-basket</loc>
+    <loc>https://fruitjunction.in/subscribe/solo-morning</loc>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://fruitjunction.in/subscribe/health-routine</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fruitjunction.in/subscribe/family-basket</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Product Pages -->
+  <url><loc>https://fruitjunction.in/product/1</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/2</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/3</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/4</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/5</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/6</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/7</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/8</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/9</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/10</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/11</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/12</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/13</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/14</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/15</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/16</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/17</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fruitjunction.in/product/18</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+
+  <!-- Policy & Trust Pages -->
+  <url>
+    <loc>https://fruitjunction.in/privacy-policy</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://fruitjunction.in/terms</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://fruitjunction.in/refund-policy</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
   </url>
 </urlset>

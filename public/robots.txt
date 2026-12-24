@@ -6,5 +6,8 @@ Disallow: /cart
 Disallow: /checkout
 Disallow: /login
 Disallow: /register
+Disallow: /order-confirmation
+Disallow: /api/
+Disallow: /graphql
 
-Sitemap: https://www.fruitjunction.in/sitemap.xml
+Sitemap: https://fruitjunction.in/sitemap.xml

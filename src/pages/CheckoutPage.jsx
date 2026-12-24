@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { loadRazorpayScript } from '../utils/razorpay';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
+import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import {
@@ -195,6 +196,10 @@ export default function CheckoutPage() {
         }, ${selectedAddr.city}, ${selectedAddr.state} - ${selectedAddr.pincode}`;
       }
 
+      const orderItemsSnapshot = [...items];
+      const orderValueSnapshot = finalTotal;
+      trackBeginCheckout(orderItemsSnapshot, orderValueSnapshot);
+
       const { data: orderData } = await createOrderMutation({
         variables: {
           input: {
@@ -213,6 +218,12 @@ export default function CheckoutPage() {
       clearCart();
 
       if (paymentMethod === 'CASH_ON_DELIVERY') {
+        trackPurchase({
+          transactionId: order.id,
+          value: order.totalAmount ?? orderValueSnapshot,
+          items: orderItemsSnapshot,
+          paymentMethod: 'CASH_ON_DELIVERY',
+        });
         toast.success('Order placed with Cash on Delivery!');
         navigate(`/order-confirmation/${order.id}`);
         return;
@@ -271,6 +282,12 @@ export default function CheckoutPage() {
                 },
               });
               toast.success('Payment verified!');
+              trackPurchase({
+                transactionId: order.id,
+                value: order.totalAmount ?? orderValueSnapshot,
+                items: orderItemsSnapshot,
+                paymentMethod: 'RAZORPAY',
+              });
               navigate(`/order-confirmation/${order.id}`);
             } catch (err) {
               toast.error(err?.message || 'Payment verification failed');

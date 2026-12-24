@@ -7,6 +7,8 @@ import { PRODUCTS_CATALOG, ALL_CATEGORIES } from '../data/productsCatalog';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import ProductInfoSheet from '../components/ProductInfoSheet';
+import SEO from '../components/SEO';
+import { SITE_URL } from '../utils/analytics';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
 import { getDietaryBadge, getShortSpec } from '../utils/productMeta';
 import {
@@ -147,8 +149,42 @@ export default function MenuPage() {
     }
   };
 
+  const menuSchema = useMemo(() => ({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Menu', item: `${SITE_URL}/menu` },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Fruit Junction Kolkata Menu',
+        numberOfItems: rawProducts.length,
+        itemListElement: rawProducts.slice(0, 20).map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${SITE_URL}/product/${p.id}`,
+          name: p.name,
+        })),
+      },
+    ],
+  }), [rawProducts]);
+
   return (
     <div className="menu-page-wrapper">
+      <SEO
+        title={
+          selectedCategory !== 'ALL'
+            ? `${selectedCategory} in Kolkata | Fruit Junction Menu`
+            : 'Fresh Fruit Bowls, Salads & Juices Menu | Fruit Junction Kolkata'
+        }
+        description="Browse fresh cut fruit bowls, high-protein paneer salads, detox drinks, sprouts, and cold-pressed juices delivered 6–9 AM across Kolkata. Zero added sugar."
+        path="/menu"
+        schema={menuSchema}
+      />
       <Header />
 
       {/* Stitch Sticky Search + Espresso Category Pills */}
@@ -261,6 +297,8 @@ export default function MenuPage() {
                         <img
                           src={imgSrc}
                           alt={prod.name}
+                          width="240"
+                          height="240"
                           loading="lazy"
                           onError={(e) => handleProductImageError(e, prod.imageUrl)}
                         />

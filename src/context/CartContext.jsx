@@ -9,6 +9,7 @@ import {
 } from '../lib/graphql/queries';
 import { useAuth } from './AuthContext';
 import { PRODUCTS_CATALOG } from '../data/productsCatalog';
+import { trackAddToCart } from '../utils/analytics';
 import { toast } from 'sonner';
 
 const CartContext = createContext(null);
@@ -134,6 +135,10 @@ export function CartProvider({ children }) {
               },
             },
           });
+          trackAddToCart(
+            productData || PRODUCTS_CATALOG.find((p) => p.id === pId) || { id: pId },
+            safeQty,
+          );
           toast.success('Added to cart!');
           return res?.addToCart;
         } catch (err) {
@@ -174,6 +179,7 @@ export function CartProvider({ children }) {
             subtotal: Number((newQty * effectivePrice).toFixed(2)),
           };
           saveGuestItems(currentGuest);
+          trackAddToCart(foundProduct, safeQty);
           toast.success('Cart updated!');
           return true;
         } else {
@@ -194,6 +200,7 @@ export function CartProvider({ children }) {
             },
           };
           saveGuestItems([...currentGuest, newItem]);
+          trackAddToCart(foundProduct, safeQty);
           toast.success('Added to cart!');
           return true;
         }

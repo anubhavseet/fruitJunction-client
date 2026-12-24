@@ -13,6 +13,8 @@ import {
 } from '../utils/subscriptionDates';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
+import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import {
   GET_SUBSCRIPTION_PLAN,
   GET_MY_ADDRESSES,
@@ -158,6 +160,15 @@ export default function SubscriptionCheckoutPage() {
       const resp = data?.createSubscription;
       if (!resp) throw new Error('Could not initiate subscription');
 
+      const subItem = {
+        id: plan.slug || plan.id,
+        name: plan.name,
+        category: 'Subscription Plan',
+        price: Number(plan.price),
+        quantity: 1,
+      };
+      trackBeginCheckout([subItem], Number(plan.price));
+
       const { subscription, razorpayOrderId, amount, currency, keyId } = resp;
 
       const isSimulated =
@@ -219,6 +230,12 @@ export default function SubscriptionCheckoutPage() {
               },
             });
             toast.success('Payment verified! Subscription is now active.');
+            trackPurchase({
+              transactionId: subscription.id,
+              value: Number(plan.price),
+              items: [subItem],
+              paymentMethod: 'RAZORPAY',
+            });
             navigate('/dashboard?tab=subscriptions');
           } catch (err) {
             toast.error(err?.message || 'Payment verification failed');
@@ -247,6 +264,15 @@ export default function SubscriptionCheckoutPage() {
 
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--surface-canvas)' }}>
+      <SEO
+        title={plan ? `${plan.name} | Fruit Junction Morning Plan` : 'Morning Subscription | Fruit Junction'}
+        description={
+          plan
+            ? `Subscribe to ${plan.name} (${plan.durationDays} Mon–Sat drops, ₹${Number(plan.price).toLocaleString('en-IN')}) delivered 6–9 AM in Kolkata.`
+            : 'Start a morning fruit, salad & juice subscription across Kolkata.'
+        }
+        path={`/subscribe/${slug || ''}`}
+      />
       <Header />
       <main style={{ flex: 1, maxWidth: '960px', width: '100%', margin: '0 auto', padding: 'calc(var(--header-h) + var(--safe-top) + 1rem) 1rem calc(3.5rem + var(--safe-bottom))' }}>
         <Link

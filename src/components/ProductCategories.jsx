@@ -24,6 +24,8 @@ const ProductCategories = () => {
               src="/images/products/creamy_fruit_bowl.webp"
               alt="Fresh Fruit Bowls"
               className="bento-img-wide"
+              width="320"
+              height="320"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.onerror = null;
@@ -41,6 +43,8 @@ const ProductCategories = () => {
               src="/images/products/paneer_salad.webp"
               alt="Protein Salads"
               className="bento-img-compact"
+              width="200"
+              height="200"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.onerror = null;
@@ -62,6 +66,8 @@ const ProductCategories = () => {
               src="/images/products/orange_juice.webp"
               alt="Cold-Pressed Juices"
               className="bento-img-compact"
+              width="200"
+              height="200"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.onerror = null;
@@ -87,6 +93,8 @@ const ProductCategories = () => {
               src="/images/products/green_detox_juice.webp"
               alt="Detox Blends"
               className="bento-img-detox"
+              width="320"
+              height="320"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.onerror = null;

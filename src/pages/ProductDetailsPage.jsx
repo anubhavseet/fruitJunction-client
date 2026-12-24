@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { GET_PRODUCT, GET_PRODUCTS } from '../lib/graphql/queries';
@@ -7,6 +7,8 @@ import { PRODUCTS_CATALOG } from '../data/productsCatalog';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
+import { SITE_URL, trackViewItem } from '../utils/analytics';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -95,6 +97,84 @@ export default function ProductDetailsPage() {
       ? product.ingredients
       : ['Seasonal Fruits', 'Zero Added Sugar', 'Cold-Washed'];
 
+  const productIdForTracking = product?.id;
+  const productNameForTracking = product?.name;
+  const productCategoryForTracking = product?.category;
+
+  useEffect(() => {
+    if (!productIdForTracking) return;
+    trackViewItem({
+      id: productIdForTracking,
+      name: productNameForTracking,
+      category: productCategoryForTracking,
+      price: effectivePrice,
+    });
+  }, [productIdForTracking, productNameForTracking, productCategoryForTracking, effectivePrice]);
+
+  const productPath = `/product/${product.id}`;
+  const productSchema = useMemo(() => {
+    const absImage = imgSrc
+      ? (/^https?:\/\//i.test(imgSrc) ? imgSrc : `${SITE_URL}${imgSrc.startsWith('/') ? '' : '/'}${imgSrc}`)
+      : `${SITE_URL}/images/og-cover.jpg`;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Menu', item: `${SITE_URL}/menu` },
+            { '@type': 'ListItem', position: 3, name: product.name, item: `${SITE_URL}${productPath}` },
+          ],
+        },
+        {
+          '@type': 'Product',
+          name: product.name,
+          description: product.detailedDescription || product.description || `${product.name} delivered fresh in Kolkata by Fruit Junction.`,
+          image: [absImage],
+          sku: `FJ-${product.id}`,
+          category: product.category,
+          brand: {
+            '@type': 'Brand',
+            name: 'Fruit Junction',
+          },
+          offers: {
+            '@type': 'Offer',
+            url: `${SITE_URL}${productPath}`,
+            priceCurrency: 'INR',
+            price: Number(effectivePrice),
+            availability: product.inStock === false
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+            seller: {
+              '@type': 'Organization',
+              name: 'Fruit Junction',
+            },
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingRate: {
+                '@type': 'MonetaryAmount',
+                value: Number(effectivePrice) > 299 ? 0 : 40,
+                currency: 'INR',
+              },
+              shippingDestination: {
+                '@type': 'DefinedRegion',
+                addressCountry: 'IN',
+                addressRegion: 'WB',
+              },
+            },
+            hasMerchantReturnPolicy: {
+              '@type': 'MerchantReturnPolicy',
+              applicableCountry: 'IN',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+              merchantReturnLink: `${SITE_URL}/refund-policy`,
+            },
+          },
+        },
+      ],
+    };
+  }, [product, imgSrc, effectivePrice, productPath]);
+
   const handleShare = async () => {
     const shareData = {
       title: `${product.name} — Fruit Junction`,
@@ -124,6 +204,14 @@ export default function ProductDetailsPage() {
 
   return (
     <div className="pdp-page-wrapper">
+      <SEO
+        title={`${product.name} | Fruit Junction Kolkata`}
+        description={(product.detailedDescription || product.description || `${product.name} delivered fresh 6–9 AM in Kolkata.`).slice(0, 155)}
+        path={productPath}
+        image={imgSrc || undefined}
+        type="product"
+        schema={productSchema}
+      />
       {/* Desktop global header */}
       <div className="pdp-desktop-header">
         <Header />
@@ -151,6 +239,13 @@ export default function ProductDetailsPage() {
       </header>
 
       <main className="pdp-main">
+        <nav className="pdp-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/menu">Menu</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
         <div className="pdp-grid">
           <div className="pdp-image-card">
             {imgSrc ? (
@@ -158,6 +253,10 @@ export default function ProductDetailsPage() {
                 src={imgSrc}
                 alt={product.name}
                 className="pdp-image"
+                width="520"
+                height="520"
+                loading="eager"
+                fetchPriority="high"
                 onError={(e) => handleProductImageError(e, product.imageUrl)}
               />
             ) : (

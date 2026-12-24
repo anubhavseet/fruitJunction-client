@@ -50,14 +50,15 @@ const Products = () => {
       <article
         key={product.id}
         className="deal-rail-card"
-        onClick={() => navigate(`/product/${product.id}`)}
       >
-        <div className="deal-card-top">
+        <Link to={`/product/${product.id}`} className="deal-card-top" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className="deal-img-wrap">
             {imgSrc ? (
               <img
                 src={imgSrc}
                 alt={product.name}
+                width="240"
+                height="240"
                 loading="lazy"
                 onError={(e) => handleProductImageError(e, rawImg)}
               />
@@ -69,9 +70,9 @@ const Products = () => {
             </span>
           </div>
           <h3 className="deal-card-title">{product.name}</h3>
-        </div>
+        </Link>
 
-        <div className="deal-card-bottom" onClick={(e) => e.stopPropagation()}>
+        <div className="deal-card-bottom">
           <div className="deal-price-group">
             <span className="deal-price price-num">₹{effectivePrice}</span>
             {hasDiscount && (

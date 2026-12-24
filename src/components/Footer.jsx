@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import '../pages/InfoPages.css';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -9,7 +10,7 @@ const Footer = () => {
         <div className="footer-content">
           <div className="footer-brand">
             <div className="footer-brand-top">
-              <h3 className="footer-logo">Fruit Junction</h3>
+              <h2 className="footer-logo">Fruit Junction</h2>
               <div className="social-links">
                 <a
                   href="https://wa.me/917890437011"
@@ -37,22 +38,23 @@ const Footer = () => {
               </div>
             </div>
             <p className="footer-description">
-              Fresh fruit bowls, protein salads & cold-pressed juices prepared daily across Kolkata.
+              Fresh fruit bowls, protein salads &amp; cold-pressed juices prepared daily across Kolkata.
             </p>
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title">Explore</h4>
+            <h3 className="footer-title">Explore</h3>
             <ul className="footer-links">
               <li><Link to="/menu">Full menu</Link></li>
               <li><Link to="/plans">Morning plans</Link></li>
-              <li><a href="/#about">Our story</a></li>
-              <li><a href="#footer-contact">Contact us</a></li>
+              <li><Link to="/delivery-areas">Delivery areas</Link></li>
+              <li><Link to="/#about">Our story</Link></li>
+              <li><Link to="/#faq">FAQ</Link></li>
             </ul>
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title">Categories</h4>
+            <h3 className="footer-title">Categories</h3>
             <ul className="footer-links">
               <li><Link to="/menu?category=Fresh%20Fruit%20Bowls">Fruit bowls</Link></li>
               <li><Link to="/menu?category=Healthy%20Salads">Healthy salads</Link></li>
@@ -62,9 +64,9 @@ const Footer = () => {
           </div>
 
           <div className="footer-contact-col">
-            <h4 className="footer-title">Contact</h4>
+            <h3 className="footer-title">Contact</h3>
             <ul className="footer-contact">
-              <li><span>📍</span><span>Kolkata, WB</span></li>
+              <li><span>📍</span><span>Salt Lake &amp; Across Kolkata, WB</span></li>
               <li><span>📞</span><a href="tel:+917890437011">+91 7890437011</a></li>
               <li><span>✉️</span><a href="mailto:fruitjunction.in@gmail.com">fruitjunction.in@gmail.com</a></li>
             </ul>
@@ -73,6 +75,11 @@ const Footer = () => {
 
         <div className="footer-bottom">
           <p>&copy; {currentYear} Fruit Junction. All rights reserved.</p>
+          <nav className="footer-legal-links" aria-label="Legal policies">
+            <Link to="/privacy-policy">Privacy Policy</Link>
+            <Link to="/terms">Terms</Link>
+            <Link to="/refund-policy">Refund Policy</Link>
+          </nav>
         </div>
       </div>
     </footer>

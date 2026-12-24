@@ -4,6 +4,8 @@ import { useQuery } from '@apollo/client/react';
 import { GET_SUBSCRIPTION_PLANS } from '../lib/graphql/queries';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
+import { SITE_URL } from '../utils/analytics';
 import { Clock, PauseCircle, CheckCircle2, Sun } from 'lucide-react';
 
 const FALLBACK_PLANS = [
@@ -80,8 +82,40 @@ export default function PlansPage() {
   const others = plans.filter((p) => p.id !== flagship.id);
   const perDay = flagship.durationDays ? Math.round(Number(flagship.price) / flagship.durationDays) : 115;
 
+  const plansSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Morning Plans', item: `${SITE_URL}/plans` },
+        ],
+      },
+      {
+        '@type': 'OfferCatalog',
+        name: 'Fruit Junction Morning Subscription Plans',
+        itemListElement: plans.map((p) => ({
+          '@type': 'Offer',
+          name: p.name,
+          description: p.description,
+          price: Number(p.price),
+          priceCurrency: 'INR',
+          url: `${SITE_URL}/subscribe/${p.slug}`,
+          availability: 'https://schema.org/InStock',
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="plans-page-wrapper">
+      <SEO
+        title="Morning Fruit & Salad Subscription Plans in Kolkata | Fruit Junction"
+        description="Start a 7-day fresh fruit trial (₹799) or monthly Mon–Sat morning subscription from ₹1,999 across Salt Lake, New Town & Kolkata. Free delivery, skip anytime before 8 PM."
+        path="/plans"
+        schema={plansSchema}
+      />
       <Header />
 
       <main className="plans-main-content">
