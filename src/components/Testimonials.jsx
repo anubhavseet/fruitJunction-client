@@ -78,7 +78,7 @@ const Testimonials = () => {
                   {item.initials}
                 </div>
                 <div>
-                  <h4 className="author-name">{item.name}</h4>
+                  <h3 className="author-name">{item.name}</h3>
                   <p className="testimonial-date">{item.date}</p>
                 </div>
               </div>

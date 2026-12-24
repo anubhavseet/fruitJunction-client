@@ -66,7 +66,7 @@ const About = () => {
                 <div key={value.title} className="value-item">
                   <div className="value-icon-wrapper">{value.icon}</div>
                   <div>
-                    <h4 className="value-title">{value.title}</h4>
+                    <h3 className="value-title">{value.title}</h3>
                     <p className="value-description">{value.description}</p>
                   </div>
                 </div>

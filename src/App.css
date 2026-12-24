@@ -685,14 +685,14 @@
 }
 
 .btn-primary {
-  background: var(--citrus-orange);
+  background: var(--citrus-orange-hover);
   color: #ffffff;
   box-shadow: var(--shadow-citrus);
 }
 
 @media (hover: hover) {
   .btn-primary:hover {
-    background: var(--citrus-orange-hover);
+    background: #9a3412;
     transform: translateY(-1px);
   }
 }
@@ -2110,7 +2110,7 @@
   min-height: 48px;
   border: none;
   border-radius: 14px;
-  background: var(--citrus-orange);
+  background: var(--citrus-orange-hover);
   color: #ffffff;
   font-weight: 800;
   font-size: 0.95rem;

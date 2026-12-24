@@ -127,11 +127,15 @@ const Header = () => {
             <div className="logo">
               <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
                 <img
-                  src="/icons/icon-192.png"
-                  alt="Fruit Junction"
+                  src="/icons/logo-112.webp"
+                  alt=""
                   className="logo-mark"
                   width="36"
                   height="36"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/icons/icon-192.png';
+                  }}
                 />
                 <span className="logo-text">
                   Fruit <span className="logo-accent">Junction</span>
