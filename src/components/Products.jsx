@@ -8,6 +8,7 @@ import { Plus, Minus } from 'lucide-react';
 import ProductInfoSheet from './ProductInfoSheet';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
 import { getDietaryBadge } from '../utils/productMeta';
+import { getProductPath } from '../utils/slug';
 
 const Products = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const Products = () => {
         key={product.id}
         className="deal-rail-card"
       >
-        <Link to={`/product/${product.id}`} className="deal-card-top" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Link to={getProductPath(product)} className="deal-card-top" style={{ textDecoration: 'none', color: 'inherit' }}>
           <div className="deal-img-wrap">
             {imgSrc ? (
               <img
@@ -137,7 +138,7 @@ const Products = () => {
         product={infoProduct}
         onClose={() => setInfoProduct(null)}
         onAddToCart={(prod) => addToCart(prod.id, 1, prod)}
-        onViewDetails={(prod) => navigate(`/product/${prod.id}`)}
+        onViewDetails={(prod) => navigate(getProductPath(prod))}
       />
     </section>
   );

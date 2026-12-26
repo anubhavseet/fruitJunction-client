@@ -11,6 +11,7 @@ import SEO from '../components/SEO';
 import { SITE_URL } from '../utils/analytics';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
 import { getDietaryBadge, getShortSpec } from '../utils/productMeta';
+import { getProductPath } from '../utils/slug';
 import {
   Search,
   X,
@@ -166,7 +167,7 @@ export default function MenuPage() {
         itemListElement: rawProducts.slice(0, 20).map((p, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
-          url: `${SITE_URL}/product/${p.id}`,
+          url: `${SITE_URL}${getProductPath(p)}`,
           name: p.name,
         })),
       },
@@ -291,7 +292,7 @@ export default function MenuPage() {
 
               return (
                 <article key={prod.id} className="stitch-prod-card">
-                  <Link to={`/product/${prod.id}`} className="stitch-prod-link">
+                  <Link to={getProductPath(prod)} className="stitch-prod-link">
                     <div className="stitch-prod-img-wrap">
                       {imgSrc ? (
                         <img
@@ -413,7 +414,7 @@ export default function MenuPage() {
         product={infoProduct}
         onClose={() => setInfoProduct(null)}
         onAddToCart={(prod) => addToCart(prod.id, 1, prod)}
-        onViewDetails={(prod) => navigate(`/product/${prod.id}`)}
+        onViewDetails={(prod) => navigate(getProductPath(prod))}
       />
 
       <Footer />

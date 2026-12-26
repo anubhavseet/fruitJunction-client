@@ -8,7 +8,9 @@ import { resolveProductImage, handleProductImageError } from '../utils/imageUrl'
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
+import NotFoundPage from './NotFoundPage';
 import { SITE_URL, trackViewItem } from '../utils/analytics';
+import { findProductByIdOrSlug, getProductPath, getProductSlug } from '../utils/slug';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -24,76 +26,100 @@ import {
 import './ProductDetailsPage.css';
 
 export default function ProductDetailsPage() {
-  const { id } = useParams();
+  const { idOrSlug, id: legacyId } = useParams();
+  const routeParam = idOrSlug || legacyId || '';
   const navigate = useNavigate();
   const { addToCart, loading: cartLoading } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedPlan, setSelectedPlan] = useState('weekly');
 
-  const { data } = useQuery(GET_PRODUCT, {
-    variables: { id: id ? id.toString() : '1' },
+  const { data: allProductsData, loading: productsLoading } = useQuery(GET_PRODUCTS, {
     fetchPolicy: 'cache-and-network',
   });
 
-  const { data: allProductsData } = useQuery(GET_PRODUCTS);
+  const allProducts = useMemo(() => {
+    if (allProductsData?.products && allProductsData.products.length > 0) {
+      return allProductsData.products;
+    }
+    return PRODUCTS_CATALOG;
+  }, [allProductsData]);
 
-  const catalogProduct =
-    PRODUCTS_CATALOG.find((p) => p.id.toString() === id?.toString()) || PRODUCTS_CATALOG[0];
+  const catalogProduct = useMemo(
+    () => findProductByIdOrSlug(PRODUCTS_CATALOG, routeParam),
+    [routeParam],
+  );
+  const matchedListProduct = useMemo(
+    () => findProductByIdOrSlug(allProducts, routeParam),
+    [allProducts, routeParam],
+  );
+  const resolvedQueryId = matchedListProduct?.id ?? catalogProduct?.id ?? (/^\d+$/.test(routeParam) ? routeParam : null);
+
+  const { data, loading: singleLoading } = useQuery(GET_PRODUCT, {
+    variables: { id: resolvedQueryId ? resolvedQueryId.toString() : '0' },
+    skip: !resolvedQueryId,
+    fetchPolicy: 'cache-and-network',
+  });
 
   const product = useMemo(() => {
+    const base = matchedListProduct || catalogProduct;
     if (data?.product) {
       const p = data.product;
       const ingList =
         p.ingredients && p.ingredients.length > 0
           ? p.ingredients
-          : catalogProduct?.ingredients || [];
+          : base?.ingredients || [];
       const benefitsList =
         p.keyBenefits && p.keyBenefits.length > 0
           ? p.keyBenefits
-          : catalogProduct?.keyBenefits || [];
+          : base?.keyBenefits || [];
 
       return {
-        ...catalogProduct,
+        ...base,
         ...p,
-        imageUrl: p.imageUrl || catalogProduct?.imageUrl,
-        category: p.category || catalogProduct?.category,
+        imageUrl: p.imageUrl || base?.imageUrl,
+        category: p.category || base?.category,
         quantity:
           p.quantity ||
-          catalogProduct?.details?.quantity ||
+          base?.details?.quantity ||
           (/juice|drink|smoothie/i.test(p.category || '') ? '300ml' : '250g'),
-        description: p.description || catalogProduct?.description,
+        description: p.description || base?.description,
         detailedDescription:
-          p.detailedDescription || catalogProduct?.detailedDescription || p.description,
+          p.detailedDescription || base?.detailedDescription || p.description,
         ingredients: ingList,
         keyBenefits: benefitsList,
       };
     }
+    if (!base) return null;
     return {
-      ...catalogProduct,
+      ...base,
       quantity:
-        catalogProduct?.details?.quantity ||
-        (/juice|drink|smoothie/i.test(catalogProduct?.category || '') ? '300ml' : '250g'),
+        base?.details?.quantity ||
+        (/juice|drink|smoothie/i.test(base?.category || '') ? '300ml' : '250g'),
     };
-  }, [data, catalogProduct]);
+  }, [data, matchedListProduct, catalogProduct]);
 
-  const allProducts =
-    allProductsData?.products && allProductsData.products.length > 0
-      ? allProductsData.products
-      : PRODUCTS_CATALOG;
+  // Redirect numeric /product/:id URLs to the canonical keyword slug URL
+  useEffect(() => {
+    if (!product) return;
+    const canonicalSlug = getProductSlug(product);
+    if (canonicalSlug && routeParam !== canonicalSlug && routeParam === String(product.id)) {
+      navigate(`/product/${canonicalSlug}`, { replace: true });
+    }
+  }, [product, routeParam, navigate]);
 
   const relatedProducts = allProducts
-    .filter((p) => p.category === product.category && p.id.toString() !== product.id.toString())
+    .filter((p) => product && p.category === product.category && p.id.toString() !== product.id.toString())
     .slice(0, 4);
 
-  const effectivePrice = product.salePrice ?? product.price;
-  const hasDiscount = product.salePrice && product.salePrice < product.price;
+  const effectivePrice = product ? (product.salePrice ?? product.price) : 0;
+  const hasDiscount = product && product.salePrice && product.salePrice < product.price;
   const savings = hasDiscount ? product.price - product.salePrice : 0;
   const weeklyPerUnit = Math.round(effectivePrice * 0.9);
   const monthlyPerUnit = Math.round(effectivePrice * 0.8);
-  const imgSrc = resolveProductImage(product.imageUrl);
+  const imgSrc = product ? resolveProductImage(product.imageUrl) : '';
 
   const ingredients =
-    Array.isArray(product.ingredients) && product.ingredients.length > 0
+    product && Array.isArray(product.ingredients) && product.ingredients.length > 0
       ? product.ingredients
       : ['Seasonal Fruits', 'Zero Added Sugar', 'Cold-Washed'];
 
@@ -111,8 +137,9 @@ export default function ProductDetailsPage() {
     });
   }, [productIdForTracking, productNameForTracking, productCategoryForTracking, effectivePrice]);
 
-  const productPath = `/product/${product.id}`;
+  const productPath = product ? getProductPath(product) : '/menu';
   const productSchema = useMemo(() => {
+    if (!product) return null;
     const absImage = imgSrc
       ? (/^https?:\/\//i.test(imgSrc) ? imgSrc : `${SITE_URL}${imgSrc.startsWith('/') ? '' : '/'}${imgSrc}`)
       : `${SITE_URL}/images/og-cover.jpg`;
@@ -201,6 +228,21 @@ export default function ProductDetailsPage() {
     const ok = await addToCart(product.id, quantity, product);
     if (ok) navigate('/checkout');
   };
+
+  if (!product) {
+    if (productsLoading || singleLoading) {
+      return (
+        <div className="info-page-wrapper">
+          <Header />
+          <main className="info-page-main" style={{ textAlign: 'center', paddingTop: '6rem' }}>
+            <p role="status">Loading product...</p>
+          </main>
+          <Footer />
+        </div>
+      );
+    }
+    return <NotFoundPage />;
+  }
 
   return (
     <div className="pdp-page-wrapper">
@@ -400,7 +442,7 @@ export default function ProductDetailsPage() {
                 return (
                   <Link
                     key={item.id}
-                    to={`/product/${item.id}`}
+                    to={getProductPath(item)}
                     className="stitch-prod-card pdp-rel-card"
                   >
                     <div className="stitch-prod-img-wrap">

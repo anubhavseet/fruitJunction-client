@@ -2,18 +2,8 @@ import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { KOLKATA_ZONES } from '../utils/productMeta';
-import { SITE_URL } from '../utils/analytics';
+import { LOCALITY_PAGES, SITE_URL } from '../data/seoPages';
 import './InfoPages.css';
-
-const ZONE_DETAILS = {
-  700091: 'Covers Salt Lake Sectors I–V, Karunamoyee, and IT office hubs. Insulated doorstep delivery bag included on Health Routine plans.',
-  700156: 'Covers Action Areas I–III, Eco Park vicinity, and Rajarhat New Town residential complexes. Insulated doorstep bag included on Health Routine plans.',
-  700016: 'Covers Park Street, Camac Street, Free School Street, and nearby central offices & residences.',
-  700019: 'Covers Ballygunge, Gariahat, Dover Lane, and South Kolkata residential lanes.',
-  700034: 'Covers Behala, Parnasree, and James Long Sarani morning routes.',
-  700028: 'Covers Dum Dum, Cantonment, and nearby North Kolkata neighborhoods.',
-};
 
 export default function DeliveryAreasPage() {
   const breadcrumbSchema = {
@@ -53,15 +43,16 @@ export default function DeliveryAreasPage() {
         </header>
 
         <section aria-label="Serviceable Kolkata pincodes" className="zones-grid">
-          {KOLKATA_ZONES.map((zone) => (
-            <article key={zone.pincode} className="zone-card">
+          {LOCALITY_PAGES.map((zone) => (
+            <Link key={zone.pincode} to={zone.path} className="zone-card zone-card-link">
               <div className="zone-card-top">
-                <h2>{zone.label}</h2>
+                <h2>{zone.name}</h2>
                 <span className="zone-pin-badge price-num">{zone.pincode}</span>
               </div>
-              <p>{ZONE_DETAILS[zone.pincode] || 'Morning delivery available Mon–Sat, 6:00–9:00 AM.'}</p>
+              <p>{zone.coverage}</p>
               <p><strong>Slots:</strong> 6:00–8:00 AM · 8:00–9:00 AM</p>
-            </article>
+              <p className="zone-card-more">View {zone.name} delivery details →</p>
+            </Link>
           ))}
         </section>
 

@@ -332,3 +332,260 @@
     text-align: center;
   }
 }
+
+/* SEO Category & Locality Landing Pages */
+.seo-landing-main {
+  max-width: 1080px;
+}
+
+.seo-highlight-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.7rem 1.25rem;
+}
+
+.seo-highlight-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0 !important;
+  font-weight: 500;
+}
+
+.seo-highlight-list svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--leaf-green);
+}
+
+.seo-section {
+  margin: 2rem 0;
+}
+
+.seo-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.seo-section-head h2,
+.seo-subhead {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 0.9rem;
+}
+
+.seo-section-head h2 {
+  margin-bottom: 0;
+}
+
+.seo-inline-link {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--citrus-orange);
+  text-decoration: none;
+}
+
+.seo-inline-link:hover {
+  text-decoration: underline;
+}
+
+.seo-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.seo-product-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.seo-product-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.seo-product-img-wrap {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-sunwash);
+  aspect-ratio: 1 / 1;
+  margin-bottom: 0.65rem;
+}
+
+.seo-product-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.seo-product-card h3 {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.seo-product-spec {
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.seo-product-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.seo-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.seo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.seo-chip:hover {
+  border-color: var(--citrus-orange);
+  color: var(--citrus-orange);
+}
+
+.zone-card-link {
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.zone-card-link:hover {
+  border-color: var(--citrus-orange);
+  transform: translateY(-2px);
+}
+
+.zone-card-more {
+  margin-top: auto !important;
+  color: var(--citrus-orange) !important;
+  font-weight: 700;
+  font-size: 0.84rem !important;
+}
+
+/* Why Fruit Junction editorial page */
+.why-tagline {
+  font-size: clamp(1.02rem, 2vw, 1.15rem);
+  font-style: italic;
+}
+
+.why-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.why-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.why-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.why-icon-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--citrus-orange-soft);
+  color: var(--citrus-orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.15rem;
+}
+
+.why-icon-green {
+  background: var(--leaf-green-soft);
+  color: var(--leaf-green);
+}
+
+.why-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.why-card p {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.why-callout {
+  background: var(--surface-sunwash);
+  border-color: var(--border-strong);
+}
+
+.why-audience-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.6rem 1.5rem;
+  margin: 0.75rem 0 0 !important;
+}
+
+.why-audience-list li {
+  font-weight: 500;
+  margin: 0 !important;
+}
+
+.why-slogan {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 0.75rem !important;
+}

@@ -12,7 +12,7 @@ const ProductCategories = () => {
         <div className="bento-grid">
           {/* Wide Featured Tile: Fruit Bowls */}
           <Link
-            to="/menu?category=Fresh%20Fruit%20Bowls"
+            to="/fruit-bowls-kolkata"
             className="bento-card bento-wide"
           >
             <div className="bento-copy">
@@ -36,7 +36,7 @@ const ProductCategories = () => {
 
           {/* Compact Tile: Protein Salads */}
           <Link
-            to="/menu?category=Healthy%20Salads"
+            to="/protein-salads-kolkata"
             className="bento-card bento-compact"
           >
             <img
@@ -59,7 +59,7 @@ const ProductCategories = () => {
 
           {/* Compact Tile: Cold-Pressed Juices */}
           <Link
-            to="/menu?category=Fresh%20%26%20Healthy%20Juices"
+            to="/cold-pressed-juices-kolkata"
             className="bento-card bento-compact"
           >
             <img
@@ -82,7 +82,7 @@ const ProductCategories = () => {
 
           {/* Wide Green-tinted Tile: Detox Blends */}
           <Link
-            to="/menu?category=Detox%20%26%20Wellness%20Drinks"
+            to="/detox-drinks-kolkata"
             className="bento-card bento-wide bento-detox"
           >
             <div className="bento-copy">

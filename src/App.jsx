@@ -10,6 +10,7 @@ import InstallPrompt from './components/InstallPrompt';
 import ReloadPrompt from './components/ReloadPrompt';
 import SEO from './components/SEO';
 import HomePage from './pages/HomePage';
+import { CATEGORY_PAGES, LOCALITY_PAGES } from './data/seoPages';
 import { trackPageView } from './utils/analytics';
 import './App.css';
 
@@ -18,6 +19,10 @@ const MenuPage = lazy(() => import('./pages/MenuPage'));
 const PlansPage = lazy(() => import('./pages/PlansPage'));
 const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage'));
 const DeliveryAreasPage = lazy(() => import('./pages/DeliveryAreasPage'));
+const CategoryLandingPage = lazy(() => import('./pages/CategoryLandingPage'));
+const LocalityLandingPage = lazy(() => import('./pages/LocalityLandingPage'));
+const WhyFruitJunctionPage = lazy(() => import('./pages/WhyFruitJunctionPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
@@ -108,8 +113,23 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/menu" element={<MenuPage />} />
             <Route path="/plans" element={<PlansPage />} />
-            <Route path="/product/:id" element={<ProductDetailsPage />} />
+            <Route path="/product/:idOrSlug" element={<ProductDetailsPage />} />
             <Route path="/delivery-areas" element={<DeliveryAreasPage />} />
+            <Route path="/why-fruit-junction" element={<WhyFruitJunctionPage />} />
+            {CATEGORY_PAGES.map((page) => (
+              <Route
+                key={page.slug}
+                path={page.path}
+                element={<CategoryLandingPage page={page} />}
+              />
+            ))}
+            {LOCALITY_PAGES.map((locality) => (
+              <Route
+                key={locality.slug}
+                path={locality.path}
+                element={<LocalityLandingPage locality={locality} />}
+              />
+            ))}
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/refund-policy" element={<RefundPolicyPage />} />
@@ -158,6 +178,7 @@ function App() {
                 </AdminRoute>
               }
             />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
         <FloatingCartPill />

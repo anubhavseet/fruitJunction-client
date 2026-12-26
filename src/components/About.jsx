@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 const About = () => {
   const stats = [
     { number: '5,000+', label: 'Happy customers' },
@@ -90,6 +92,9 @@ const About = () => {
               From cold-pressed morning juices to high-protein paneer salads, every box is sealed
               and date-stamped before leaving our Kolkata kitchen.
             </p>
+            <Link to="/why-fruit-junction" className="btn btn-secondary" style={{ marginTop: '0.75rem', display: 'inline-flex' }}>
+              Why Fruit Junction →
+            </Link>
           </div>
         </div>
       </div>

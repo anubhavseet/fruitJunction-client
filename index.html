@@ -119,6 +119,25 @@
           "closes": "20:00"
         }
       ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+917890437011",
+        "contactType": "customer service",
+        "areaServed": "IN",
+        "availableLanguage": ["en", "hi", "bn"]
+      },
+      "potentialAction": {
+        "@type": "OrderAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://fruitjunction.in/menu",
+          "actionPlatform": [
+            "http://schema.org/DesktopWebPlatform",
+            "http://schema.org/MobileWebPlatform"
+          ]
+        },
+        "deliveryMethod": "http://purl.org/goodrelations/v1#DeliveryModeOwnFleet"
+      },
       "hasMenu": "https://fruitjunction.in/menu"
     }
   </script>

@@ -133,18 +133,18 @@ const Menu = () => {
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               <div className="menu-item-image">
-                <Link to={`/product/${item.id}`} style={{ display: 'block', width: '100%', height: '100%' }}>
+                <Link to={`/product/${item.slug || item.id}`} style={{ display: 'block', width: '100%', height: '100%' }}>
                   <img src={item.image} alt={item.name} loading="lazy" />
                 </Link>
                 <div className="menu-item-overlay">
-                  <button className="menu-quick-view" onClick={() => navigate(`/product/${item.id}`)}>
+                  <button className="menu-quick-view" onClick={() => navigate(`/product/${item.slug || item.id}`)}>
                     Quick View
                   </button>
                 </div>
               </div>
               <div className="menu-item-info">
                 <h3 className="menu-item-name">
-                  <Link to={`/product/${item.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  <Link to={`/product/${item.slug || item.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                     {item.name}
                   </Link>
                 </h3>

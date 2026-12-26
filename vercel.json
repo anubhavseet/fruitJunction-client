@@ -1,4 +1,14 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.fruitjunction.in" }],
+      "destination": "https://fruitjunction.in/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -62,9 +72,15 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|sw\\.js|registerSW\\.js|manifest\\.webmanifest|workbox-.*\\.js|assets/|icons/|images/).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/product/:idOrSlug", "destination": "/index.html" },
+    { "source": "/subscribe/:slug", "destination": "/index.html" },
+    { "source": "/order-confirmation/:id", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/cart", "destination": "/index.html" },
+    { "source": "/checkout", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" }
   ]
 }

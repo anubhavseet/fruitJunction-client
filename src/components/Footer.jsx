@@ -48,6 +48,7 @@ const Footer = () => {
               <li><Link to="/menu">Full menu</Link></li>
               <li><Link to="/plans">Morning plans</Link></li>
               <li><Link to="/delivery-areas">Delivery areas</Link></li>
+              <li><Link to="/why-fruit-junction">Why Fruit Junction</Link></li>
               <li><Link to="/#about">Our story</Link></li>
               <li><Link to="/#faq">FAQ</Link></li>
             </ul>
@@ -56,10 +57,12 @@ const Footer = () => {
           <div className="footer-col">
             <h3 className="footer-title">Categories</h3>
             <ul className="footer-links">
-              <li><Link to="/menu?category=Fresh%20Fruit%20Bowls">Fruit bowls</Link></li>
-              <li><Link to="/menu?category=Healthy%20Salads">Healthy salads</Link></li>
-              <li><Link to="/menu?category=Fresh%20%26%20Healthy%20Juices">Fresh juices</Link></li>
-              <li><Link to="/menu?category=Detox%20%26%20Wellness%20Drinks">Detox drinks</Link></li>
+              <li><Link to="/fruit-bowls-kolkata">Fruit bowls</Link></li>
+              <li><Link to="/protein-salads-kolkata">Protein salads</Link></li>
+              <li><Link to="/cold-pressed-juices-kolkata">Cold-pressed juices</Link></li>
+              <li><Link to="/detox-drinks-kolkata">Detox drinks</Link></li>
+              <li><Link to="/sprouts-salad-kolkata">Healthy sprouts</Link></li>
+              <li><Link to="/corporate-fruit-boxes-kolkata">Corporate boxes</Link></li>
             </ul>
           </div>
 
