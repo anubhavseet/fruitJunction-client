@@ -3,9 +3,15 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [{ "type": "host", "value": "www.fruitjunction.in" }],
-      "destination": "https://fruitjunction.in/:path*",
+      "destination": "https://fruitjunction.in/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [{ "type": "host", "value": "www.fruitjunction.in" }],
+      "destination": "https://fruitjunction.in/:path+",
       "permanent": true
     }
   ],
