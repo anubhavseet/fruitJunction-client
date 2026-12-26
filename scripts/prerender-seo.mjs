@@ -15,6 +15,8 @@ import {
   WHATSAPP_URL,
 } from '../src/data/seoPages.js';
 import { getProductPath } from '../src/utils/slug.js';
+import { BLOG_META, BLOG_POSTS } from '../src/data/blogPosts.js';
+import { normalizeBlogPost } from '../src/utils/blogContent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -62,6 +64,31 @@ async function fetchProducts() {
     console.warn(`[prerender] Using local PRODUCTS_CATALOG fallback (${err.message})`);
   }
   return PRODUCTS_CATALOG;
+}
+
+async function fetchBlogPosts() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(GRAPHQL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: '{ blogPosts { id slug title metaDescription excerpt category content coverImage readTime publishedAt faqs { q a } ctaLabel ctaPath } }',
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const items = json?.data?.blogPosts;
+    if (Array.isArray(items) && items.length > 0) {
+      return items.map(normalizeBlogPost).filter(Boolean);
+    }
+  } catch (err) {
+    console.warn(`[prerender] Using local BLOG_POSTS fallback (${err.message})`);
+  }
+  return BLOG_POSTS.map(normalizeBlogPost).filter(Boolean);
 }
 
 function injectHead(template, { title, description, canonicalPath, image, ogType = 'website', noindex = false, schema = null, bodyHtml = '' }) {
@@ -145,7 +172,7 @@ function navShell(h1, lead, contentHtml = '') {
   const catLinks = CATEGORY_PAGES.map((c) => `<li><a href="${c.path}">${escapeHtml(c.name)}</a></li>`).join('');
   const locLinks = LOCALITY_PAGES.map((l) => `<li><a href="${l.path}">${escapeHtml(l.name)} (${l.pincode})</a></li>`).join('');
   return `<main style="max-width:960px;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#1f1612">
-    <header><a href="/"><strong>Fruit Junction</strong></a> · <a href="/menu">Menu</a> · <a href="/plans">Morning Plans</a> · <a href="/delivery-areas">Delivery Areas</a></header>
+    <header><a href="/"><strong>Fruit Junction</strong></a> · <a href="/menu">Menu</a> · <a href="/plans">Morning Plans</a> · <a href="/blog">Blog</a> · <a href="/delivery-areas">Delivery Areas</a></header>
     <h1>${escapeHtml(h1)}</h1>
     <p>${escapeHtml(lead)}</p>
     ${contentHtml}
@@ -171,6 +198,7 @@ async function writeRoute(routePath, html) {
 async function main() {
   const template = await readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
   const products = await fetchProducts();
+  const blogPosts = await fetchBlogPosts();
   let count = 0;
 
   // 1. Homepage
@@ -449,7 +477,151 @@ async function main() {
     count++;
   }
 
-  // 7. Policy Pages
+  // 7. Blog Index & Blog Post Pages
+  const blogIndexSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}${BLOG_META.path}` },
+        ],
+      },
+      {
+        '@type': 'Blog',
+        name: BLOG_META.title,
+        description: BLOG_META.description,
+        url: `${SITE_URL}${BLOG_META.path}`,
+        inLanguage: 'en-IN',
+        publisher: {
+          '@type': 'Organization',
+          name: 'Fruit Junction',
+          url: `${SITE_URL}/`,
+        },
+        blogPost: blogPosts.map((post) => ({
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.metaDescription,
+          url: `${SITE_URL}${post.path}`,
+          datePublished: post.publishedAt,
+          dateModified: post.publishedAt,
+          image: toAbsImage(post.coverImage),
+        })),
+      },
+    ],
+  };
+  const blogIndexBody = navShell(
+    BLOG_META.h1,
+    BLOG_META.lead,
+    `<section><h2>Latest Kolkata Guides</h2><ul>${blogPosts.map((post) => `<li><a href="${escapeHtml(post.path)}"><strong>${escapeHtml(post.title)}</strong></a> — ${escapeHtml(post.category)} · ${escapeHtml(post.readTime)}<br />${escapeHtml(post.excerpt)}</li>`).join('')}</ul></section>`,
+  );
+  await writeRoute(BLOG_META.path, injectHead(template, {
+    title: BLOG_META.title,
+    description: BLOG_META.description,
+    canonicalPath: BLOG_META.path,
+    schema: blogIndexSchema,
+    bodyHtml: blogIndexBody,
+  }));
+  count++;
+
+  for (const post of blogPosts) {
+    const absImage = toAbsImage(post.coverImage);
+    const postSchema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}${BLOG_META.path}` },
+            { '@type': 'ListItem', position: 3, name: post.title, item: `${SITE_URL}${post.path}` },
+          ],
+        },
+        {
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.metaDescription,
+          image: [absImage],
+          datePublished: post.publishedAt,
+          dateModified: post.publishedAt,
+          inLanguage: 'en-IN',
+          articleSection: post.category,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': `${SITE_URL}${post.path}`,
+          },
+          author: {
+            '@type': 'Organization',
+            name: 'Fruit Junction',
+            url: `${SITE_URL}/`,
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Fruit Junction',
+            url: `${SITE_URL}/`,
+          },
+        },
+        ...(post.faqs?.length
+          ? [{
+              '@type': 'FAQPage',
+              mainEntity: post.faqs.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            }]
+          : []),
+      ],
+    };
+
+    const sectionsHtml = post.sections
+      .map((sec) => {
+        const heading = sec.heading ? `<h2>${escapeHtml(sec.heading)}</h2>` : '';
+        const paras = (sec.paragraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+        const bullets = sec.bullets?.length
+          ? `<ul>${sec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
+          : '';
+        const callout = sec.callout
+          ? `<aside><strong>${escapeHtml(sec.callout.title)}</strong><p>${escapeHtml(sec.callout.text)}</p></aside>`
+          : '';
+        return `<section>${heading}${paras}${bullets}${callout}</section>`;
+      })
+      .join('');
+
+    const faqHtml = post.faqs?.length
+      ? `<section><h2>Frequently Asked Questions</h2>${post.faqs.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`
+      : '';
+
+    const ctaHtml = post.cta?.primaryTo
+      ? `<p><a href="${escapeHtml(post.cta.primaryTo)}"><strong>${escapeHtml(post.cta.primaryLabel || 'Explore Fruit Junction')}</strong></a></p>`
+      : '';
+
+    const postBody = navShell(
+      post.title,
+      post.excerpt,
+      `<article>
+        <p><strong>${escapeHtml(post.category)}</strong> · Published ${escapeHtml(post.publishedAt)} · ${escapeHtml(post.readTime)}</p>
+        ${sectionsHtml}
+        ${ctaHtml}
+        ${faqHtml}
+        <p><a href="${BLOG_META.path}">← Back to all articles</a></p>
+      </article>`,
+    );
+
+    await writeRoute(post.path, injectHead(template, {
+      title: `${post.title} | Fruit Junction`,
+      description: post.metaDescription,
+      canonicalPath: post.path,
+      image: post.coverImage,
+      ogType: 'article',
+      schema: postSchema,
+      bodyHtml: postBody,
+    }));
+    count++;
+  }
+
+  // 8. Policy Pages
   for (const pol of POLICY_PAGES) {
     await writeRoute(pol.path, injectHead(template, {
       title: pol.title,

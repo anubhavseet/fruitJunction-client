@@ -1025,3 +1025,130 @@ export const UPDATE_WHATSAPP_CONVERSATION_STATUS = gql`
   }
 `;
 
+// ============================================================
+// BLOG QUERIES & MUTATIONS
+// ============================================================
+
+export const GET_BLOG_POSTS = gql`
+  query GetBlogPosts($category: String) {
+    blogPosts(category: $category) {
+      id
+      slug
+      title
+      metaDescription
+      excerpt
+      category
+      content
+      coverImage
+      readTime
+      status
+      publishedAt
+      faqs {
+        q
+        a
+      }
+      ctaLabel
+      ctaPath
+      updatedAt
+    }
+  }
+`;
+
+export const GET_BLOG_POST = gql`
+  query GetBlogPost($slug: String!) {
+    blogPost(slug: $slug) {
+      id
+      slug
+      title
+      metaDescription
+      excerpt
+      category
+      content
+      coverImage
+      readTime
+      status
+      publishedAt
+      faqs {
+        q
+        a
+      }
+      ctaLabel
+      ctaPath
+      updatedAt
+    }
+  }
+`;
+
+export const ADMIN_GET_BLOG_POSTS = gql`
+  query AdminGetBlogPosts {
+    adminBlogPosts {
+      id
+      slug
+      title
+      metaDescription
+      excerpt
+      category
+      content
+      coverImage
+      readTime
+      status
+      publishedAt
+      faqs {
+        q
+        a
+      }
+      ctaLabel
+      ctaPath
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const CREATE_BLOG_POST = gql`
+  mutation CreateBlogPost($input: CreateBlogPostInput!) {
+    createBlogPost(input: $input) {
+      id
+      slug
+      title
+      category
+      status
+      publishedAt
+      updatedAt
+    }
+  }
+`;
+
+export const UPDATE_BLOG_POST = gql`
+  mutation UpdateBlogPost($input: UpdateBlogPostInput!) {
+    updateBlogPost(input: $input) {
+      id
+      slug
+      title
+      category
+      status
+      publishedAt
+      updatedAt
+    }
+  }
+`;
+
+export const PUBLISH_BLOG_POST = gql`
+  mutation PublishBlogPost($id: ID!, $published: Boolean) {
+    publishBlogPost(id: $id, published: $published) {
+      id
+      slug
+      status
+      publishedAt
+      updatedAt
+    }
+  }
+`;
+
+export const DELETE_BLOG_POST = gql`
+  mutation DeleteBlogPost($id: ID!) {
+    deleteBlogPost(id: $id)
+  }
+`;
+
+

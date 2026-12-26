@@ -42,9 +42,11 @@ import {
   ArrowRight,
   AlertCircle,
   MessageSquare,
+  FileText,
 } from 'lucide-react';
 import AdminSubscriptionsTab from '../components/AdminSubscriptionsTab';
 import AdminWhatsAppTab from '../components/AdminWhatsAppTab';
+import AdminBlogTab from '../components/AdminBlogTab';
 import './AdminDashboard.css';
 
 const API_BASE_URL = (
@@ -660,6 +662,13 @@ export default function AdminDashboardPage() {
             <span>
               Messages{waUnreadTotal > 0 ? ` (${waUnreadTotal})` : ''}
             </span>
+          </button>
+          <button
+            className={`sidebar-nav-btn ${activeTab === 'blog' ? 'active' : ''}`}
+            onClick={() => selectAdminTab('blog')}
+          >
+            <FileText size={18} />
+            <span>Blog</span>
           </button>
         </nav>
 
@@ -1684,6 +1693,7 @@ export default function AdminDashboardPage() {
               onClearInitial={() => setInitialWhatsAppConvId(null)}
             />
           )}
+          {activeTab === 'blog' && <AdminBlogTab />}
         </div>
       </div>
 

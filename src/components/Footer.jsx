@@ -49,6 +49,7 @@ const Footer = () => {
               <li><Link to="/plans">Morning plans</Link></li>
               <li><Link to="/delivery-areas">Delivery areas</Link></li>
               <li><Link to="/why-fruit-junction">Why Fruit Junction</Link></li>
+              <li><Link to="/blog">Blog</Link></li>
               <li><Link to="/#about">Our story</Link></li>
               <li><Link to="/#faq">FAQ</Link></li>
             </ul>

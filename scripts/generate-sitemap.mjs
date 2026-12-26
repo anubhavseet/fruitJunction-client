@@ -11,6 +11,7 @@ import {
   POLICY_PAGES,
 } from '../src/data/seoPages.js';
 import { getProductPath } from '../src/utils/slug.js';
+import { BLOG_META, BLOG_POSTS } from '../src/data/blogPosts.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_SITEMAP = path.resolve(__dirname, '../public/sitemap.xml');
@@ -39,6 +40,32 @@ async function fetchProducts() {
   return PRODUCTS_CATALOG;
 }
 
+async function fetchBlogPosts() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(GRAPHQL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: '{ blogPosts { slug updatedAt publishedAt } }' }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const items = json?.data?.blogPosts;
+    if (Array.isArray(items) && items.length > 0) {
+      return items.map((p) => ({
+        path: `/blog/${p.slug}`,
+        publishedAt: p.publishedAt || p.updatedAt,
+      }));
+    }
+  } catch (err) {
+    console.warn(`[sitemap] Using local BLOG_POSTS fallback (${err.message})`);
+  }
+  return BLOG_POSTS;
+}
+
 function xmlEscape(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -62,6 +89,7 @@ function urlEntry({ loc, lastmod, changefreq, priority }) {
 async function main() {
   const lastmod = new Date().toISOString().slice(0, 10);
   const products = await fetchProducts();
+  const blogPosts = await fetchBlogPosts();
   const seen = new Set();
   const entries = [];
 
@@ -73,6 +101,8 @@ async function main() {
   };
 
   for (const p of CORE_PAGES) add(p.path, p.changefreq, p.priority);
+  add(BLOG_META.path, 'weekly', '0.85');
+  for (const post of blogPosts) add(post.path || `/blog/${post.slug}`, 'weekly', '0.8');
   for (const c of CATEGORY_PAGES) add(c.path, 'weekly', '0.85');
   for (const l of LOCALITY_PAGES) add(l.path, 'monthly', '0.8');
   for (const s of SUBSCRIPTION_PLAN_PAGES) add(s.path, 'monthly', s.priority);

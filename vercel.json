@@ -79,6 +79,7 @@
   ],
   "rewrites": [
     { "source": "/product/:idOrSlug", "destination": "/index.html" },
+    { "source": "/blog/:slug", "destination": "/index.html" },
     { "source": "/subscribe/:slug", "destination": "/index.html" },
     { "source": "/order-confirmation/:id", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" },

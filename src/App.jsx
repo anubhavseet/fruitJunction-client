@@ -22,6 +22,8 @@ const DeliveryAreasPage = lazy(() => import('./pages/DeliveryAreasPage'));
 const CategoryLandingPage = lazy(() => import('./pages/CategoryLandingPage'));
 const LocalityLandingPage = lazy(() => import('./pages/LocalityLandingPage'));
 const WhyFruitJunctionPage = lazy(() => import('./pages/WhyFruitJunctionPage'));
+const BlogIndexPage = lazy(() => import('./pages/BlogIndexPage'));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
@@ -116,6 +118,8 @@ function App() {
             <Route path="/product/:idOrSlug" element={<ProductDetailsPage />} />
             <Route path="/delivery-areas" element={<DeliveryAreasPage />} />
             <Route path="/why-fruit-junction" element={<WhyFruitJunctionPage />} />
+            <Route path="/blog" element={<BlogIndexPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
             {CATEGORY_PAGES.map((page) => (
               <Route
                 key={page.slug}
