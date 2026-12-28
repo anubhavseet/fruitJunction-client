@@ -37,8 +37,8 @@ export default function HomePage() {
   return (
     <>
       <SEO
-        title="Fruit Junction | Fresh Fruit Bowls, Salads & Juices Delivered in Kolkata"
-        description="Morning-fresh cut fruit bowls, high-protein paneer salads, detox drinks, and cold-pressed juices delivered 6–9 AM across Salt Lake, New Town, Park Street & Kolkata. Zero added sugar."
+        title="Fruit Junction Kolkata | Cut Fruits, Mixed Fruit Boxes, Salads & Juice Delivery"
+        description="Order fresh cut fruits, mixed fruit boxes, fruit salads, paneer salads & cold-pressed juices online in Kolkata. 6–9 AM delivery across Salt Lake, New Town, Park Street & Ballygunge. From ₹89."
         path="/"
         schema={HOME_SCHEMA}
       />

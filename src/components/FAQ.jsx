@@ -49,6 +49,25 @@ const FAQS = [
       </>
     ),
   },
+  {
+    q: 'Where can I order fresh cut fruits and mixed fruit boxes near me in Kolkata?',
+    a: (
+      <>
+        Order fresh cut fruits and <Link to="/mixed-fruit-box-kolkata">mixed fruit boxes in Kolkata</Link>{' '}
+        online (starting at ₹209) or try our <Link to="/plans">7-Day Fresh Trial (₹799)</Link> with
+        6–9 AM doorstep delivery across Salt Lake, New Town, Park Street, Ballygunge, Behala, and Dum Dum.
+      </>
+    ),
+  },
+  {
+    q: 'Can I order fresh cold-pressed juice online for morning delivery in Kolkata?',
+    a: (
+      <>
+        Yes — <Link to="/order-fresh-juice-online-kolkata">order fresh cold-pressed juice online in Kolkata</Link>{' '}
+        starting at ₹89 per 300 ml bottle, pressed at dawn with zero added water, sugar, or preservatives.
+      </>
+    ),
+  },
 ];
 
 export default function FAQ() {

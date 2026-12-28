@@ -12,9 +12,9 @@ export const CONTACT_EMAIL = 'fruitjunction.in@gmail.com';
 export const CORE_PAGES = [
   {
     path: '/',
-    title: 'Fruit Junction | Fresh Fruit Bowls, Salads & Juices Delivered in Kolkata',
+    title: 'Fruit Junction Kolkata | Cut Fruits, Mixed Fruit Boxes, Salads & Juice Delivery',
     description:
-      'Morning-fresh cut fruit bowls, high-protein paneer salads, detox drinks, and cold-pressed juices delivered 6–9 AM across Salt Lake, New Town, Park Street & Kolkata. Zero added sugar.',
+      'Order fresh cut fruits, mixed fruit boxes, fruit salads, paneer salads & cold-pressed juices online in Kolkata. 6–9 AM delivery across Salt Lake, New Town, Park Street & Ballygunge. From ₹89.',
     h1: 'Fresh fruit bowls, salads & juices in Kolkata',
     lead: 'Hand-cut in Salt Lake every dawn. Zero added sugar, zero preservatives, delivered 6–9 AM across Kolkata.',
     changefreq: 'weekly',
@@ -110,9 +110,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Morning Cut Fruit Bowls',
     name: 'Fresh Fruit Bowls',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Fresh Cut Fruit Bowl Delivery in Kolkata (6–9 AM) | Fruit Junction',
+    title: 'Fresh Cut Fruit Bowl & Mixed Fruit Box Delivery in Kolkata (6–9 AM) | Fruit Junction',
     description:
-      'Order hygienically cut fresh fruit bowls and exotic fruit boxes in Kolkata. Triple-ozonated wash, zero added sugar, delivered 6–9 AM across Salt Lake, New Town & South Kolkata.',
+      'Order hygienically cut fresh fruit bowls and mixed fruit boxes near you in Kolkata. Triple-ozonated wash, zero added sugar, 6–9 AM delivery from ₹209 or ₹799 7-day trial.',
     h1: 'Fresh Cut Fruit Bowl Delivery in Kolkata',
     lead: 'Zero-prep seasonal, tropical, and exotic fruit bowls hand-cut before sunrise, triple-ozonated washed, and sealed with zero added sugar or preservatives.',
     highlights: [
@@ -311,6 +311,103 @@ export const CATEGORY_PAGES = [
       },
     ],
   },
+  {
+    slug: 'mixed-fruit-box-kolkata',
+    path: '/mixed-fruit-box-kolkata',
+    eyebrow: 'Cut Fruits & Mixed Fruit Boxes',
+    name: 'Mixed Fruit Boxes',
+    catalogCategory: 'Fresh Fruit Bowls',
+    title: 'Mixed Fruit Box & Cut Fruits Delivery in Kolkata (₹209+) | Fruit Junction',
+    description:
+      'Order fresh mixed fruit boxes and hygienic cut fruits online in Kolkata. Hand-diced at 4:30 AM with zero added sugar — 6–9 AM delivery across Salt Lake, New Town, Park Street & Ballygunge.',
+    h1: 'Mixed Fruit Box & Cut Fruits Delivery in Kolkata',
+    lead: 'Ready-to-eat mixed fruit boxes packed before sunrise with Washington apples, Alphonso mango, kiwi, pink dragon fruit, blueberries, and pomegranate — zero chopping, zero added sugar.',
+    highlights: [
+      'Handpicked daily & cut between 4:30 AM and 6:00 AM — never stored overnight',
+      'Triple-ozonated rinse for spotless hygiene instead of street-side fruit plates',
+      'Single mixed fruit boxes from ₹209 or ₹799 7-Day Fresh Trial (~₹114/day)',
+      'Free delivery across Salt Lake, New Town, Park Street, Ballygunge, Behala & Dum Dum above ₹299',
+    ],
+    editorialHeading: 'Fresh Cut Fruits Near You in Kolkata — Delivered Zero-Prep at Dawn',
+    editorialCopy:
+      'Searching for fresh cut fruits or a mixed fruit box near you in Kolkata? Instead of waiting on overnight supermarket trays or washing produce before work, Fruit Junction prepares Tropical Mango, Exotic Dragon Fruit & Blueberry, and Creamy Greek-Yogurt fruit boxes hours before delivery so every bite arrives crisp and chilled.',
+    faqs: [
+      {
+        q: 'What comes in a Fruit Junction mixed fruit box?',
+        a: 'Choose from our Exotic Fruit Mix Bowl (300g — dragon fruit, imported blueberries, kiwi, red grapes, Washington apple & chia), Tropical Mango Fruit Bowl (350g — mango, pineapple, papaya, watermelon), or Creamy Fruit Bowl Deluxe (350g with light Greek honey-yogurt).',
+      },
+      {
+        q: 'How fast do cut fruits and mixed fruit boxes arrive in Kolkata?',
+        a: 'All boxes are prepared at dawn and delivered Monday to Saturday between 6:00 AM and 9:00 AM across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala (700034), and Dum Dum (700028).',
+      },
+      {
+        q: 'Can I order a daily mixed fruit box subscription?',
+        a: 'Yes! Start with our 7-Day Fresh Trial for ₹799 (no auto-debit) or the Solo Morning plan at ₹1,999/month for 26 Mon–Sat deliveries (~₹77/day).',
+      },
+    ],
+  },
+  {
+    slug: 'fruit-salad-delivery-kolkata',
+    path: '/fruit-salad-delivery-kolkata',
+    eyebrow: 'Hygienic Fruit & Protein Salads',
+    name: 'Fruit Salad Delivery',
+    catalogCategory: 'Fresh Fruit Bowls',
+    title: 'Fresh Fruit Salad Delivery in Kolkata (6–9 AM) | Fruit Junction',
+    description:
+      'Order hygienic cut fruit salads & high-protein paneer salads near you in Kolkata. Triple-ozonated wash, zero added sugar, 6–9 AM doorstep delivery from ₹169.',
+    h1: 'Fresh Fruit Salad Delivery in Kolkata',
+    lead: 'Clean, ready-to-eat fruit salads and high-protein vegetarian salads prepared before sunrise — a safe, sugar-free upgrade over street-side fruit chaat.',
+    highlights: [
+      'Triple-ozonated wash with sealed, date-stamped food-grade bowls',
+      'Zero chaat-syrup dilution, zero artificial sweeteners, zero preservatives',
+      'Fruit salads, live moong/chana sprouts & 28g protein paneer salads in one menu',
+      'Morning delivery Mon–Sat (6–8 AM & 8–9 AM) across 6 major Kolkata zones',
+    ],
+    editorialHeading: 'Why Kolkata Swapped Street Fruit Chaat for Dawn-Sealed Fruit Salads',
+    editorialCopy:
+      'Whether you want a chilled mixed fruit salad for breakfast or a high-protein paneer and sprout salad for lunch, water quality and same-morning prep matter in Kolkata’s weather. Fruit Junction washes every fruit and green in ozonated water, dices fresh at 4:30 AM, and delivers sealed bowls straight to your doorstep.',
+    faqs: [
+      {
+        q: 'Do you deliver fruit salads near Salt Lake, New Town, and South Kolkata?',
+        a: 'Yes! We deliver Mon–Sat (6:00–9:00 AM) across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala (700034), and Dum Dum (700028).',
+      },
+      {
+        q: 'Do your fruit salads contain added sugar or chaat masala?',
+        a: 'Our fruit salads are 100% pure fruit (or light probiotic Greek yogurt in the Creamy Deluxe bowl) with zero added sugar, syrups, or preservatives.',
+      },
+    ],
+  },
+  {
+    slug: 'order-fresh-juice-online-kolkata',
+    path: '/order-fresh-juice-online-kolkata',
+    eyebrow: 'Order Juice Online · Kolkata',
+    name: 'Order Fresh Juice Online',
+    catalogCategory: 'Fresh & Healthy Juices',
+    title: 'Order Fresh Cold-Pressed Juice Online in Kolkata (₹89+) | Fruit Junction',
+    description:
+      'Order 100% pure cold-pressed orange, pomegranate, watermelon & detox juices online in Kolkata. Zero water, zero sugar — delivered chilled 6–9 AM from ₹89.',
+    h1: 'Order Fresh Cold-Pressed Juice Online in Kolkata',
+    lead: '100% raw Nagpur orange, ruby pomegranate, watermelon, and Ayurvedic detox juices pressed at 5 AM and delivered chilled across Kolkata with zero water or sugar.',
+    highlights: [
+      'Pure single-fruit juices & diabetic-safe detox blends starting at ₹89 (300 ml)',
+      'Zero water dilution, zero added sugar, never pasteurized',
+      'Order single bottles online or save up to 20% with monthly juice plans',
+      'Chilled morning doorstep delivery across 6 Kolkata pincodes (free above ₹299)',
+    ],
+    editorialHeading: 'Fresh Juice Delivery Near You in Kolkata — No Ice, Water, or Sugar',
+    editorialCopy:
+      'When you order fresh juice online from Fruit Junction, every 300 ml bottle is cold-pressed the same morning from Nagpur oranges, Maharashtra anar, watermelon, lauki, amla, or beetroot—never diluted with ice or sweetened with sugar syrup. Ideal before work, post-workout, or as part of a daily ₹1,999/month Solo Morning subscription.',
+    faqs: [
+      {
+        q: 'How can I order fresh juice online in Kolkata?',
+        a: 'Add your favorite cold-pressed juices or detox drinks on fruitjunction.in/menu, pick a 6–8 AM or 8–9 AM slot, and pay securely online (free delivery above ₹299 and on all plans) or order via WhatsApp at +91 7890437011.',
+      },
+      {
+        q: 'Are Fruit Junction juices diluted with water or sugar?',
+        a: 'Never. Every bottle is 100% raw cold-pressed fruit or vegetable extract with zero added water, sugar, or preservatives.',
+      },
+    ],
+  },
 ];
 
 export const LOCALITY_PAGES = [
@@ -480,6 +577,16 @@ export const HOME_FAQS = [
     q: 'Can we order corporate fruit boxes or bulk office orders?',
     aText:
       'Yes! We supply offices, gyms, and events across Salt Lake Sector V, New Town, and Central Kolkata. Message us on WhatsApp (+91 7890437011) or email fruitjunction.in@gmail.com for custom quotes.',
+  },
+  {
+    q: 'Where can I order fresh cut fruits and mixed fruit boxes near me in Kolkata?',
+    aText:
+      'Order fresh cut fruits, mixed fruit boxes, and fruit salads online directly at fruitjunction.in/mixed-fruit-box-kolkata or start a 7-Day Fresh Trial (₹799) with 6–9 AM delivery across Salt Lake, New Town, Park Street, Ballygunge, Behala, and Dum Dum.',
+  },
+  {
+    q: 'Can I order fresh cold-pressed juice online for morning delivery in Kolkata?',
+    aText:
+      'Yes — order 100% raw cold-pressed orange, pomegranate, watermelon, and detox juices starting at ₹89 per 300 ml bottle at fruitjunction.in/order-fresh-juice-online-kolkata with zero added water or sugar.',
   },
 ];
 

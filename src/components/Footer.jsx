@@ -59,8 +59,11 @@ const Footer = () => {
             <h3 className="footer-title">Categories</h3>
             <ul className="footer-links">
               <li><Link to="/fruit-bowls-kolkata">Fruit bowls</Link></li>
+              <li><Link to="/mixed-fruit-box-kolkata">Mixed fruit boxes</Link></li>
+              <li><Link to="/fruit-salad-delivery-kolkata">Fruit salads</Link></li>
               <li><Link to="/protein-salads-kolkata">Protein salads</Link></li>
               <li><Link to="/cold-pressed-juices-kolkata">Cold-pressed juices</Link></li>
+              <li><Link to="/order-fresh-juice-online-kolkata">Order juice online</Link></li>
               <li><Link to="/detox-drinks-kolkata">Detox drinks</Link></li>
               <li><Link to="/sprouts-salad-kolkata">Healthy sprouts</Link></li>
               <li><Link to="/corporate-fruit-boxes-kolkata">Corporate boxes</Link></li>
