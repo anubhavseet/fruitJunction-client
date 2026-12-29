@@ -15,8 +15,14 @@ import {
   WHATSAPP_URL,
 } from '../src/data/seoPages.js';
 import { getProductPath } from '../src/utils/slug.js';
+import {
+  buildProductSchema,
+  buildProductSeoDescription,
+  buildProductSeoTitle,
+  toAbsoluteSiteImage,
+} from '../src/utils/productSchema.js';
 import { BLOG_META, BLOG_POSTS } from '../src/data/blogPosts.js';
-import { normalizeBlogPost } from '../src/utils/blogContent.js';
+import { getBlogSeoTitle, normalizeBlogPost } from '../src/utils/blogContent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -31,11 +37,13 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
+function toRelWebp(img) {
+  if (!img) return '/images/og-cover.jpg';
+  return img.startsWith('/images/products/') ? img.replace(/\.png$/i, '.webp') : img;
+}
+
 function toAbsImage(img) {
-  if (!img) return DEFAULT_OG_IMAGE;
-  const webp = img.replace(/\.png$/i, '.webp');
-  if (/^https?:\/\//i.test(webp)) return webp;
-  return `${SITE_URL}${webp.startsWith('/') ? '' : '/'}${webp}`;
+  return toAbsoluteSiteImage(img, SITE_URL);
 }
 
 async function fetchProducts() {
@@ -168,13 +176,17 @@ function injectHead(template, { title, description, canonicalPath, image, ogType
   return html;
 }
 
-function navShell(h1, lead, contentHtml = '') {
+function navShell(h1, lead, contentHtml = '', heroImage = null) {
   const catLinks = CATEGORY_PAGES.map((c) => `<li><a href="${c.path}">${escapeHtml(c.name)}</a></li>`).join('');
   const locLinks = LOCALITY_PAGES.map((l) => `<li><a href="${l.path}">${escapeHtml(l.name)} (${l.pincode})</a></li>`).join('');
+  const imgHtml = heroImage?.src
+    ? `<figure style="margin:1rem 0"><img src="${escapeHtml(toRelWebp(heroImage.src))}" alt="${escapeHtml(heroImage.alt || h1)}" width="${heroImage.width || 420}" height="${heroImage.height || 420}" loading="eager" /></figure>`
+    : '';
   return `<main style="max-width:960px;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#1f1612">
-    <header><a href="/"><strong>Fruit Junction</strong></a> · <a href="/menu">Menu</a> · <a href="/plans">Morning Plans</a> · <a href="/blog">Blog</a> · <a href="/delivery-areas">Delivery Areas</a></header>
+    <header><a href="/"><strong>Fruit Junction</strong></a> · <a href="/menu">Menu</a> · <a href="/plans">Morning Plans</a> · <a href="/blog">Blog</a> · <a href="/delivery-areas">Delivery Areas</a> · <a href="/why-fruit-junction">Why Us</a></header>
     <h1>${escapeHtml(h1)}</h1>
     <p>${escapeHtml(lead)}</p>
+    ${imgHtml}
     ${contentHtml}
     <footer>
       <h2>Categories</h2><ul>${catLinks}</ul>
@@ -206,7 +218,17 @@ async function main() {
   const homeSchema = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebSite', name: 'Fruit Junction', url: `${SITE_URL}/`, inLanguage: 'en-IN' },
+      {
+        '@type': 'WebSite',
+        name: 'Fruit Junction',
+        url: `${SITE_URL}/`,
+        inLanguage: 'en-IN',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_URL}/menu?focus=search&q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
       {
         '@type': 'FAQPage',
         mainEntity: HOME_FAQS.map((f) => ({
@@ -222,6 +244,12 @@ async function main() {
     homePage.lead,
     `<section><h2>Popular Bowls, Salads &amp; Juices</h2><ul>${products.slice(0, 10).map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>
      <section><h2>Frequently Asked Questions</h2>${HOME_FAQS.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.aText)}</p>`).join('')}</section>`,
+    {
+      src: '/images/products/tropical_fruit_bowl.webp',
+      alt: 'Fresh tropical cut fruit bowl delivered 6–9 AM in Kolkata',
+      width: 420,
+      height: 420,
+    },
   );
   await writeRoute('/', injectHead(template, {
     title: homePage.title,
@@ -300,12 +328,25 @@ async function main() {
       </ul></section>
       <section><h2>Try it tomorrow morning</h2><p>Order online at fruitjunction.in, or call us on ${PHONE_DISPLAY}. You can also write to us at fruitjunction.in@gmail.com. <strong>Fresh Fruits, Fresh Life.</strong></p></section>`;
     }
+    const heroImg = page.path === '/why-fruit-junction'
+      ? {
+          src: '/images/packaging/fruit-junction-box-lid-sleeve.webp',
+          alt: 'Fruit Junction sealed tamper-evident fresh fruit box sleeve in Kolkata',
+          width: 600,
+          height: 400,
+        }
+      : {
+          src: '/images/products/creamy_fruit_bowl.webp',
+          alt: `${page.h1} — Fruit Junction Kolkata`,
+          width: 420,
+          height: 420,
+        };
     await writeRoute(page.path, injectHead(template, {
       title: page.title,
       description: page.description,
       canonicalPath: page.path,
       schema,
-      bodyHtml: navShell(page.h1, page.lead, extra),
+      bodyHtml: navShell(page.h1, page.lead, extra, heroImg),
     }));
     count++;
   }
@@ -354,6 +395,14 @@ async function main() {
        <ul>${cat.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul></section>
        <section><h2>Order ${escapeHtml(cat.name)}</h2><ul>${catProducts.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>
        <section><h2>FAQs</h2>${(cat.faqs || []).map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`,
+      catProducts[0]?.imageUrl
+        ? {
+            src: catProducts[0].imageUrl,
+            alt: `${cat.h1} — ${catProducts[0].name}`,
+            width: 420,
+            height: 420,
+          }
+        : null,
     );
     await writeRoute(cat.path, injectHead(template, {
       title: cat.title,
@@ -402,6 +451,12 @@ async function main() {
       `<p><strong>Areas covered:</strong> ${escapeHtml(loc.coverage)}</p>
        <p>${escapeHtml(loc.editorialCopy)}</p>
        <section><h2>FAQs</h2>${(loc.faqs || []).map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`,
+      {
+        src: '/images/products/exotic_fruit_mix.webp',
+        alt: `Morning cut fruit bowl delivery in ${loc.name}, Kolkata (${loc.pincode})`,
+        width: 420,
+        height: 420,
+      },
     );
     await writeRoute(loc.path, injectHead(template, {
       title: loc.title,
@@ -419,7 +474,17 @@ async function main() {
       title: plan.title,
       description: plan.description,
       canonicalPath: plan.path,
-      bodyHtml: navShell(plan.name, plan.description, '<p><a href="/plans">Compare all morning subscription plans</a></p>'),
+      bodyHtml: navShell(
+        plan.name,
+        plan.description,
+        '<p><a href="/plans">Compare all morning subscription plans</a></p>',
+        {
+          src: '/images/products/creamy_fruit_bowl.webp',
+          alt: `${plan.name} — Fruit Junction Kolkata morning subscription`,
+          width: 420,
+          height: 420,
+        },
+      ),
     }));
     count++;
   }
@@ -428,45 +493,22 @@ async function main() {
   for (const prod of products) {
     const productPath = getProductPath(prod);
     const price = Number(prod.salePrice ?? prod.price ?? 0);
-    const desc = (prod.detailedDescription || prod.description || `${prod.name} delivered fresh 6–9 AM in Kolkata.`).slice(0, 155);
-    const absImage = toAbsImage(prod.imageUrl);
-    const schema = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Menu', item: `${SITE_URL}/menu` },
-            { '@type': 'ListItem', position: 3, name: prod.name, item: `${SITE_URL}${productPath}` },
-          ],
-        },
-        {
-          '@type': 'Product',
-          name: prod.name,
-          description: desc,
-          image: [absImage],
-          sku: `FJ-${prod.id}`,
-          category: prod.category,
-          brand: { '@type': 'Brand', name: 'Fruit Junction' },
-          offers: {
-            '@type': 'Offer',
-            url: `${SITE_URL}${productPath}`,
-            priceCurrency: 'INR',
-            price,
-            availability: prod.inStock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-            seller: { '@type': 'Organization', name: 'Fruit Junction' },
-          },
-        },
-      ],
-    };
+    const seoTitle = buildProductSeoTitle(prod);
+    const desc = buildProductSeoDescription(prod);
+    const schema = buildProductSchema(prod, { siteUrl: SITE_URL, imageUrl: prod.imageUrl });
     const body = navShell(
       `${prod.name} — ₹${price}`,
       prod.detailedDescription || prod.description || desc,
       `<p><strong>Category:</strong> ${escapeHtml(prod.category)} · Delivered fresh 6–9 AM across Kolkata.</p>`,
+      {
+        src: prod.imageUrl || '/images/products/tropical_fruit_bowl.webp',
+        alt: `${prod.name} — Fruit Junction Kolkata`,
+        width: 480,
+        height: 480,
+      },
     );
     await writeRoute(productPath, injectHead(template, {
-      title: `${prod.name} | Fruit Junction Kolkata`,
+      title: seoTitle,
       description: desc,
       canonicalPath: productPath,
       image: prod.imageUrl,
@@ -515,6 +557,12 @@ async function main() {
     BLOG_META.h1,
     BLOG_META.lead,
     `<section><h2>Latest Kolkata Guides</h2><ul>${blogPosts.map((post) => `<li><a href="${escapeHtml(post.path)}"><strong>${escapeHtml(post.title)}</strong></a> — ${escapeHtml(post.category)} · ${escapeHtml(post.readTime)}<br />${escapeHtml(post.excerpt)}</li>`).join('')}</ul></section>`,
+    {
+      src: '/images/products/tropical_fruit_bowl.webp',
+      alt: 'Fruit Junction Fresh Mornings Journal — Kolkata nutrition & fruit guides',
+      width: 420,
+      height: 420,
+    },
   );
   await writeRoute(BLOG_META.path, injectHead(template, {
     title: BLOG_META.title,
@@ -607,10 +655,16 @@ async function main() {
         ${faqHtml}
         <p><a href="${BLOG_META.path}">← Back to all articles</a></p>
       </article>`,
+      {
+        src: post.coverImage,
+        alt: post.coverAlt || post.title,
+        width: 480,
+        height: 480,
+      },
     );
 
     await writeRoute(post.path, injectHead(template, {
-      title: `${post.title} | Fruit Junction`,
+      title: post.seoTitle || getBlogSeoTitle(post),
       description: post.metaDescription,
       canonicalPath: post.path,
       image: post.coverImage,

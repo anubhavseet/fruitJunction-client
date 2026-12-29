@@ -4,14 +4,144 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.fruitjunction.in" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.fruitjunction.in"
+        }
+      ],
       "destination": "https://fruitjunction.in/",
       "permanent": true
     },
     {
       "source": "/:path+",
-      "has": [{ "type": "host", "value": "www.fruitjunction.in" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.fruitjunction.in"
+        }
+      ],
       "destination": "https://fruitjunction.in/:path+",
+      "permanent": true
+    },
+    {
+      "source": "/product/1",
+      "destination": "/product/cream-chia-paneer-salad",
+      "permanent": true
+    },
+    {
+      "source": "/product/2",
+      "destination": "/product/high-protein-rajma-salad-250-gms",
+      "permanent": true
+    },
+    {
+      "source": "/product/3",
+      "destination": "/product/lettuce-paprika-paneer-salad",
+      "permanent": true
+    },
+    {
+      "source": "/product/4",
+      "destination": "/product/paneer-protein-salad-classic",
+      "permanent": true
+    },
+    {
+      "source": "/product/5",
+      "destination": "/product/creamy-fruit-bowl-deluxe",
+      "permanent": true
+    },
+    {
+      "source": "/product/6",
+      "destination": "/product/exotic-fruit-mix-bowl",
+      "permanent": true
+    },
+    {
+      "source": "/product/7",
+      "destination": "/product/tropical-mango-fruit-bowl",
+      "permanent": true
+    },
+    {
+      "source": "/product/8",
+      "destination": "/product/nutritious-sprout-salad",
+      "permanent": true
+    },
+    {
+      "source": "/product/9",
+      "destination": "/product/loki-mint-detox-juice-300-ml",
+      "permanent": true
+    },
+    {
+      "source": "/product/10",
+      "destination": "/product/amla-anar-detox-juice-300-ml",
+      "permanent": true
+    },
+    {
+      "source": "/product/11",
+      "destination": "/product/lemon-mint-green-cooler-300-ml",
+      "permanent": true
+    },
+    {
+      "source": "/product/12",
+      "destination": "/product/carrot-beet-ginger-detox-300-ml",
+      "permanent": true
+    },
+    {
+      "source": "/product/13",
+      "destination": "/product/pure-cold-pressed-orange-juice",
+      "permanent": true
+    },
+    {
+      "source": "/product/14",
+      "destination": "/product/watermelon-fresh-juice-300-ml",
+      "permanent": true
+    },
+    {
+      "source": "/product/15",
+      "destination": "/product/fresh-pomegranate-juice-300-ml",
+      "permanent": true
+    },
+    {
+      "source": "/product/16",
+      "destination": "/product/wild-berry-blast-smoothie",
+      "permanent": true
+    },
+    {
+      "source": "/product/17",
+      "destination": "/product/royal-dry-fruits-and-nuts-bowl",
+      "permanent": true
+    },
+    {
+      "source": "/product/18",
+      "destination": "/product/superfood-7-seeds-blend",
+      "permanent": true
+    },
+    {
+      "source": "/delivery-salt-lake",
+      "destination": "/delivery/salt-lake",
+      "permanent": true
+    },
+    {
+      "source": "/delivery-new-town",
+      "destination": "/delivery/new-town",
+      "permanent": true
+    },
+    {
+      "source": "/delivery-park-street",
+      "destination": "/delivery/park-street",
+      "permanent": true
+    },
+    {
+      "source": "/delivery-ballygunge",
+      "destination": "/delivery/ballygunge",
+      "permanent": true
+    },
+    {
+      "source": "/delivery-behala",
+      "destination": "/delivery/behala",
+      "permanent": true
+    },
+    {
+      "source": "/delivery-dum-dum",
+      "destination": "/delivery/dum-dum",
       "permanent": true
     }
   ],
@@ -19,11 +149,26 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://*.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://connect.facebook.net https://checkout.razorpay.com https://visitor-api.52-54-129-218.sslip.io https://*.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.fruitjunction.in https://*.fruitjunction.in https://*.googletagmanager.com https://*.google-analytics.com https://stats.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.facebook.com https://api.razorpay.com https://lumberjack.razorpay.com https://visitor-api.52-54-129-218.sslip.io wss://visitor-api.52-54-129-218.sslip.io https://*.clarity.ms; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.googletagmanager.com https://td.doubleclick.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
@@ -33,61 +178,127 @@
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "Service-Worker-Allowed", "value": "/" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
       ]
     },
     {
       "source": "/manifest.webmanifest",
       "headers": [
-        { "key": "Content-Type", "value": "application/manifest+json" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/icons/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/images/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=2592000" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
       ]
     },
     {
       "source": "/robots.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
       ]
     },
     {
       "source": "/sitemap.xml",
       "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/product/:idOrSlug", "destination": "/index.html" },
-    { "source": "/blog/:slug", "destination": "/index.html" },
-    { "source": "/subscribe/:slug", "destination": "/index.html" },
-    { "source": "/order-confirmation/:id", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/admin/:path*", "destination": "/index.html" },
-    { "source": "/login", "destination": "/index.html" },
-    { "source": "/register", "destination": "/index.html" },
-    { "source": "/cart", "destination": "/index.html" },
-    { "source": "/checkout", "destination": "/index.html" },
-    { "source": "/dashboard", "destination": "/index.html" }
+    {
+      "source": "/product/:idOrSlug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/subscribe/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/order-confirmation/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    }
   ]
 }

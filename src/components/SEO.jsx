@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { SITE_URL } from '../utils/analytics';
+import { CORE_PAGES } from '../data/seoPages';
 
-const DEFAULT_TITLE = 'Fruit Junction | Fresh Fruit Bowls, Salads & Juices Delivered in Kolkata';
-const DEFAULT_DESCRIPTION =
-  'Morning-fresh cut fruit bowls, high-protein paneer salads, detox drinks, and cold-pressed juices delivered 6–9 AM across Salt Lake, New Town, Park Street & Kolkata. Zero added sugar.';
+const DEFAULT_TITLE = CORE_PAGES[0].title;
+const DEFAULT_DESCRIPTION = CORE_PAGES[0].description;
 const DEFAULT_IMAGE = `${SITE_URL}/images/og-cover.jpg`;
 
 function upsertMeta(attrName, attrValue, content) {

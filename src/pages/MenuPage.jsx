@@ -8,7 +8,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import ProductInfoSheet from '../components/ProductInfoSheet';
 import SEO from '../components/SEO';
-import { SITE_URL } from '../utils/analytics';
+import { CORE_PAGES, SITE_URL } from '../data/seoPages';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
 import { getDietaryBadge, getShortSpec } from '../utils/productMeta';
 import { getProductPath } from '../utils/slug';
@@ -46,6 +46,7 @@ export default function MenuPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const categoryParam = searchParams.get('category');
+  const queryParam = searchParams.get('q') || '';
   const shouldFocusSearch = searchParams.get('focus') === 'search';
   const searchInputRef = useRef(null);
 
@@ -97,7 +98,7 @@ export default function MenuPage() {
     return PRODUCTS_CATALOG;
   }, [data]);
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(queryParam);
   const [selectedCategory, setSelectedCategory] = useState(categoryParam || 'ALL');
   const [sortBy, setSortBy] = useState('FEATURED');
   const [currentPage, setCurrentPage] = useState(1);
@@ -179,10 +180,10 @@ export default function MenuPage() {
       <SEO
         title={
           selectedCategory !== 'ALL'
-            ? `${selectedCategory} in Kolkata | Fruit Junction Menu`
-            : 'Fresh Fruit Bowls, Salads & Juices Menu | Fruit Junction Kolkata'
+            ? `${selectedCategory} Kolkata | Fruit Junction`
+            : CORE_PAGES[1].title
         }
-        description="Browse fresh cut fruit bowls, high-protein paneer salads, detox drinks, sprouts, and cold-pressed juices delivered 6–9 AM across Kolkata. Zero added sugar."
+        description={CORE_PAGES[1].description}
         path="/menu"
         schema={menuSchema}
       />

@@ -70,6 +70,18 @@ const Footer = () => {
             </ul>
           </div>
 
+          <div className="footer-col">
+            <h3 className="footer-title">Delivery Areas</h3>
+            <ul className="footer-links">
+              <li><Link to="/delivery/salt-lake">Salt Lake (700091)</Link></li>
+              <li><Link to="/delivery/new-town">New Town (700156)</Link></li>
+              <li><Link to="/delivery/park-street">Park Street (700016)</Link></li>
+              <li><Link to="/delivery/ballygunge">Ballygunge (700019)</Link></li>
+              <li><Link to="/delivery/behala">Behala (700034)</Link></li>
+              <li><Link to="/delivery/dum-dum">Dum Dum (700028)</Link></li>
+            </ul>
+          </div>
+
           <div className="footer-contact-col">
             <h3 className="footer-title">Contact</h3>
             <ul className="footer-contact">

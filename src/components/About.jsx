@@ -81,11 +81,9 @@ const About = () => {
               src="/images/products/tropical_fruit_bowl.webp"
               alt="Fresh tropical fruit bowl by Fruit Junction"
               className="about-visual-photo"
+              width="480"
+              height="360"
               loading="lazy"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = '/images/products/tropical_fruit_bowl.png';
-              }}
             />
             <h3>Freshness you can taste</h3>
             <p>

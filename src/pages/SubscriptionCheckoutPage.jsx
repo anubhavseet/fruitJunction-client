@@ -14,6 +14,7 @@ import {
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
+import { SUBSCRIPTION_PLAN_PAGES } from '../data/seoPages';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import {
   GET_SUBSCRIPTION_PLAN,
@@ -262,14 +263,20 @@ export default function SubscriptionCheckoutPage() {
     }
   };
 
+  const matchedSeoPlan = SUBSCRIPTION_PLAN_PAGES.find((p) => p.slug === slug);
+
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--surface-canvas)' }}>
       <SEO
-        title={plan ? `${plan.name} | Fruit Junction Morning Plan` : 'Morning Subscription | Fruit Junction'}
+        title={
+          matchedSeoPlan?.title ||
+          (plan ? `${plan.name} | Fruit Junction Kolkata` : 'Morning Subscription | Fruit Junction')
+        }
         description={
-          plan
+          matchedSeoPlan?.description ||
+          (plan
             ? `Subscribe to ${plan.name} (${plan.durationDays} Mon–Sat drops, ₹${Number(plan.price).toLocaleString('en-IN')}) delivered 6–9 AM in Kolkata.`
-            : 'Start a morning fruit, salad & juice subscription across Kolkata.'
+            : 'Start a morning fruit, salad & juice subscription across Kolkata.')
         }
         path={`/subscribe/${slug || ''}`}
       />

@@ -5,7 +5,7 @@ import { GET_SUBSCRIPTION_PLANS } from '../lib/graphql/queries';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { SITE_URL } from '../utils/analytics';
+import { CORE_PAGES, SITE_URL } from '../data/seoPages';
 import { Clock, PauseCircle, CheckCircle2, Sun } from 'lucide-react';
 
 const FALLBACK_PLANS = [
@@ -111,8 +111,8 @@ export default function PlansPage() {
   return (
     <div className="plans-page-wrapper">
       <SEO
-        title="Morning Fruit & Salad Subscription Plans in Kolkata | Fruit Junction"
-        description="Start a 7-day fresh fruit trial (₹799) or monthly Mon–Sat morning subscription from ₹1,999 across Salt Lake, New Town & Kolkata. Free delivery, skip anytime before 8 PM."
+        title={CORE_PAGES[2].title}
+        description={CORE_PAGES[2].description}
         path="/plans"
         schema={plansSchema}
       />
@@ -266,6 +266,60 @@ export default function PlansPage() {
             <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
               No surprise auto-debits. Pay securely via Razorpay and renew only when you are ready.
             </p>
+          </div>
+        </section>
+
+        <section
+          aria-label="Fruit Junction morning subscription vs quick-commerce comparison"
+          style={{
+            marginTop: '1.5rem',
+            background: '#fff',
+            border: '1px solid var(--border-color)',
+            borderRadius: '20px',
+            padding: '1.35rem 1.4rem',
+          }}
+        >
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', margin: '0 0 0.35rem', color: 'var(--ink)' }}>
+            How Daily Morning Subscriptions Compare in Kolkata
+          </h2>
+          <p style={{ margin: '0 0 1rem', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+            Honest breakdown of cost, prep freshness, and convenience across ways Kolkata residents get daily morning fruit.
+          </p>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', minWidth: '540px' }}>
+              <thead>
+                <tr style={{ borderBottom: '2px solid var(--border-color)', textAlign: 'left', color: 'var(--ink)' }}>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Option</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Daily Cost</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Prep Time</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Hygiene &amp; Sugar</th>
+                  <th style={{ padding: '0.6rem 0.5rem' }}>Delivery Slot</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style={{ borderBottom: '1px solid var(--border-color)', background: '#fff7ed' }}>
+                  <td style={{ padding: '0.65rem 0.5rem', fontWeight: 700, color: '#9a3412' }}>Fruit Junction Pass</td>
+                  <td style={{ padding: '0.65rem 0.5rem', fontWeight: 700 }}>~₹77 – ₹115/day</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Hand-cut 4:30 AM same day</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Triple-ozonated · Zero sugar</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Free 6–9 AM Mon–Sat</td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <td style={{ padding: '0.65rem 0.5rem', fontWeight: 600 }}>Quick-Commerce / Aggregators</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>₹150 – ₹280+/day with fees</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Overnight cold-stored trays</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Varies by dark store / outlet</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Manual reorder + fees</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '0.65rem 0.5rem', fontWeight: 600 }}>DIY Home Market Prep</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>₹90 – ₹160/day</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>45 min wash, peel &amp; clean</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>DIY sink wash · High spoilage</td>
+                  <td style={{ padding: '0.65rem 0.5rem' }}>Self market trip</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
       </main>

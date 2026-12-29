@@ -9,8 +9,13 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import NotFoundPage from './NotFoundPage';
-import { SITE_URL, trackViewItem } from '../utils/analytics';
+import { trackViewItem } from '../utils/analytics';
 import { findProductByIdOrSlug, getProductPath, getProductSlug } from '../utils/slug';
+import {
+  buildProductSchema,
+  buildProductSeoDescription,
+  buildProductSeoTitle,
+} from '../utils/productSchema';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -138,69 +143,10 @@ export default function ProductDetailsPage() {
   }, [productIdForTracking, productNameForTracking, productCategoryForTracking, effectivePrice]);
 
   const productPath = product ? getProductPath(product) : '/menu';
-  const productSchema = useMemo(() => {
-    if (!product) return null;
-    const absImage = imgSrc
-      ? (/^https?:\/\//i.test(imgSrc) ? imgSrc : `${SITE_URL}${imgSrc.startsWith('/') ? '' : '/'}${imgSrc}`)
-      : `${SITE_URL}/images/og-cover.jpg`;
-    return {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Menu', item: `${SITE_URL}/menu` },
-            { '@type': 'ListItem', position: 3, name: product.name, item: `${SITE_URL}${productPath}` },
-          ],
-        },
-        {
-          '@type': 'Product',
-          name: product.name,
-          description: product.detailedDescription || product.description || `${product.name} delivered fresh in Kolkata by Fruit Junction.`,
-          image: [absImage],
-          sku: `FJ-${product.id}`,
-          category: product.category,
-          brand: {
-            '@type': 'Brand',
-            name: 'Fruit Junction',
-          },
-          offers: {
-            '@type': 'Offer',
-            url: `${SITE_URL}${productPath}`,
-            priceCurrency: 'INR',
-            price: Number(effectivePrice),
-            availability: product.inStock === false
-              ? 'https://schema.org/OutOfStock'
-              : 'https://schema.org/InStock',
-            seller: {
-              '@type': 'Organization',
-              name: 'Fruit Junction',
-            },
-            shippingDetails: {
-              '@type': 'OfferShippingDetails',
-              shippingRate: {
-                '@type': 'MonetaryAmount',
-                value: Number(effectivePrice) > 299 ? 0 : 40,
-                currency: 'INR',
-              },
-              shippingDestination: {
-                '@type': 'DefinedRegion',
-                addressCountry: 'IN',
-                addressRegion: 'WB',
-              },
-            },
-            hasMerchantReturnPolicy: {
-              '@type': 'MerchantReturnPolicy',
-              applicableCountry: 'IN',
-              returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
-              merchantReturnLink: `${SITE_URL}/refund-policy`,
-            },
-          },
-        },
-      ],
-    };
-  }, [product, imgSrc, effectivePrice, productPath]);
+  const productSchema = useMemo(
+    () => buildProductSchema(product, { imageUrl: imgSrc }),
+    [product, imgSrc],
+  );
 
   const handleShare = async () => {
     const shareData = {
@@ -247,8 +193,8 @@ export default function ProductDetailsPage() {
   return (
     <div className="pdp-page-wrapper">
       <SEO
-        title={`${product.name} | Fruit Junction Kolkata`}
-        description={(product.detailedDescription || product.description || `${product.name} delivered fresh 6–9 AM in Kolkata.`).slice(0, 155)}
+        title={buildProductSeoTitle(product)}
+        description={buildProductSeoDescription(product)}
         path={productPath}
         image={imgSrc || undefined}
         type="product"

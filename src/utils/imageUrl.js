@@ -13,13 +13,8 @@ export function resolveProductImage(url) {
 /**
  * Provides the original .png path as a graceful fallback if a .webp image fails to load.
  */
-export function handleProductImageError(e, originalUrl) {
+export function handleProductImageError(e) {
   const img = e.currentTarget;
-  if (!img.dataset.triedFallback && originalUrl && img.src !== originalUrl) {
-    img.dataset.triedFallback = '1';
-    img.src = originalUrl;
-    return;
-  }
   img.style.display = 'none';
   if (img.parentElement && !img.parentElement.querySelector('.img-fallback-glyph')) {
     const span = document.createElement('span');

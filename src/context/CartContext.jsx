@@ -155,7 +155,7 @@ export function CartProvider({ children }) {
             price: 199,
             salePrice: 169,
             category: 'Fresh Picks',
-            imageUrl: '/images/products/orange_juice.png',
+            imageUrl: '/images/products/orange_juice.webp',
             inStock: true,
           };
 

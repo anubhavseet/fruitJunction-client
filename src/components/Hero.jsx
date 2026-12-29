@@ -44,10 +44,6 @@ const Hero = () => {
                 height="420"
                 loading="eager"
                 fetchPriority="high"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/images/products/tropical_fruit_bowl.png';
-                }}
               />
             </div>
           </div>

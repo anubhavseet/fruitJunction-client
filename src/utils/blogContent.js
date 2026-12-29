@@ -112,6 +112,32 @@ export function sectionsToMarkdown(sections = []) {
     .join('\n\n');
 }
 
+const SHORT_BLOG_TITLES = {
+  'cut-fruit-subscription-vs-quick-commerce-kolkata': 'Fruit Subscription vs. Zepto & Blinkit Kolkata',
+  'high-protein-vegetarian-breakfast-kolkata': 'High-Protein Veg Breakfasts Kolkata (<350 kcal)',
+  '7-day-detox-juice-routine-kolkata': '7-Day Detox Juice Routine Kolkata | Lauki & Amla',
+  'corporate-office-fruit-boxes-salt-lake-new-town': 'Office Fruit Boxes: Salt Lake Sec V & New Town',
+  'mixed-fruit-box-delivery-kolkata-guide': 'Mixed Fruit Box Delivery Kolkata: Sizes & Price',
+  'hygienic-fruit-salad-vs-street-fruit-chaat-kolkata': 'Fruit Salad Delivery vs. Street Chaat Kolkata',
+  'order-fresh-cold-pressed-juice-online-kolkata': 'Order Cold-Pressed Juice Online Kolkata — ₹89+',
+};
+
+export function getBlogSeoTitle(post) {
+  if (!post) return 'Fruit Junction Blog | Kolkata';
+  const mapped = post.seoTitle || SHORT_BLOG_TITLES[post.slug];
+  if (mapped && mapped.length <= 60) return mapped;
+
+  const base = String(post.title || '').replace(/\s+/g, ' ').trim();
+  const suffix = ' | Fruit Junction';
+  if (base.length + suffix.length <= 60) return `${base}${suffix}`;
+  if (base.length <= 60) return base;
+
+  const sliced = base.slice(0, 59);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace > 30 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[,.;:\-–—|]+$/, '')}…`;
+}
+
 export function normalizeBlogPost(raw) {
   if (!raw) return null;
   const slug = raw.slug;
@@ -141,6 +167,7 @@ export function normalizeBlogPost(raw) {
     slug,
     path,
     title: raw.title || '',
+    seoTitle: getBlogSeoTitle(raw),
     metaDescription: raw.metaDescription || raw.excerpt || '',
     excerpt: raw.excerpt || raw.metaDescription || '',
     category: raw.category || 'Nutrition',

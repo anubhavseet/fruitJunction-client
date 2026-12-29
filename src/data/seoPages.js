@@ -12,9 +12,9 @@ export const CONTACT_EMAIL = 'fruitjunction.in@gmail.com';
 export const CORE_PAGES = [
   {
     path: '/',
-    title: 'Fruit Junction Kolkata | Cut Fruits, Mixed Fruit Boxes, Salads & Juice Delivery',
+    title: 'Fruit Junction Kolkata: Cut Fruits, Salads & Juice',
     description:
-      'Order fresh cut fruits, mixed fruit boxes, fruit salads, paneer salads & cold-pressed juices online in Kolkata. 6–9 AM delivery across Salt Lake, New Town, Park Street & Ballygunge. From ₹89.',
+      'Fresh cut fruits, 28g protein paneer salads & cold-pressed juices from ₹89. Delivered 6–9 AM in Salt Lake, New Town & Kolkata. Zero sugar.',
     h1: 'Fresh fruit bowls, salads & juices in Kolkata',
     lead: 'Hand-cut in Salt Lake every dawn. Zero added sugar, zero preservatives, delivered 6–9 AM across Kolkata.',
     changefreq: 'weekly',
@@ -22,9 +22,9 @@ export const CORE_PAGES = [
   },
   {
     path: '/menu',
-    title: 'Fresh Fruit Bowls, Salads & Juices Menu | Fruit Junction Kolkata',
+    title: 'Menu: Cut Fruits, Salads & Juices | Fruit Junction',
     description:
-      'Browse fresh cut fruit bowls, high-protein paneer salads, detox drinks, sprouts, and cold-pressed juices delivered 6–9 AM across Kolkata. Zero added sugar.',
+      'Order fresh cut fruit bowls from ₹179, 28g protein paneer salads from ₹189 & raw cold-pressed juices from ₹89. 6–9 AM delivery across Kolkata.',
     h1: 'Fresh Fruit Bowls, Salads & Juices Menu',
     lead: 'Explore all freshly prepared bowls, paneer salads, sprouts, cold-pressed juices, and detox drinks delivered across Kolkata.',
     changefreq: 'daily',
@@ -32,9 +32,9 @@ export const CORE_PAGES = [
   },
   {
     path: '/plans',
-    title: 'Morning Fruit & Salad Subscription Plans in Kolkata | Fruit Junction',
+    title: 'Morning Fruit Subscription Plans Kolkata — From ₹799',
     description:
-      'Start a 7-day fresh fruit trial (₹799) or monthly Mon–Sat morning subscription from ₹1,999 across Salt Lake, New Town & Kolkata. Free delivery, skip anytime before 8 PM.',
+      'Start a 7-day fresh fruit trial (₹799) or Mon–Sat monthly subscription from ₹1,999 (~₹77/day) across Kolkata. Free delivery, skip anytime.',
     h1: 'Morning Fruit & Salad Subscription Plans in Kolkata',
     lead: 'Prepaid Mon–Sat morning passes with free delivery, flexible skips before 8 PM, and zero added sugar.',
     changefreq: 'weekly',
@@ -44,7 +44,7 @@ export const CORE_PAGES = [
     path: '/delivery-areas',
     title: 'Kolkata Delivery Areas & Pincodes | Fruit Junction',
     description:
-      'Fresh cut fruit bowls, salads & cold-pressed juices delivered 6–9 AM across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala & Dum Dum.',
+      '6–9 AM morning delivery across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala & Dum Dum.',
     h1: 'Fresh Fruit & Salad Delivery Areas in Kolkata',
     lead: 'Morning deliveries Mon–Sat between 6:00 AM and 9:00 AM across six major Kolkata zones with free delivery above ₹299.',
     changefreq: 'monthly',
@@ -52,9 +52,9 @@ export const CORE_PAGES = [
   },
   {
     path: '/why-fruit-junction',
-    title: 'Why Fruit Junction | Fresh Fruit Bowls, Salads & Juices in Kolkata',
+    title: 'Why Fruit Junction | 6–9 AM Fresh Bowls Kolkata',
     description:
-      'Why Kolkata trusts Fruit Junction for 6–9 AM handpicked fruit bowls, high-protein paneer salads & cold-pressed juices. Zero added sugar, zero preservatives.',
+      'Hand-cut at 4:30 AM, ozonated washed & zero added sugar. See why Salt Lake, New Town & Kolkata regulars trust our bowls, salads & juices.',
     h1: 'Why Fruit Junction',
     lead: 'Fresh fruit bowls, protein salads and cold-pressed juices, at your door in Kolkata between 6 and 9 AM.',
     changefreq: 'monthly',
@@ -69,7 +69,7 @@ export const SUBSCRIPTION_PLAN_PAGES = [
     slug: 'trial-7-day',
     path: '/subscribe/trial-7-day',
     name: '7-Day Fresh Trial',
-    title: '7-Day Fresh Fruit Bowl Trial (₹799) | Fruit Junction Kolkata',
+    title: '7-Day Fresh Fruit Trial (₹799) | Fruit Junction',
     description:
       'Try 7 daily morning cut-fruit bowls and fresh juices delivered 6–9 AM across Kolkata for ₹799 (~₹114/day). Zero added sugar, no auto-debit.',
     priority: '0.8',
@@ -78,16 +78,16 @@ export const SUBSCRIPTION_PLAN_PAGES = [
     slug: 'solo-morning',
     path: '/subscribe/solo-morning',
     name: 'Solo Morning',
-    title: 'Solo Morning Fruit Subscription (₹1,999/mo) | Fruit Junction Kolkata',
+    title: 'Solo Morning Plan ₹1,999/mo (~₹77/day) | Kolkata',
     description:
-      '26 Mon–Sat single cut-fruit bowls or 300 ml juices delivered 6–9 AM across Kolkata for ₹1,999/month (~₹77/day). Skip or pause anytime before 8 PM.',
+      '26 Mon–Sat cut-fruit bowls or 300 ml juices delivered 6–9 AM across Kolkata for ₹1,999/mo (~₹77/day). Skip or pause anytime before 8 PM.',
     priority: '0.8',
   },
   {
     slug: 'health-routine',
     path: '/subscribe/health-routine',
     name: 'Health Routine',
-    title: 'Health Routine Bowl + Juice Plan (₹3,000/mo) | Fruit Junction Kolkata',
+    title: 'Health Routine Bowl + Juice ₹3,000/mo | Kolkata',
     description:
       'Our most popular morning plan: 26 Mon–Sat drops with 1 fresh fruit bowl plus 1 cold-pressed juice or sprout salad delivered across Kolkata.',
     priority: '0.8',
@@ -96,9 +96,9 @@ export const SUBSCRIPTION_PLAN_PAGES = [
     slug: 'family-basket',
     path: '/subscribe/family-basket',
     name: 'Family Basket',
-    title: 'Family Fruit & Juice Basket Subscription | Fruit Junction Kolkata',
+    title: 'Family Fruit Basket ₹5,499/mo Kolkata | FJ',
     description:
-      '26 family-sized Mon–Sat morning drops for 3–4 people across Kolkata with priority 6–8 AM delivery, whole seasonal fruits, bowls, and fresh juices.',
+      '26 family-sized Mon–Sat morning drops for 3–4 people across Kolkata with priority 6–8 AM delivery, whole fruits, bowls, and fresh juices.',
     priority: '0.7',
   },
 ];
@@ -110,9 +110,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Morning Cut Fruit Bowls',
     name: 'Fresh Fruit Bowls',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Fresh Cut Fruit Bowl & Mixed Fruit Box Delivery in Kolkata (6–9 AM) | Fruit Junction',
+    title: 'Cut Fruit Bowls & Mixed Boxes Kolkata (6–9 AM)',
     description:
-      'Order hygienically cut fresh fruit bowls and mixed fruit boxes near you in Kolkata. Triple-ozonated wash, zero added sugar, 6–9 AM delivery from ₹209 or ₹799 7-day trial.',
+      'Hygienic dawn-cut fruit bowls in Kolkata from ₹209 or ₹799 7-day trial. Triple-ozonated wash, zero added sugar. Delivered 6–9 AM Mon–Sat.',
     h1: 'Fresh Cut Fruit Bowl Delivery in Kolkata',
     lead: 'Zero-prep seasonal, tropical, and exotic fruit bowls hand-cut before sunrise, triple-ozonated washed, and sealed with zero added sugar or preservatives.',
     highlights: [
@@ -145,9 +145,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'High-Protein Vegetarian Meals',
     name: 'Protein Salads',
     catalogCategory: 'Healthy Salads',
-    title: 'High-Protein Paneer Salad Delivery in Kolkata | Fruit Junction',
+    title: 'High-Protein Paneer Salads Kolkata (28g+) | FJ',
     description:
-      'Fresh high-protein paneer salads, Jammu rajma bowls, and crisp veggie salads delivered in Kolkata. Zero mayo, zero preservatives — ideal for gym & office lunches.',
+      'Fresh malai paneer & Jammu rajma protein salads delivered in Kolkata from ₹189. Zero mayo, light lemon-herb dressing for gym & office.',
     h1: 'High-Protein Salad Delivery in Kolkata',
     lead: 'Clean, vegetarian protein salads made with fresh malai paneer, Jammu rajma, chia seeds, Spanish olives, and cold-pressed lemon-herb vinaigrettes.',
     highlights: [
@@ -180,9 +180,9 @@ export const CATEGORY_PAGES = [
     eyebrow: '100% Pure Raw Juices',
     name: 'Cold-Pressed Juices',
     catalogCategory: 'Fresh & Healthy Juices',
-    title: 'Cold-Pressed Juice Delivery & Subscriptions in Kolkata | Fruit Junction',
+    title: 'Cold-Pressed Juice Delivery Kolkata | ₹89+ Raw',
     description:
-      'Order raw cold-pressed orange, pomegranate, watermelon juices & berry smoothies in Kolkata. Zero water, zero sugar, zero preservatives — 6–9 AM delivery.',
+      'Raw cold-pressed orange, pomegranate, watermelon juices & berry smoothies in Kolkata from ₹99. Zero water, zero sugar — 6–9 AM delivery.',
     h1: 'Cold-Pressed Juice Delivery in Kolkata',
     lead: 'Unpasteurized, raw cold-pressed fruit juices and probiotic berry smoothies extracted fresh every morning with zero water dilution and zero added sugar.',
     highlights: [
@@ -215,9 +215,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Diabetic-Safe Wellness Blends',
     name: 'Detox Drinks',
     catalogCategory: 'Detox & Wellness Drinks',
-    title: 'Detox Juice Delivery in Kolkata | Lauki, Amla & ABC Blends',
+    title: 'Detox Juice Delivery Kolkata | Lauki, Amla ₹89+',
     description:
-      'Start your morning clean with cold-pressed lauki mint, amla anar, lemon cucumber & carrot-beet-ginger detox juices delivered 6–9 AM in Kolkata. Starting at ₹89.',
+      'Cold-pressed lauki mint, amla anar, lemon cucumber & carrot-beet-ginger detox juices delivered 6–9 AM in Kolkata from ₹89. Zero added sugar.',
     h1: 'Detox Juice Delivery in Kolkata',
     lead: 'Fresh, diabetic-safe vegetable and Indian superfood blends — bottle gourd (lauki), wild amla, beetroot, carrot, ginger, and mint — cold-pressed every morning.',
     highlights: [
@@ -250,9 +250,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Living Plant Protein',
     name: 'Healthy Sprouts',
     catalogCategory: 'Healthy Sprouts',
-    title: 'Fresh Sprout Salad Delivery in Kolkata | Moong & Kala Chana',
+    title: 'Fresh Sprout Salad Delivery Kolkata — From ₹169',
     description:
-      'Live organic green moong and kala chana sprout salad tossed with cucumber, tomato, pomegranate & fresh lemon. Delivered 6–9 AM in Kolkata from ₹169.',
+      'Live organic green moong and kala chana sprout salad with cucumber, tomato, pomegranate & lemon. Delivered 6–9 AM in Kolkata from ₹169.',
     h1: 'Fresh Sprout Salad Delivery in Kolkata',
     lead: 'Active organic green moong and desi black chana sprouts finished with crisp cucumber, Roma tomatoes, ruby pomegranate arils, lemon juice, and pink rock salt.',
     highlights: [
@@ -282,9 +282,9 @@ export const CATEGORY_PAGES = [
     name: 'Corporate Fruit Boxes',
     catalogCategory: 'Fresh Fruit Bowls',
     isCorporate: true,
-    title: 'Corporate Fruit Boxes & Office Salad Delivery in Kolkata | Fruit Junction',
+    title: 'Corporate Fruit Boxes Salt Lake & Kolkata | FJ',
     description:
-      'Daily hygienic cut-fruit boxes, protein salads & cold-pressed juices for offices, IT hubs, gyms & events in Salt Lake Sector V, New Town & Park Street, Kolkata.',
+      'Daily cut-fruit boxes, 28g protein salads & cold-pressed juices for Salt Lake Sector V, New Town & Park Street offices and gyms (10+ boxes).',
     h1: 'Corporate Fruit Boxes & Bulk Delivery in Kolkata',
     lead: 'Upgrade team breakfasts, gym pantries, and event catering with sealed, date-stamped fruit bowls, protein salads, and cold-pressed juices across Salt Lake Sector V, New Town, and Central Kolkata.',
     highlights: [
@@ -317,9 +317,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Cut Fruits & Mixed Fruit Boxes',
     name: 'Mixed Fruit Boxes',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Mixed Fruit Box & Cut Fruits Delivery in Kolkata (₹209+) | Fruit Junction',
+    title: 'Mixed Fruit Box Delivery Kolkata — From ₹209',
     description:
-      'Order fresh mixed fruit boxes and hygienic cut fruits online in Kolkata. Hand-diced at 4:30 AM with zero added sugar — 6–9 AM delivery across Salt Lake, New Town, Park Street & Ballygunge.',
+      'Order fresh mixed fruit boxes & cut fruits in Kolkata. Hand-diced at 4:30 AM, zero added sugar, 6–9 AM delivery across 6 Kolkata zones.',
     h1: 'Mixed Fruit Box & Cut Fruits Delivery in Kolkata',
     lead: 'Ready-to-eat mixed fruit boxes packed before sunrise with Washington apples, Alphonso mango, kiwi, pink dragon fruit, blueberries, and pomegranate — zero chopping, zero added sugar.',
     highlights: [
@@ -352,9 +352,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Hygienic Fruit & Protein Salads',
     name: 'Fruit Salad Delivery',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Fresh Fruit Salad Delivery in Kolkata (6–9 AM) | Fruit Junction',
+    title: 'Fruit Salad Delivery Kolkata — Fresh from ₹169',
     description:
-      'Order hygienic cut fruit salads & high-protein paneer salads near you in Kolkata. Triple-ozonated wash, zero added sugar, 6–9 AM doorstep delivery from ₹169.',
+      'Safe, sugar-free cut fruit salads & sprout bowls delivered chilled 6–9 AM across Salt Lake, New Town & Kolkata from ₹169. Zero preservatives.',
     h1: 'Fresh Fruit Salad Delivery in Kolkata',
     lead: 'Clean, ready-to-eat fruit salads and high-protein vegetarian salads prepared before sunrise — a safe, sugar-free upgrade over street-side fruit chaat.',
     highlights: [
@@ -383,9 +383,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Order Juice Online · Kolkata',
     name: 'Order Fresh Juice Online',
     catalogCategory: 'Fresh & Healthy Juices',
-    title: 'Order Fresh Cold-Pressed Juice Online in Kolkata (₹89+) | Fruit Junction',
+    title: 'Order Cold-Pressed Juice Online Kolkata — ₹89+',
     description:
-      'Order 100% pure cold-pressed orange, pomegranate, watermelon & detox juices online in Kolkata. Zero water, zero sugar — delivered chilled 6–9 AM from ₹89.',
+      '100% raw orange, anar, watermelon & detox juices pressed at 5 AM in Kolkata from ₹89. Zero water or sugar. Chilled 6–9 AM delivery.',
     h1: 'Order Fresh Cold-Pressed Juice Online in Kolkata',
     lead: '100% raw Nagpur orange, ruby pomegranate, watermelon, and Ayurvedic detox juices pressed at 5 AM and delivered chilled across Kolkata with zero water or sugar.',
     highlights: [
@@ -416,9 +416,9 @@ export const LOCALITY_PAGES = [
     path: '/delivery/salt-lake',
     name: 'Salt Lake',
     pincode: '700091',
-    title: 'Fresh Fruit Bowl & Salad Delivery in Salt Lake (700091) | Fruit Junction',
+    title: 'Fruit Bowl & Salad Delivery Salt Lake (700091)',
     description:
-      'Morning-fresh cut fruit bowls, paneer protein salads & cold-pressed juices delivered 6–9 AM across Salt Lake Sectors I–V, Karunamoyee & Sector V IT hubs. Free insulated bag on Health Routine plans.',
+      'Prepared in Salt Lake before dawn. Cut fruit bowls, 28g paneer salads & juices delivered 6–9 AM across Sectors I–V. Try 7 days for ₹799.',
     h1: 'Fresh Fruit Bowl & Salad Delivery in Salt Lake, Kolkata',
     lead: 'Our primary morning hub serving Salt Lake Sectors I–V, Karunamoyee, City Centre, and Sector V offices between 6:00 AM and 9:00 AM (Mon–Sat).',
     coverage: 'Salt Lake Sectors I, II, III, IV & V · Karunamoyee · BF/BG/CD/EC Blocks · City Centre 1 · IT Hub Offices',
@@ -441,9 +441,9 @@ export const LOCALITY_PAGES = [
     path: '/delivery/new-town',
     name: 'New Town',
     pincode: '700156',
-    title: 'Fresh Fruit Bowl & Salad Delivery in New Town (700156) | Fruit Junction',
+    title: 'Fruit Bowl & Salad Delivery New Town (700156)',
     description:
-      'Order fresh cut fruit bowls, protein salads & detox juices delivered 6–9 AM across New Town Action Areas I–III, Rajarhat & Eco Park vicinity. Free delivery above ₹299.',
+      'Cut fruit bowls, protein salads & detox juices delivered 6–9 AM across New Town Action Areas I–III & Rajarhat. Free delivery above ₹299.',
     h1: 'Fresh Fruit Bowl & Salad Delivery in New Town, Kolkata',
     lead: 'Daily morning doorstep drops across Action Areas I, II & III, Eco Park vicinity, and Rajarhat residential complexes between 6:00 AM and 9:00 AM (Mon–Sat).',
     coverage: 'Action Areas I, II & III · Eco Park vicinity · Unitech / DLF IT Parks · Rajarhat gated societies',
@@ -466,9 +466,9 @@ export const LOCALITY_PAGES = [
     path: '/delivery/park-street',
     name: 'Park Street',
     pincode: '700016',
-    title: 'Fresh Fruit Bowl & Juice Delivery in Park Street (700016) | Fruit Junction',
+    title: 'Fruit Bowl & Juice Delivery Park Street (700016)',
     description:
-      'Freshly cut fruit bowls, high-protein paneer salads & cold-pressed juices delivered 6–9 AM across Park Street, Camac Street & Central Kolkata. Zero added sugar.',
+      'Freshly cut fruit bowls, paneer protein salads & cold-pressed juices delivered 6–9 AM in Park Street & Camac Street. Zero added sugar.',
     h1: 'Fresh Fruit Bowl & Salad Delivery in Park Street, Kolkata',
     lead: 'Hygienic morning fruit bowls, detox drinks, and high-protein salads delivered to homes and offices along Park Street, Camac Street, and Free School Street.',
     coverage: 'Park Street · Camac Street · Free School Street · Mirza Ghalib Street · Nearby Central Kolkata offices',
@@ -487,9 +487,9 @@ export const LOCALITY_PAGES = [
     path: '/delivery/ballygunge',
     name: 'Ballygunge',
     pincode: '700019',
-    title: 'Fresh Fruit Bowl & Salad Delivery in Ballygunge (700019) | Fruit Junction',
+    title: 'Fruit Bowl & Salad Delivery Ballygunge (700019)',
     description:
-      'Dawn-prepared cut fruit bowls, exotic mixes, paneer salads & cold-pressed juices delivered 6–9 AM across Ballygunge, Gariahat & Dover Lane, South Kolkata.',
+      'Dawn-cut fruit bowls, exotic mixes, paneer salads & cold-pressed juices delivered 6–9 AM across Ballygunge, Gariahat & Dover Lane.',
     h1: 'Fresh Fruit Bowl & Salad Delivery in Ballygunge, Kolkata',
     lead: 'Serving South Kolkata households across Ballygunge, Gariahat, Dover Lane, and Hindustan Park with sugar-free morning bowls and juices (Mon–Sat).',
     coverage: 'Ballygunge Circular Road · Gariahat · Dover Lane · Hindustan Park · Nearby South Kolkata lanes',
@@ -508,9 +508,9 @@ export const LOCALITY_PAGES = [
     path: '/delivery/behala',
     name: 'Behala',
     pincode: '700034',
-    title: 'Fresh Fruit Bowl & Juice Delivery in Behala (700034) | Fruit Junction',
+    title: 'Fruit Bowl & Juice Delivery Behala (700034)',
     description:
-      'Morning cut fruit bowls, sprout salads & cold-pressed juices delivered 6–9 AM across Behala, Parnasree & James Long Sarani, Kolkata. Free delivery above ₹299.',
+      'Morning cut fruit bowls, sprout salads & cold-pressed juices delivered 6–9 AM across Behala, Parnasree & James Long Sarani. Zero sugar.',
     h1: 'Fresh Fruit Bowl & Salad Delivery in Behala, Kolkata',
     lead: 'Fresh, chilled morning drops across Behala, Parnasree, and James Long Sarani between 6:00 AM and 9:00 AM (Mon–Sat).',
     coverage: 'Behala Chowrasta · Parnasree · James Long Sarani · Manton & nearby residential lanes',
@@ -529,9 +529,9 @@ export const LOCALITY_PAGES = [
     path: '/delivery/dum-dum',
     name: 'Dum Dum',
     pincode: '700028',
-    title: 'Fresh Fruit Bowl & Salad Delivery in Dum Dum (700028) | Fruit Junction',
+    title: 'Fruit Bowl & Salad Delivery Dum Dum (700028)',
     description:
-      'Order morning-fresh cut fruit bowls, high-protein salads & detox juices delivered 6–9 AM across Dum Dum, Cantonment & North Kolkata. Zero added sugar.',
+      'Morning-fresh cut fruit bowls, high-protein salads & detox juices delivered 6–9 AM across Dum Dum & North Kolkata. Zero added sugar.',
     h1: 'Fresh Fruit Bowl & Salad Delivery in Dum Dum, Kolkata',
     lead: 'Morning deliveries across Dum Dum, Cantonment, and nearby North Kolkata neighborhoods between 6:00 AM and 9:00 AM (Mon–Sat).',
     coverage: 'Dum Dum · Dum Dum Cantonment · Motijheel · Nearby North Kolkata residential areas',
@@ -594,21 +594,24 @@ export const POLICY_PAGES = [
   {
     path: '/privacy-policy',
     title: 'Privacy Policy | Fruit Junction Kolkata',
-    description: 'How Fruit Junction collects, uses, and protects your order and account information.',
+    description:
+      'Learn how Fruit Junction Kolkata collects, secures, and uses your account, delivery address, and payment order information safely.',
     changefreq: 'yearly',
     priority: '0.3',
   },
   {
     path: '/terms',
     title: 'Terms & Conditions | Fruit Junction Kolkata',
-    description: 'Terms of service governing orders, subscriptions, and deliveries from Fruit Junction Kolkata.',
+    description:
+      'Read the terms governing daily fruit bowl orders, Mon–Sat morning subscriptions, 8 PM skips, and doorstep deliveries across Kolkata.',
     changefreq: 'yearly',
     priority: '0.3',
   },
   {
     path: '/refund-policy',
-    title: 'Refund & Cancellation Policy | Fruit Junction Kolkata',
-    description: 'Skip, pause, cancellation, and refund rules for Fruit Junction single orders and morning subscriptions.',
+    title: 'Refund & Cancellation Policy | Fruit Junction',
+    description:
+      'Skip, pause, cancellation, and refund rules for Fruit Junction single orders and prepaid morning subscriptions in Kolkata.',
     changefreq: 'yearly',
     priority: '0.4',
   },

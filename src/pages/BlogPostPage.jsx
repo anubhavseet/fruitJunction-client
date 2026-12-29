@@ -140,7 +140,7 @@ export default function BlogPostPage() {
   return (
     <div className="info-page-wrapper">
       <SEO
-        title={`${post.title} | Fruit Junction`}
+        title={post.seoTitle || post.title}
         description={post.metaDescription}
         path={post.path}
         image={post.coverImage}

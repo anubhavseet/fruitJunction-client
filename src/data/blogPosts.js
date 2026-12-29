@@ -6,9 +6,9 @@
 
 export const BLOG_META = {
   path: '/blog',
-  title: 'Fruit Junction Blog | Fresh Nutrition, Detox & Morning Guides for Kolkata',
+  title: 'Kolkata Fruit & Nutrition Guides | Fruit Junction',
   description:
-    'Practical guides on morning cut-fruit subscriptions, high-protein vegetarian breakfasts, cold-pressed detox juice routines, and office fruit boxes across Salt Lake, New Town & Kolkata.',
+    'Practical Kolkata guides on daily cut-fruit subscriptions, 28g protein veg breakfasts, raw detox juices & office boxes delivered 6–9 AM.',
   h1: 'Fresh Mornings Journal',
   lead: 'Practical guides on cut-fruit subscriptions, clean vegetarian protein, daily detox blends, and office wellness routines across Kolkata.',
   eyebrow: 'Kolkata Nutrition Guides',

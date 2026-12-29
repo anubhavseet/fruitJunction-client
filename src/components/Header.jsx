@@ -99,8 +99,9 @@ const Header = () => {
     { name: 'Home', href: '/', isRoute: true },
     { name: 'Menu', href: '/menu', isRoute: true },
     { name: 'Plans', href: '/plans', isRoute: true },
-    { name: 'About', href: '/#about' },
-    { name: 'Contact', href: '/#footer-contact' },
+    { name: 'Areas', href: '/delivery-areas', isRoute: true },
+    { name: 'Blog', href: '/blog', isRoute: true },
+    { name: 'Why Us', href: '/why-fruit-junction', isRoute: true },
   ];
 
   const handleNavClick = (item) => {

@@ -209,6 +209,34 @@ export default function WhyFruitJunctionPage() {
             Every order is packed with care, delivered on time, and made from ingredients we would
             happily feed our own families.
           </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginTop: '1.25rem' }}>
+            <figure style={{ margin: 0 }}>
+              <img
+                src="/images/packaging/fruit-junction-box-lid-sleeve.webp"
+                alt="Fruit Junction sealed tamper-evident fresh fruit box sleeve in Kolkata"
+                width="600"
+                height="400"
+                loading="lazy"
+                style={{ width: '100%', height: 'auto', borderRadius: '12px', objectFit: 'cover', display: 'block' }}
+              />
+              <figcaption style={{ marginTop: '0.4rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+                Sealed food-grade morning delivery box with custom sleeve
+              </figcaption>
+            </figure>
+            <figure style={{ margin: 0 }}>
+              <img
+                src="/images/packaging/fruit-junction-sticker-label.webp"
+                alt="Fruit Junction freshness seal label showing zero added sugar and dawn prep"
+                width="600"
+                height="400"
+                loading="lazy"
+                style={{ width: '100%', height: 'auto', borderRadius: '12px', objectFit: 'cover', display: 'block' }}
+              />
+              <figcaption style={{ marginTop: '0.4rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+                Date-stamped freshness sticker before morning dispatch
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
         <section className="seo-section" aria-labelledby="why-health-heading">
