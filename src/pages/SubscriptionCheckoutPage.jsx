@@ -14,7 +14,7 @@ import {
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { SUBSCRIPTION_PLAN_PAGES } from '../data/seoPages';
+import { SUBSCRIPTION_PLAN_PAGES, LOCALITY_PAGES, SITE_URL } from '../data/seoPages';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import {
   GET_SUBSCRIPTION_PLAN,
@@ -264,6 +264,43 @@ export default function SubscriptionCheckoutPage() {
   };
 
   const matchedSeoPlan = SUBSCRIPTION_PLAN_PAGES.find((p) => p.slug === slug);
+  const effectivePlan = plan || matchedSeoPlan;
+  const siblingPlans = SUBSCRIPTION_PLAN_PAGES.filter((p) => p.slug !== slug);
+
+  const planSchema = useMemo(() => {
+    if (!effectivePlan) return null;
+    const planPrice = Number(effectivePlan.price || 0);
+    const graph = [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Morning Plans', item: `${SITE_URL}/plans` },
+          { '@type': 'ListItem', position: 3, name: effectivePlan.name, item: `${SITE_URL}/subscribe/${slug || ''}` },
+        ],
+      },
+      {
+        '@type': 'Offer',
+        name: `${effectivePlan.name} — Fruit Junction Kolkata`,
+        description: matchedSeoPlan?.lead || effectivePlan.description,
+        priceCurrency: 'INR',
+        price: planPrice,
+        availability: 'https://schema.org/InStock',
+        url: `${SITE_URL}/subscribe/${slug || ''}`,
+      },
+    ];
+    if (matchedSeoPlan?.faqs?.length) {
+      graph.push({
+        '@type': 'FAQPage',
+        mainEntity: matchedSeoPlan.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      });
+    }
+    return { '@context': 'https://schema.org', '@graph': graph };
+  }, [effectivePlan, matchedSeoPlan, slug]);
 
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--surface-canvas)' }}>
@@ -279,6 +316,7 @@ export default function SubscriptionCheckoutPage() {
             : 'Start a morning fruit, salad & juice subscription across Kolkata.')
         }
         path={`/subscribe/${slug || ''}`}
+        schema={planSchema}
       />
       <Header />
       <main style={{ flex: 1, maxWidth: '960px', width: '100%', margin: '0 auto', padding: 'calc(var(--header-h) + var(--safe-top) + 1rem) 1rem calc(3.5rem + var(--safe-bottom))' }}>
@@ -527,6 +565,117 @@ export default function SubscriptionCheckoutPage() {
               </p>
             </form>
           </div>
+        )}
+
+        {matchedSeoPlan && (
+          <section
+            aria-label={`${matchedSeoPlan.name} plan guide and FAQs`}
+            style={{
+              marginTop: '1.75rem',
+              background: '#fff',
+              borderRadius: '20px',
+              padding: '1.75rem',
+              border: '1px solid #e2e8f0',
+              display: 'grid',
+              gap: '1.5rem',
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.4rem' }}>
+                About the {matchedSeoPlan.name} Pass (₹{matchedSeoPlan.price.toLocaleString('en-IN')})
+              </h2>
+              <p style={{ color: '#475569', fontSize: '0.94rem', lineHeight: 1.6, margin: 0 }}>
+                {matchedSeoPlan.lead} {matchedSeoPlan.idealFor}
+              </p>
+            </div>
+
+            {matchedSeoPlan.highlights?.length > 0 && (
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem' }}>
+                  What You Get Every Mon–Sat Morning
+                </h3>
+                <ul style={{ margin: 0, paddingLeft: '1.2rem', color: '#334155', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                  {matchedSeoPlan.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {matchedSeoPlan.sampleRotation?.length > 0 && (
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem' }}>
+                  Sample Morning Rotation
+                </h3>
+                <ul style={{ margin: 0, paddingLeft: '1.2rem', color: '#334155', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                  {matchedSeoPlan.sampleRotation.map((row) => (
+                    <li key={row}>{row}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem' }}>
+                Serviceable Kolkata Morning Zones
+              </h3>
+              <p style={{ color: '#475569', fontSize: '0.88rem', lineHeight: 1.55, margin: '0 0 0.6rem' }}>
+                Free morning delivery (6:00–8:00 AM or 8:00–9:00 AM) across all serviceable Kolkata neighborhoods:
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                {LOCALITY_PAGES.map((loc) => (
+                  <Link
+                    key={loc.slug}
+                    to={loc.path}
+                    style={{ fontSize: '0.82rem', fontWeight: 600, color: '#9a3412', background: '#fff7ed', padding: '0.35rem 0.7rem', borderRadius: '999px', textDecoration: 'none' }}
+                  >
+                    {loc.name} ({loc.pincode})
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {matchedSeoPlan.faqs?.length > 0 && (
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.6rem' }}>
+                  {matchedSeoPlan.name} FAQs
+                </h3>
+                <div style={{ display: 'grid', gap: '0.75rem' }}>
+                  {matchedSeoPlan.faqs.map((faq) => (
+                    <div key={faq.q} style={{ background: '#f8fafc', borderRadius: '12px', padding: '0.85rem 1rem' }}>
+                      <strong style={{ display: 'block', fontSize: '0.9rem', color: '#0f172a', marginBottom: '0.25rem' }}>
+                        {faq.q}
+                      </strong>
+                      <span style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.55 }}>{faq.a}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem' }}>
+                Explore Other Morning Passes
+              </h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+                {siblingPlans.map((sp) => (
+                  <Link
+                    key={sp.slug}
+                    to={sp.path}
+                    style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155', border: '1px solid #cbd5e1', padding: '0.4rem 0.75rem', borderRadius: '10px', textDecoration: 'none' }}
+                  >
+                    {sp.name} (₹{sp.price.toLocaleString('en-IN')})
+                  </Link>
+                ))}
+                <Link
+                  to="/plans"
+                  style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ea580c', border: '1px solid #fed7aa', background: '#fff7ed', padding: '0.4rem 0.75rem', borderRadius: '10px', textDecoration: 'none' }}
+                >
+                  Compare all plans →
+                </Link>
+              </div>
+            </div>
+          </section>
         )}
       </main>
       <Footer />

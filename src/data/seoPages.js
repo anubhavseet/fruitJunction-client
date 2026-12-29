@@ -69,36 +69,152 @@ export const SUBSCRIPTION_PLAN_PAGES = [
     slug: 'trial-7-day',
     path: '/subscribe/trial-7-day',
     name: '7-Day Fresh Trial',
+    badge: 'Starter',
+    price: 799,
+    durationDays: 7,
+    periodLabel: '7 days',
+    perDay: 114,
     title: '7-Day Fresh Fruit Trial (₹799) | Fruit Junction',
     description:
       'Try 7 daily morning cut-fruit bowls and fresh juices delivered 6–9 AM across Kolkata for ₹799 (~₹114/day). Zero added sugar, no auto-debit.',
+    lead: 'Seven consecutive Mon–Sat morning deliveries of rotating cut-fruit bowls paired with raw cold-pressed juices — test our dawn kitchen quality before choosing a monthly pass.',
+    idealFor: 'First-time Kolkata subscribers testing freshness, taste, and 6–9 AM doorstep punctuality before committing to 26 drops.',
+    highlights: [
+      '7 exact Mon–Sat delivery days (~₹114/drop) — Sundays automatically skipped',
+      'Rotating seasonal bowls (Exotic Dragonfruit, Tropical Mango, Creamy Yogurt) + 300 ml juice',
+      'Zero added sugar, zero preservatives, triple-ozonated wash at 4:30 AM daily',
+      'One-time Razorpay pass with free morning delivery and no automatic renewal charges',
+    ],
+    sampleRotation: [
+      'Days 1 & 4: Tropical Mango & Pineapple Cut Fruit Bowl (350g) + Mint Splash',
+      'Days 2 & 5: Exotic Dragonfruit, Kiwi & Blueberry Bowl (300g) + Orange Juice',
+      'Days 3, 6 & 7: Creamy Honey-Yogurt Fruit Bowl + Anar / Watermelon Juice',
+    ],
+    faqs: [
+      {
+        q: 'Does the 7-Day Fresh Trial auto-renew after 7 days?',
+        a: 'No. All Fruit Junction plans are one-time prepaid passes with zero automatic card or UPI mandates.',
+      },
+      {
+        q: 'Can I skip a day during my 7-day trial?',
+        a: 'Yes — pause or skip any drop before 8:00 PM IST the previous evening and that day rolls over automatically to extend your pass.',
+      },
+    ],
     priority: '0.8',
   },
   {
     slug: 'solo-morning',
     path: '/subscribe/solo-morning',
     name: 'Solo Morning',
+    badge: 'Value',
+    price: 1999,
+    durationDays: 26,
+    periodLabel: 'month',
+    perDay: 77,
     title: 'Solo Morning Plan ₹1,999/mo (~₹77/day) | Kolkata',
     description:
       '26 Mon–Sat cut-fruit bowls or 300 ml juices delivered 6–9 AM across Kolkata for ₹1,999/mo (~₹77/day). Skip or pause anytime before 8 PM.',
+    lead: 'Twenty-six Mon–Sat morning drops built for solo professionals, students, and fitness regulars in Kolkata who want effortless dawn nutrition at ~₹77 per drop.',
+    idealFor: 'Working professionals, students, and gym regulars wanting one chilled cut-fruit bowl or pure cold-pressed juice every weekday morning.',
+    highlights: [
+      '26 Mon–Sat morning deliveries (~₹77/drop) with zero delivery fee across all 6 zones',
+      'Choice of daily hand-cut seasonal fruit bowl or 300 ml cold-pressed fruit/detox juice',
+      '8:00 PM IST flexibility: pause when traveling and unused days roll over automatically',
+      'Choice of 6:00–8:00 AM early riser slot or 8:00–9:00 AM office-prep slot',
+    ],
+    sampleRotation: [
+      'Mon & Thu: Tropical Seasonal Cut Fruit Bowl (apple, papaya, pineapple, pomegranate)',
+      'Tue & Fri: Raw Cold-Pressed Nagpur Orange or Ruby Anar Juice (300 ml)',
+      'Wed & Sat: Creamy Yogurt Fruit Bowl or Sugar-Free Lauki Mint Detox Cooler',
+    ],
+    faqs: [
+      {
+        q: 'How are the 26 deliveries counted on the Solo Morning plan?',
+        a: 'We count exact Mon–Sat delivery drops, never calendar days. Sundays and any day you skip before 8:00 PM IST automatically extend your end date.',
+      },
+      {
+        q: 'Can I switch between 6–8 AM and 8–9 AM slots mid-month?',
+        a: 'Yes — update your morning delivery slot anytime before 8:00 PM IST from your dashboard for the next morning drop.',
+      },
+    ],
     priority: '0.8',
   },
   {
     slug: 'health-routine',
     path: '/subscribe/health-routine',
     name: 'Health Routine',
+    badge: 'Most popular',
+    price: 3000,
+    durationDays: 26,
+    periodLabel: 'month',
+    perDay: 115,
     title: 'Health Routine Bowl + Juice ₹3,000/mo | Kolkata',
     description:
       'Our most popular morning plan: 26 Mon–Sat drops with 1 fresh fruit bowl plus 1 cold-pressed juice or sprout salad delivered across Kolkata.',
+    lead: 'Kolkata’s most popular complete morning combo: 26 Mon–Sat doorstep drops pairing one dawn-cut fruit bowl with one 300 ml cold-pressed juice or living sprout salad every single morning.',
+    idealFor: 'Daily health-routine builders, gym-goers, and clean eaters seeking fiber, micronutrients, and plant protein in one sealed morning box.',
+    highlights: [
+      '26 Mon–Sat dual drops (~₹115/day): 1 Fresh Fruit Bowl + 1 Cold-Pressed Juice or Sprout Salad',
+      'Free insulated doorstep bag included on Health Routine plans across Salt Lake & New Town',
+      'Complete zero-sugar, zero-preservative preparation between 4:30 AM and 6:00 AM daily',
+      'Skip, pause, or swap slots anytime before 8:00 PM IST with automatic day rollover',
+    ],
+    sampleRotation: [
+      'Mon & Thu: Tropical Fruit Bowl (350g) + Raw Nagpur Orange Cold-Pressed Juice (300 ml)',
+      'Tue & Fri: Exotic Dragonfruit & Blueberry Bowl (300g) + Nutritious Moong & Chana Sprout Salad',
+      'Wed & Sat: Creamy Honey-Yogurt Fruit Bowl + Diabetic-Safe Amla Anar or Loki Mint Detox',
+    ],
+    faqs: [
+      {
+        q: 'What comes inside each Health Routine morning delivery?',
+        a: 'Every Mon–Sat delivery includes two sealed items prepared that dawn: one generous cut-fruit bowl plus either a 300 ml pure cold-pressed juice / detox drink or a crisp sprout salad.',
+      },
+      {
+        q: 'Do Health Routine subscribers get an insulated doorstep bag?',
+        a: 'Yes! Subscribers in Salt Lake (700091) and New Town (700156) receive a complimentary insulated doorstep delivery bag so early 6–8 AM drops stay chilled if left at your door.',
+      },
+      {
+        q: 'How does skipping or pausing a day work?',
+        a: 'Open My Subscriptions on fruitjunction.in before 8:00 PM IST to skip tomorrow or pause while out of town. Each skipped drop pushes your plan end date forward automatically.',
+      },
+    ],
     priority: '0.8',
   },
   {
     slug: 'family-basket',
     path: '/subscribe/family-basket',
     name: 'Family Basket',
+    badge: 'Family Pack',
+    price: 5499,
+    durationDays: 26,
+    periodLabel: 'month',
+    perDay: 212,
     title: 'Family Fruit Basket ₹5,499/mo Kolkata | FJ',
     description:
       '26 family-sized Mon–Sat morning drops for 3–4 people across Kolkata with priority 6–8 AM delivery, whole fruits, bowls, and fresh juices.',
+    lead: 'Designed for 3–4 member Kolkata households: 26 family-sized Mon–Sat morning drops combining whole curated seasonal fruits, cut-fruit bowls, and cold-pressed juices with priority routing.',
+    idealFor: 'Joint families, parents wanting kids and seniors eating fresh fruit daily, and households replacing wet-market trips.',
+    highlights: [
+      '26 generous Mon–Sat family drops (~₹212/day total for 3–4 people, ~₹53–₹70/person)',
+      'Balanced mix of cut fruit bowls, whole handpicked fruits, paneer/sprout bowls & fresh juices',
+      'Priority 6:00–8:00 AM morning dispatch before school & office breakfast rush',
+      'Zero market bargaining, triple-ozonated hygiene, and 8 PM skip/pause rollover included',
+    ],
+    sampleRotation: [
+      'Mon & Thu: 2 Family Cut Fruit Bowls + 2 Cold-Pressed Fruit Juices + Whole Seasonal Pack',
+      'Tue & Fri: Exotic Blueberry & Kiwi Family Platter + Sprout Protein Bowl + Amla Detox Bottles',
+      'Wed & Sat: Creamy Yogurt Fruit Pack + Tropical Mango/Melon Portions + Fresh Orange Bottles',
+    ],
+    faqs: [
+      {
+        q: 'How many people does the Family Basket serve daily?',
+        a: 'Each Mon–Sat delivery is portioned comfortably for 3–4 family members — mixing zero-prep cut bowls with whole seasonal produce and fresh juices.',
+      },
+      {
+        q: 'Can our family share dietary preferences like no papaya or less citrus?',
+        a: 'Yes! Add your household dietary notes during checkout or via WhatsApp (+91 7890437011) and our dawn kitchen customizes your rotation.',
+      },
+    ],
     priority: '0.7',
   },
 ];
@@ -425,6 +541,13 @@ export const LOCALITY_PAGES = [
     perk: 'Free insulated doorstep delivery bag included on Health Routine monthly plans.',
     editorialCopy:
       'Because our fruits are prepared in Salt Lake before sunrise, Salt Lake (700091) residents and Sector V professionals receive the shortest farm-to-doorstep window in Kolkata — crisp, chilled, and ready for breakfast or your gym bag with zero prep.',
+    dispatchHub:
+      'Dispatched first-wave from our Salt Lake dawn prep kitchen starting 6:00 AM IST. Orders travel less than 20 minutes from ozonated washing and cutting to Blocks BA–FE, Karunamoyee, and Sector V corporate campuses.',
+    localHighlights: [
+      'Direct block-by-block doorstep drop across Sectors I, II, III & IV before morning walks or school buses',
+      '8:00–9:00 AM office arrival slot tailored for Sector V IT hubs, Godrej Waterside, and Technopolis commutes',
+      'Complimentary insulated doorstep bag included on Health Routine & Family Basket plans in 700091',
+    ],
     faqs: [
       {
         q: 'Do you deliver to Salt Lake Sector V offices and residential blocks?',
@@ -433,6 +556,10 @@ export const LOCALITY_PAGES = [
       {
         q: 'Is there an insulated bag option for early morning drops in Salt Lake?',
         a: 'Yes — Health Routine monthly subscribers in Salt Lake (700091) receive a complimentary insulated doorstep delivery bag so bowls stay chilled if you are still asleep.',
+      },
+      {
+        q: 'Can Salt Lake fitness enthusiasts get high-protein paneer salads before work?',
+        a: 'Yes. Pair our 28g protein Cream Chia Paneer Salad or Nutritious Sprout Salad with any morning fruit bowl or order single bowls with free delivery above ₹299.',
       },
     ],
   },
@@ -450,6 +577,13 @@ export const LOCALITY_PAGES = [
     perk: 'Free insulated doorstep delivery bag included on Health Routine monthly plans.',
     editorialCopy:
       'Busy IT commuters and families across New Town Action Areas I–III rely on Fruit Junction for consistent, sugar-free morning nutrition delivered straight to gated society gates or apartment doors before work begins.',
+    dispatchHub:
+      'Our dedicated New Town morning van runs straight along Major Arterial Road and Biswa Bangla Sarani, reaching high-rise gated societies and DLF / Unitech / Candor IT corridors in both 6:00–8:00 AM and 8:00–9:00 AM windows.',
+    localHighlights: [
+      'Society-friendly morning handover at apartment towers, MyGate/NoBrokerhood checkpoints, or insulated door bags',
+      'Zero-prep breakfast & post-gym protein bowls popular across Action Areas I, II & III and Eco Park complexes',
+      'Free insulated doorstep bag for Health Routine monthly subscribers in New Town (700156)',
+    ],
     faqs: [
       {
         q: 'Which New Town Action Areas do you deliver to?',
@@ -458,6 +592,10 @@ export const LOCALITY_PAGES = [
       {
         q: 'Can I pause deliveries when traveling out of New Town?',
         a: 'Yes. Pause or skip any morning drop before 8:00 PM IST the evening before, and your unused delivery day rolls over automatically.',
+      },
+      {
+        q: 'Do you leave boxes with society security if my phone is silent at 6:30 AM?',
+        a: 'Yes — add a delivery note at checkout to leave your sealed insulated box at tower security or outside your flat door.',
       },
     ],
   },
@@ -475,10 +613,25 @@ export const LOCALITY_PAGES = [
     perk: 'Reliable 6:00–8:00 AM & 8:00–9:00 AM delivery slots for homes and corporate offices.',
     editorialCopy:
       'Skip greasy street snacks and expensive cafe bowls. Our Park Street (700016) morning route brings chilled, triple-ozonated cut fruits, pure cold-pressed juices, and paneer salads directly to central Kolkata offices and residences.',
+    dispatchHub:
+      'Routed ahead of central Kolkata peak traffic between 6:00 AM and 9:00 AM IST, reaching heritage residences, commercial towers along Camac Street, and clinics near Park Circus on schedule.',
+    localHighlights: [
+      'Clean single-person morning subscriptions (~₹77–₹115/day) plus 10+ corporate office tray deliveries',
+      '100% raw Nagpur orange, ruby anar, and lauki-mint detox bottles pressed at 5:00 AM — zero added water or sugar',
+      'Tamper-evident sealed bowls ideal for busy central Kolkata executives and clinic teams',
+    ],
     faqs: [
       {
         q: 'Do you deliver to Camac Street and Park Street offices?',
         a: 'Yes — we deliver both individual morning subscriptions and bulk corporate office fruit boxes across Park Street and Camac Street (700016).',
+      },
+      {
+        q: 'What time do office fruit boxes reach Park Street?',
+        a: 'Choose the 6:00–8:00 AM slot for early-morning home breakfast or the 8:00–9:00 AM slot timed cleanly for morning desk arrivals.',
+      },
+      {
+        q: 'Is delivery free in Park Street (700016)?',
+        a: 'Delivery is free on all subscription plans (7-Day Trial, Solo Morning, Health Routine, Family Basket) and on single menu orders above ₹299.',
       },
     ],
   },
@@ -496,10 +649,25 @@ export const LOCALITY_PAGES = [
     perk: 'Family Basket plans ideal for 3–4 member households with priority 6:00–8:00 AM drops.',
     editorialCopy:
       'From exotic dragon fruit & blueberry bowls to diabetic-safe lauki mint detox drinks, Ballygunge (700019) families trust Fruit Junction for effortless daily freshness without washing, peeling, or chopping.',
+    dispatchHub:
+      'Our South Kolkata dawn route enters Ballygunge Circular Road, Gariahat, and Hindustan Park early every Mon–Sat morning in chilled packs, keeping delicate blueberries, kiwis, and cold-pressed juices cool.',
+    localHighlights: [
+      'Family Basket morning drops portioned for multi-generation Ballygunge households (kids, parents, seniors)',
+      'Zero-added-sugar diabetic-friendly detox juices including Loki Mint, Amla Anar, and Carrot Beet Ginger',
+      'Triple-ozonated produce safety — cleaner and more consistent than wet-market cutting',
+    ],
     faqs: [
       {
         q: 'Do you cover Gariahat and Dover Lane under Ballygunge delivery?',
         a: 'Yes! Both Gariahat and Dover Lane fall within our Ballygunge (700019) morning route, Mon–Sat between 6:00 AM and 9:00 AM.',
+      },
+      {
+        q: 'Can families customize fruits for seniors or diabetics in Ballygunge?',
+        a: 'Yes. Mention no-sugar or low-glycemic preferences at checkout, or choose our Loki Mint / Amla Anar detox drinks and Nutritious Sprout Salad.',
+      },
+      {
+        q: 'How long do Ballygunge morning cut-fruit bowls stay fresh?',
+        a: 'Prepared around 4:30 AM and packed chilled, bowls stay crisp all morning when refrigerated between 4°C and 8°C for same-day enjoyment.',
       },
     ],
   },
@@ -517,10 +685,25 @@ export const LOCALITY_PAGES = [
     perk: 'Free morning delivery on orders above ₹299 and all prepaid subscription plans.',
     editorialCopy:
       'Behala (700034) residents can now enjoy the same dawn-cut, zero-preservative fruit bowls, sprout salads, and cold-pressed juices as Salt Lake and South Kolkata — delivered right on schedule before breakfast.',
+    dispatchHub:
+      'Dispatched in insulated morning totes covering James Long Sarani, Behala Chowrasta, and Parnasree lanes between 6:00 AM and 9:00 AM so residential apartments receive cold fruit bowls well before school or office departure.',
+    localHighlights: [
+      '7-Day Fresh Trial (₹799) available across Behala & Parnasree with zero automatic renewal charges',
+      'Live green moong & desi kala chana sprout bowls plus fresh paneer protein salads delivered same morning',
+      'Flexible 8:00 PM IST skip/pause rollover whenever your household travels',
+    ],
     faqs: [
       {
         q: 'What are the delivery slots for Behala (700034)?',
         a: 'We deliver Monday to Saturday in two slots: 6:00–8:00 AM and 8:00–9:00 AM. You can pick your preferred slot at checkout.',
+      },
+      {
+        q: 'Are single orders available in Behala or only subscriptions?',
+        a: 'Both! Order individual fruit bowls, paneer salads, or juices anytime from /menu (free delivery above ₹299), or save with weekly/monthly passes.',
+      },
+      {
+        q: 'What happens if a Behala box arrives warm or damaged?',
+        a: 'Send a photo on WhatsApp (+91 7890437011) within 4 hours of delivery under our Quality Guarantee for a replacement drop, credit, or refund.',
       },
     ],
   },
@@ -538,10 +721,25 @@ export const LOCALITY_PAGES = [
     perk: 'Try a 7-Day Fresh Trial for ₹799 with zero auto-debit before committing monthly.',
     editorialCopy:
       'Start your mornings healthier in Dum Dum (700028) with ready-to-eat tropical fruit bowls, fresh pomegranate juice, and protein-packed paneer salads delivered chilled to your door.',
+    dispatchHub:
+      'Early North Kolkata morning dispatch reaches Dum Dum, Cantonment, and Motijheel residential pockets smoothly via VIP Road & Jessore Road feeders before daytime traffic builds.',
+    localHighlights: [
+      'Pure seasonal cut fruit boxes from ₹209 and cold-pressed fruit/detox bottles starting at ₹89',
+      'Triple-ozonated produce wash and sealed food-grade containers — zero roadside dust or watered-down syrups',
+      'One-time prepaid 7-day or 26-drop Mon–Sat passes with free doorstep delivery in 700028',
+    ],
     faqs: [
       {
         q: 'Can I check if my exact street near Dum Dum is serviceable?',
         a: 'Yes! Message your pincode and landmark on WhatsApp (+91 7890437011) and our route team will confirm within minutes.',
+      },
+      {
+        q: 'Do Dum Dum subscribers get the 6–8 AM early morning delivery slot?',
+        a: 'Yes — both 6:00–8:00 AM and 8:00–9:00 AM morning slots operate Monday through Saturday across Dum Dum (700028).',
+      },
+      {
+        q: 'Which products are most popular in Dum Dum?',
+        a: 'Tropical Fruit Bowl (350g), Exotic Fruit Mix Bowl with kiwi & blueberries, Cream Chia Paneer Salad, and 100% pure Pomegranate (Anar) Juice.',
       },
     ],
   },
@@ -593,25 +791,85 @@ export const HOME_FAQS = [
 export const POLICY_PAGES = [
   {
     path: '/privacy-policy',
+    h1: 'Privacy Policy',
     title: 'Privacy Policy | Fruit Junction Kolkata',
     description:
       'Learn how Fruit Junction Kolkata collects, secures, and uses your account, delivery address, and payment order information safely.',
+    lead: 'How Fruit Junction collects, uses, and protects your order, address, and payment details across fruitjunction.in.',
+    sections: [
+      {
+        heading: '1. Information We Collect',
+        body: 'When you place an order, subscribe to a morning plan, or create an account on fruitjunction.in, we collect only what is needed to fulfill your delivery: your name, phone number, email address, delivery address, Kolkata pincode, and order history.',
+      },
+      {
+        heading: '2. Payments & Security',
+        body: 'Online payments are processed securely through Razorpay. Fruit Junction does not store your card number, CVV, UPI PIN, or net-banking credentials on our servers.',
+      },
+      {
+        heading: '3. How We Use & Protect Data',
+        body: 'Your information is used strictly to prepare fresh bowls, coordinate 6–9 AM deliveries, share WhatsApp or email order updates, and prevent fraud. We never sell your personal information to third parties.',
+      },
+      {
+        heading: '4. Contact & Deletion Requests',
+        body: 'To update or delete your Fruit Junction account data, write to fruitjunction.in@gmail.com or reach us on +91 7890437011.',
+      },
+    ],
     changefreq: 'yearly',
     priority: '0.3',
   },
   {
     path: '/terms',
+    h1: 'Terms & Conditions',
     title: 'Terms & Conditions | Fruit Junction Kolkata',
     description:
       'Read the terms governing daily fruit bowl orders, Mon–Sat morning subscriptions, 8 PM skips, and doorstep deliveries across Kolkata.',
+    lead: 'Service terms for single fruit bowl orders, morning subscription passes, pricing in INR, and same-day freshness across Kolkata.',
+    sections: [
+      {
+        heading: '1. Fresh Daily Preparation & Pricing',
+        body: 'Fruit Junction prepares perishable fruit bowls, protein salads, and raw cold-pressed juices daily using seasonal produce. Prices are listed in Indian Rupees (INR), with free delivery above ₹299 and on all subscription plans.',
+      },
+      {
+        heading: '2. Morning Delivery Slots & Serviceable Areas',
+        body: 'Deliveries operate Monday to Saturday (6:00–8:00 AM and 8:00–9:00 AM) across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala (700034), and Dum Dum (700028).',
+      },
+      {
+        heading: '3. Prepaid Morning Subscription Rules',
+        body: 'All subscription passes (7-Day Trial, Solo Morning, Health Routine, and Family Basket) are one-time prepaid passes with no automatic recurring card debits. Sundays are excluded automatically, and skips or pauses must be requested before 8:00 PM IST the evening prior.',
+      },
+      {
+        heading: '4. Consumption & Refrigerated Storage',
+        body: 'Our cut fruits, salads, and raw juices contain zero preservatives. Refrigerate between 4°C and 8°C upon arrival and consume the same day.',
+      },
+    ],
     changefreq: 'yearly',
     priority: '0.3',
   },
   {
     path: '/refund-policy',
+    h1: 'Refund & Cancellation Policy',
     title: 'Refund & Cancellation Policy | Fruit Junction',
     description:
       'Skip, pause, cancellation, and refund rules for Fruit Junction single orders and prepaid morning subscriptions in Kolkata.',
+    lead: 'Transparent rules for cancelling single orders, skipping Mon–Sat subscription drops before 8:00 PM IST, 4-hour quality replacements, and Razorpay refund timelines.',
+    sections: [
+      {
+        heading: '1. Single Order Cancellations',
+        body: 'You may cancel a single order before dawn kitchen preparation begins by calling or WhatsApping +91 7890437011. Because freshly cut fruits and raw cold-pressed juices are perishable, prepared or dispatched orders cannot be cancelled.',
+      },
+      {
+        heading: '2. Morning Subscription Skips, Pauses & Automatic Rollover',
+        body: 'Skip any delivery day, pause your plan while traveling, or switch between the 6:00–8:00 AM and 8:00–9:00 AM slots before 8:00 PM IST the previous evening from your dashboard. Every skipped drop rolls over automatically to extend your plan end date, and Sundays are excluded automatically on all Mon–Sat plans.',
+      },
+      {
+        heading: '3. 4-Hour Freshness & Quality Guarantee',
+        body: 'If any fruit bowl, protein salad, or juice bottle arrives damaged, spilled, missing, or below our freshness standard, share a quick photo on WhatsApp (+91 7890437011) within 4 hours of delivery. We will arrange a complimentary replacement drop, account credit, or full item refund immediately.',
+      },
+      {
+        heading: '4. Prepaid Razorpay Refund Timelines & Unreachable Deliveries',
+        body: 'Approved refunds for prepaid Razorpay UPI or card orders are initiated within 1–2 business days and typically credit back within 5–7 business days. If our rider cannot reach you at your gate or flat during the selected slot after calling, sealed boxes may be left with apartment security where permitted.',
+      },
+    ],
     changefreq: 'yearly',
     priority: '0.4',
   },

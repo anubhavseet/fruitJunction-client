@@ -127,6 +127,14 @@ export default function LocalityLandingPage({ locality }) {
         <section className="info-card">
           <h2>Dawn-Fresh Nutrition Delivered in {locality.name}</h2>
           <p>{locality.editorialCopy}</p>
+          {locality.dispatchHub && <p>{locality.dispatchHub}</p>}
+          {locality.localHighlights?.length > 0 && (
+            <ul className="seo-highlight-list" style={{ marginTop: '0.85rem' }}>
+              {locality.localHighlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
           <div className="seo-chip-row" style={{ marginTop: '1rem' }}>
             {CATEGORY_PAGES.map((cat) => (
               <Link key={cat.slug} to={cat.path} className="seo-chip">
