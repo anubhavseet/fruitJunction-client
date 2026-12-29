@@ -19,6 +19,7 @@ import {
   buildProductSchema,
   buildProductSeoDescription,
   buildProductSeoTitle,
+  getOfferValidityDates,
   toAbsoluteSiteImage,
 } from '../src/utils/productSchema.js';
 import { BLOG_META, BLOG_POSTS } from '../src/data/blogPosts.js';
@@ -191,7 +192,7 @@ function navShell(h1, lead, contentHtml = '', heroImage = null) {
     <footer>
       <h2>Categories</h2><ul>${catLinks}</ul>
       <h2>Kolkata Delivery Areas</h2><ul>${locLinks}</ul>
-      <p>Call / WhatsApp: <a href="${WHATSAPP_URL}">${PHONE_DISPLAY}</a> · Salt Lake &amp; Across Kolkata, WB</p>
+      <p>Call / WhatsApp: <a href="${WHATSAPP_URL}">${PHONE_DISPLAY}</a> · Salt Lake &amp; Across Kolkata, WB · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/refund-policy">Refund Policy</a></p>
     </footer>
   </main>`;
 }
@@ -211,6 +212,7 @@ async function main() {
   const template = await readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
   const products = await fetchProducts();
   const blogPosts = await fetchBlogPosts();
+  const { validFrom: offerValidFrom, priceValidUntil: offerValidUntil } = getOfferValidityDates();
   let count = 0;
 
   // 1. Homepage
@@ -242,7 +244,8 @@ async function main() {
   const homeBody = navShell(
     homePage.h1,
     homePage.lead,
-    `<section><h2>All Fresh Fruit Bowls, Salads &amp; Cold-Pressed Juices</h2><ul>${products.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>
+    `<section><h2>Morning Fruit &amp; Salad Subscription Plans</h2><ul>${SUBSCRIPTION_PLAN_PAGES.map((s) => `<li><a href="${s.path}">${escapeHtml(s.name)}</a> — ₹${s.price.toLocaleString('en-IN')} (${s.durationDays} Mon–Sat drops, ~₹${s.perDay}/day)</li>`).join('')}</ul></section>
+     <section><h2>All Fresh Fruit Bowls, Salads &amp; Cold-Pressed Juices</h2><ul>${products.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>
      <section><h2>Kolkata Nutrition &amp; Delivery Guides</h2><ul>${blogPosts.map((b) => `<li><a href="${escapeHtml(b.path)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul></section>
      <section><h2>Frequently Asked Questions</h2>${HOME_FAQS.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.aText)}</p>`).join('')}</section>`,
     {
@@ -322,6 +325,8 @@ async function main() {
               description: s.description,
               price: s.price,
               priceCurrency: 'INR',
+              validFrom: offerValidFrom,
+              priceValidUntil: offerValidUntil,
               url: `${SITE_URL}${s.path}`,
               availability: 'https://schema.org/InStock',
             })),
@@ -551,6 +556,8 @@ async function main() {
           description: plan.lead || plan.description,
           price: plan.price,
           priceCurrency: 'INR',
+          validFrom: offerValidFrom,
+          priceValidUntil: offerValidUntil,
           url: `${SITE_URL}${plan.path}`,
           availability: 'https://schema.org/InStock',
         },

@@ -8,7 +8,7 @@ import SEO from '../components/SEO';
 import NotFoundPage from './NotFoundPage';
 import { GET_BLOG_POST, GET_BLOG_POSTS } from '../lib/graphql/queries';
 import { BLOG_META, BLOG_POSTS, getBlogPostBySlug } from '../data/blogPosts';
-import { normalizeBlogPost } from '../utils/blogContent';
+import { getBlogSeoTitle, normalizeBlogPost } from '../utils/blogContent';
 import {
   CATEGORY_PAGES,
   LOCALITY_PAGES,
@@ -140,7 +140,7 @@ export default function BlogPostPage() {
   return (
     <div className="info-page-wrapper">
       <SEO
-        title={post.seoTitle || post.title}
+        title={post.seoTitle || getBlogSeoTitle(post)}
         description={post.metaDescription}
         path={post.path}
         image={post.coverImage}

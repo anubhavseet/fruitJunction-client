@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import { CORE_PAGES, SITE_URL } from '../data/seoPages';
+import { getOfferValidityDates } from '../utils/productSchema';
 import { Clock, PauseCircle, CheckCircle2, Sun } from 'lucide-react';
 
 const FALLBACK_PLANS = [
@@ -82,6 +83,7 @@ export default function PlansPage() {
   const others = plans.filter((p) => p.id !== flagship.id);
   const perDay = flagship.durationDays ? Math.round(Number(flagship.price) / flagship.durationDays) : 115;
 
+  const { validFrom, priceValidUntil } = getOfferValidityDates();
   const plansSchema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -101,6 +103,8 @@ export default function PlansPage() {
           description: p.description,
           price: Number(p.price),
           priceCurrency: 'INR',
+          validFrom,
+          priceValidUntil,
           url: `${SITE_URL}/subscribe/${p.slug}`,
           availability: 'https://schema.org/InStock',
         })),

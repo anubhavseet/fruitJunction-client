@@ -15,6 +15,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import { SUBSCRIPTION_PLAN_PAGES, LOCALITY_PAGES, SITE_URL } from '../data/seoPages';
+import { getOfferValidityDates } from '../utils/productSchema';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import {
   GET_SUBSCRIPTION_PLAN,
@@ -270,6 +271,7 @@ export default function SubscriptionCheckoutPage() {
   const planSchema = useMemo(() => {
     if (!effectivePlan) return null;
     const planPrice = Number(effectivePlan.price || 0);
+    const { validFrom, priceValidUntil } = getOfferValidityDates();
     const graph = [
       {
         '@type': 'BreadcrumbList',
@@ -285,6 +287,8 @@ export default function SubscriptionCheckoutPage() {
         description: matchedSeoPlan?.lead || effectivePlan.description,
         priceCurrency: 'INR',
         price: planPrice,
+        validFrom,
+        priceValidUntil,
         availability: 'https://schema.org/InStock',
         url: `${SITE_URL}/subscribe/${slug || ''}`,
       },

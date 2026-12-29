@@ -119,7 +119,7 @@ const SHORT_BLOG_TITLES = {
   'corporate-office-fruit-boxes-salt-lake-new-town': 'Office Fruit Boxes: Salt Lake Sec V & New Town',
   'mixed-fruit-box-delivery-kolkata-guide': 'Mixed Fruit Box Delivery Kolkata: Sizes & Price',
   'hygienic-fruit-salad-vs-street-fruit-chaat-kolkata': 'Fruit Salad Delivery vs. Street Chaat Kolkata',
-  'order-fresh-cold-pressed-juice-online-kolkata': 'Order Cold-Pressed Juice Online Kolkata — ₹89+',
+  'order-fresh-cold-pressed-juice-online-kolkata': 'Cold-Pressed Juice Delivery Guide Kolkata (2026)',
 };
 
 export function getBlogSeoTitle(post) {

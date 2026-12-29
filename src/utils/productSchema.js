@@ -54,17 +54,22 @@ export function toAbsoluteSiteImage(imageUrl, siteUrl = SITE_URL) {
   return `${siteUrl}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
 }
 
+export function getOfferValidityDates() {
+  const now = new Date();
+  const validFrom = `${now.getUTCFullYear()}-01-01`;
+  const nextYear = new Date(now);
+  nextYear.setUTCFullYear(nextYear.getUTCFullYear() + 1);
+  const priceValidUntil = nextYear.toISOString().slice(0, 10);
+  return { validFrom, priceValidUntil };
+}
+
 export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {}) {
   if (!product) return null;
   const productPath = getProductPath(product);
   const effectivePrice = Number(product.salePrice ?? product.price ?? 0);
   const absImage = toAbsoluteSiteImage(imageUrl || product.imageUrl, siteUrl);
   const description = buildProductSeoDescription(product);
-  const now = new Date();
-  const validFrom = `${now.getUTCFullYear()}-01-01`;
-  const nextYear = new Date(now);
-  nextYear.setUTCFullYear(nextYear.getUTCFullYear() + 1);
-  const priceValidUntil = nextYear.toISOString().slice(0, 10);
+  const { validFrom, priceValidUntil } = getOfferValidityDates();
 
   return {
     '@context': 'https://schema.org',
