@@ -60,7 +60,9 @@ export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {
   const effectivePrice = Number(product.salePrice ?? product.price ?? 0);
   const absImage = toAbsoluteSiteImage(imageUrl || product.imageUrl, siteUrl);
   const description = buildProductSeoDescription(product);
-  const nextYear = new Date();
+  const now = new Date();
+  const validFrom = `${now.getUTCFullYear()}-01-01`;
+  const nextYear = new Date(now);
   nextYear.setUTCFullYear(nextYear.getUTCFullYear() + 1);
   const priceValidUntil = nextYear.toISOString().slice(0, 10);
 
@@ -91,6 +93,7 @@ export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {
           url: `${siteUrl}${productPath}`,
           priceCurrency: 'INR',
           price: effectivePrice,
+          validFrom,
           priceValidUntil,
           availability:
             product.inStock === false
@@ -111,6 +114,21 @@ export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {
               '@type': 'DefinedRegion',
               addressCountry: 'IN',
               addressRegion: 'WB',
+            },
+            deliveryTime: {
+              '@type': 'ShippingDeliveryTime',
+              handlingTime: {
+                '@type': 'QuantitativeValue',
+                minValue: 0,
+                maxValue: 1,
+                unitCode: 'DAY',
+              },
+              transitTime: {
+                '@type': 'QuantitativeValue',
+                minValue: 0,
+                maxValue: 1,
+                unitCode: 'DAY',
+              },
             },
           },
           hasMerchantReturnPolicy: {

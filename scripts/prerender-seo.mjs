@@ -242,7 +242,8 @@ async function main() {
   const homeBody = navShell(
     homePage.h1,
     homePage.lead,
-    `<section><h2>Popular Bowls, Salads &amp; Juices</h2><ul>${products.slice(0, 10).map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>
+    `<section><h2>All Fresh Fruit Bowls, Salads &amp; Cold-Pressed Juices</h2><ul>${products.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>
+     <section><h2>Kolkata Nutrition &amp; Delivery Guides</h2><ul>${blogPosts.map((b) => `<li><a href="${escapeHtml(b.path)}">${escapeHtml(b.title)}</a></li>`).join('')}</ul></section>
      <section><h2>Frequently Asked Questions</h2>${HOME_FAQS.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.aText)}</p>`).join('')}</section>`,
     {
       src: '/images/products/tropical_fruit_bowl.webp',
@@ -622,6 +623,15 @@ async function main() {
           ${prod.details.storage ? `<li><strong>Storage:</strong> ${escapeHtml(prod.details.storage)}</li>` : ''}
         </ul></section>`
       : '';
+    const relatedProducts = products
+      .filter((p) => p.category === prod.category && p.id !== prod.id)
+      .slice(0, 4);
+    const moreProducts = relatedProducts.length > 0
+      ? relatedProducts
+      : products.filter((p) => p.id !== prod.id).slice(0, 4);
+    const relatedHtml = moreProducts.length
+      ? `<section><h2>More Fresh Picks You Might Like</h2><ul>${moreProducts.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>`
+      : '';
     const body = navShell(
       `${prod.name} — ₹${price}`,
       prod.detailedDescription || prod.description || desc,
@@ -631,7 +641,8 @@ async function main() {
       ${detailsList}
       <section><h2>Delivery, Guarantee &amp; Morning Plans</h2>
         <p>Free Kolkata delivery on orders above ₹299 and all <a href="/plans">morning subscription passes</a> (from ₹799 for 7 days). Protected by our 4-hour freshness guarantee under our <a href="/refund-policy">Refund &amp; Replacement Policy</a>.</p>
-      </section>`,
+      </section>
+      ${relatedHtml}`,
       {
         src: prod.imageUrl || '/images/products/tropical_fruit_bowl.webp',
         alt: `${prod.name} — Fruit Junction Kolkata`,
