@@ -1781,7 +1781,7 @@
 
 @media (max-width: 768px) {
   .footer {
-    display: none;
+    padding: 2.15rem 0 1.75rem;
   }
 
   .App {
@@ -3591,4 +3591,169 @@
 .plan-select-pill:hover {
   background: var(--citrus-orange);
   color: #ffffff;
+}
+
+/* Home Subscription Plan Chips & Complete Menu / Journal Discovery */
+.promo-plans-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.promo-plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.38rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.promo-plan-chip strong {
+  color: #9a3412;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .promo-plan-chip:hover {
+    border-color: var(--citrus-orange);
+    background: var(--surface-sunwash);
+  }
+}
+
+.home-discovery-section {
+  padding: 2rem 0 0.75rem;
+  background: var(--surface-canvas);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 34rem;
+}
+
+.home-discovery-block + .home-discovery-block {
+  margin-top: 2rem;
+}
+
+.home-discovery-lead {
+  margin: 0.35rem 0 0.9rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.home-menu-chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.home-menu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.38rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.home-menu-chip strong {
+  color: #9a3412;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .home-menu-chip:hover {
+    border-color: var(--citrus-orange);
+    background: var(--surface-sunwash);
+  }
+}
+
+.home-journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.home-journal-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 18px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.home-journal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+}
+
+.home-journal-cat {
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunwash);
+  color: #9a3412;
+  font-weight: 700;
+}
+
+.home-journal-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.home-journal-card h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.32;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.home-journal-card h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-journal-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--citrus-orange);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .home-journal-card h3 a:hover,
+  .home-journal-cta:hover {
+    color: var(--citrus-orange);
+    text-decoration: underline;
+  }
 }

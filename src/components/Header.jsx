@@ -164,6 +164,7 @@ const Header = () => {
                 <li key={item.name}>
                   <a
                     href={item.href}
+                    aria-current={location.pathname === item.href ? 'page' : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       handleNavClick(item);
@@ -180,7 +181,7 @@ const Header = () => {
             <button
               type="button"
               className="header-search-btn"
-              onClick={() => navigate('/menu?focus=search')}
+              onClick={() => navigate('/menu', { state: { focusSearch: true } })}
               aria-label="Search menu"
             >
               <Search size={19} />
@@ -315,6 +316,7 @@ const Header = () => {
               <li key={item.name}>
                 <a
                   href={item.href}
+                  aria-current={location.pathname === item.href ? 'page' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavClick(item);

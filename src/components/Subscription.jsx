@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SUBSCRIPTION_PLAN_PAGES } from '../data/seoPages';
 
 const Subscription = () => {
   return (
@@ -17,6 +18,14 @@ const Subscription = () => {
           <p className="promo-plans-desc">
             26 Mon–Sat drops across Salt Lake, New Town &amp; Park Street. Pause or skip anytime before 8 PM.
           </p>
+          <div className="promo-plans-quick-links" aria-label="Morning subscription passes">
+            {SUBSCRIPTION_PLAN_PAGES.map((plan) => (
+              <Link key={plan.slug} to={plan.path} className="promo-plan-chip">
+                <span>{plan.name}</span>
+                <strong className="price-num">₹{plan.price.toLocaleString('en-IN')}</strong>
+              </Link>
+            ))}
+          </div>
           <div>
             <Link to="/plans" className="btn btn-primary">
               View morning plans

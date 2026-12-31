@@ -113,13 +113,13 @@ export function sectionsToMarkdown(sections = []) {
 }
 
 const SHORT_BLOG_TITLES = {
-  'cut-fruit-subscription-vs-quick-commerce-kolkata': 'Fruit Subscription vs. Zepto & Blinkit Kolkata',
-  'high-protein-vegetarian-breakfast-kolkata': 'High-Protein Veg Breakfasts Kolkata (<350 kcal)',
-  '7-day-detox-juice-routine-kolkata': '7-Day Detox Juice Routine Kolkata | Lauki & Amla',
-  'corporate-office-fruit-boxes-salt-lake-new-town': 'Office Fruit Boxes: Salt Lake Sec V & New Town',
-  'mixed-fruit-box-delivery-kolkata-guide': 'Mixed Fruit Box Delivery Kolkata: Sizes & Price',
-  'hygienic-fruit-salad-vs-street-fruit-chaat-kolkata': 'Fruit Salad Delivery vs. Street Chaat Kolkata',
-  'order-fresh-cold-pressed-juice-online-kolkata': 'Cold-Pressed Juice Delivery Guide Kolkata (2026)',
+  'cut-fruit-subscription-vs-quick-commerce-kolkata': 'Cut Fruit Subscription vs Zepto & Blinkit (₹77/day)',
+  'high-protein-vegetarian-breakfast-kolkata': 'High-Protein Veg Breakfasts Kolkata (28g · ₹169+)',
+  '7-day-detox-juice-routine-kolkata': '7-Day Detox Juice Plan (₹89+): Lauki, Amla & Beet',
+  'corporate-office-fruit-boxes-salt-lake-new-town': 'Office Fruit Boxes Salt Lake Sec V & New Town (10+)',
+  'mixed-fruit-box-delivery-kolkata-guide': 'Mixed Fruit Box Kolkata: Prices from ₹209 (6–9 AM)',
+  'hygienic-fruit-salad-vs-street-fruit-chaat-kolkata': 'Fruit Salad Delivery vs Street Chaat Kolkata (₹169+)',
+  'order-fresh-cold-pressed-juice-online-kolkata': 'Order Fresh Cold-Pressed Juice Kolkata — ₹89+ Raw',
 };
 
 export function getBlogSeoTitle(post) {

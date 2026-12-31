@@ -23,7 +23,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Prepared fresh upon order with triple-ozonated wash',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/paneer_salad.png',
     inStock: true,
@@ -52,7 +52,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Gently steamed & tossed fresh upon order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/paneer_salad.png',
     inStock: true,
@@ -81,7 +81,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Freshly assembled with organic greens',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/paneer_salad.png',
     inStock: true,
@@ -110,7 +110,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Chopped & tossed fresh on order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/paneer_salad.png',
     inStock: true,
@@ -139,7 +139,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Freshly diced on order, triple-ozonated wash',
       shelfLife: 'Best consumed within 6 hours',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/creamy_fruit_bowl.png',
     inStock: true,
@@ -168,7 +168,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-washed and sliced fresh upon receipt of order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/fruit_salad_classic.png',
     inStock: true,
@@ -197,7 +197,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Triple ozonated wash, freshly hand-diced',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/tropical_fruit_bowl.png',
     inStock: true,
@@ -226,7 +226,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Living sprouted legumes, ozonated rinse, freshly mixed',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated at 4°C - 8°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/sprout_salad.png',
     inStock: true,
@@ -238,7 +238,7 @@ export const PRODUCTS_CATALOG = [
     category: 'Detox & Wellness Drinks',
     price: 129,
     salePrice: 99,
-    description: 'Cold-pressed bottle gourd infused with garden fresh mint, ginger, and lemon for natural cleansing.',
+    description: 'Cold-pressed bottle gourd (lauki) juice infused with garden fresh mint, ginger, and lemon for natural cleansing.',
     detailedDescription: 'Cold-pressed tender bottle gourd (lauki) juice combined with organic spearmint, ginger root, and yellow lemon with pink Himalayan rock salt. 100% raw, unpasteurized, zero added water or sugar.',
     ingredients: ['Tender Bottle Gourd (Lauki)', 'Garden Fresh Peppermint', 'Fresh Ginger Root', 'Yellow Organic Lemon', 'Himalayan Pink Rock Salt'],
     mixedFruitsAndJuice: 'Cold-Pressed Juices: Bottle Gourd (Lauki), Fresh Mint extract, Ginger root juice & Lemon juice.',
@@ -255,7 +255,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-pressed on order, unpasteurized, raw',
       shelfLife: 'Best consumed within 12 hours',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/amla_anar_juice.png',
     inStock: true,
@@ -284,7 +284,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-pressed, freshly made upon order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/amla_anar_juice.png',
     inStock: true,
@@ -313,7 +313,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-pressed fresh on order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/orange_juice.png',
     inStock: true,
@@ -342,7 +342,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-pressed on order, no water added',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/pomegranate_juice.png',
     inStock: true,
@@ -371,7 +371,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold pressed fresh on order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/orange_juice.png',
     inStock: true,
@@ -392,7 +392,7 @@ export const PRODUCTS_CATALOG = [
       'L-Citrulline relieves muscle soreness after physical activity',
       'Rich in lycopene, a potent anti-aging antioxidant',
       'Zero added sugar, pure natural watermelon sweetness',
-      'Fast delivered in kolkata'
+      'Delivered chilled 6–9 AM across Kolkata'
     ],
     details: {
       quantity: '300 ML',
@@ -400,7 +400,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-pressed fresh upon order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/watermelon_juice.png',
     inStock: true,
@@ -429,7 +429,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Cold-pressed on order, unpasteurized',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep refrigerated below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/pomegranate_juice.png',
     inStock: true,
@@ -458,7 +458,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Blended fresh on order',
       shelfLife: 'Best consumed on the same day',
       storage: 'Keep chilled below 6°C',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/berry_smoothie.png',
     inStock: true,
@@ -487,7 +487,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Hand-sorted and vacuum packed fresh daily',
       shelfLife: '90 days from packing',
       storage: 'Store in cool dry place or airtight container',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/exotic_fruit_mix.png',
     inStock: true,
@@ -516,7 +516,7 @@ export const PRODUCTS_CATALOG = [
       preparation: 'Lightly roasted with zero oils',
       shelfLife: '90 days from packing',
       storage: 'Store in cool, dry place',
-      delivery: 'Fast delivered in kolkata'
+      delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
     imageUrl: '/images/products/exotic_fruit_mix.png',
     inStock: true,

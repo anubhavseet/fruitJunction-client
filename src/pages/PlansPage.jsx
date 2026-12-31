@@ -189,7 +189,8 @@ export default function PlansPage() {
             </ul>
 
             <Link
-              to={`/subscribe/${flagship.slug}?slot=${slot}`}
+              to={`/subscribe/${flagship.slug}`}
+              state={{ slot }}
               className="btn btn-primary plan-flagship-cta"
             >
               Start {flagship.name}
@@ -222,7 +223,8 @@ export default function PlansPage() {
                       {plan.durationDays > 7 ? '/mo' : ''}
                     </strong>
                     <Link
-                      to={`/subscribe/${plan.slug}?slot=${slot}`}
+                      to={`/subscribe/${plan.slug}`}
+                      state={{ slot }}
                       className="plan-select-pill"
                     >
                       Select

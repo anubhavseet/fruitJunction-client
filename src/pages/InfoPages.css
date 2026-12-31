@@ -838,3 +838,57 @@
   font-size: 0.8rem;
   color: var(--ink-subtle);
 }
+
+/* Accessible Responsive Data Tables (Category & Delivery Area Schedules) */
+.seo-table-wrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
+  container-type: inline-size;
+}
+
+.seo-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+  min-width: 540px;
+}
+
+.seo-data-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface-sunwash);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.78rem 0.9rem;
+  border-bottom: 1.5px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.seo-data-table tbody th,
+.seo-data-table tbody td {
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--ink-secondary);
+  vertical-align: top;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.seo-data-table tbody th {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-card);
+}
+
+.seo-data-table tbody tr:last-child th,
+.seo-data-table tbody tr:last-child td {
+  border-bottom: 0;
+}

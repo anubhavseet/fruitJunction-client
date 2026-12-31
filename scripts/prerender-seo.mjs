@@ -9,6 +9,7 @@ import {
   CATEGORY_PAGES,
   LOCALITY_PAGES,
   SUBSCRIPTION_PLAN_PAGES,
+  DELIVERY_AREAS_FAQS,
   POLICY_PAGES,
   HOME_FAQS,
   PHONE_DISPLAY,
@@ -16,9 +17,11 @@ import {
 } from '../src/data/seoPages.js';
 import { getProductPath } from '../src/utils/slug.js';
 import {
+  buildProductFaqs,
   buildProductSchema,
   buildProductSeoDescription,
   buildProductSeoTitle,
+  getCategoryLandingForProduct,
   getOfferValidityDates,
   toAbsoluteSiteImage,
 } from '../src/utils/productSchema.js';
@@ -227,7 +230,10 @@ async function main() {
         inLanguage: 'en-IN',
         potentialAction: {
           '@type': 'SearchAction',
-          target: `${SITE_URL}/menu?focus=search&q={search_term_string}`,
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${SITE_URL}/menu?q={search_term_string}`,
+          },
           'query-input': 'required name=search_term_string',
         },
       },
@@ -348,8 +354,33 @@ async function main() {
         </tbody></table>
       </section>`;
     } else if (page.path === '/delivery-areas') {
+      schema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+              { '@type': 'ListItem', position: 2, name: page.h1, item: `${SITE_URL}${page.path}` },
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: DELIVERY_AREAS_FAQS.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+          },
+        ],
+      };
       extra = `<section><h2>Serviceable Kolkata Pincodes (Mon–Sat · 6:00–9:00 AM)</h2><ul>${LOCALITY_PAGES.map((l) => `<li><a href="${l.path}"><strong>${escapeHtml(l.name)} (${l.pincode})</strong></a> — ${escapeHtml(l.coverage)}. ${escapeHtml(l.perk)}</li>`).join('')}</ul></section>
-      <section><h2>Dawn Kitchen Dispatch &amp; Morning Delivery Slots</h2><p>All fruit bowls, 28g protein paneer salads, sprouts, and cold-pressed juices are triple-ozonated washed and hand-prepared before sunrise. Choose either 6:00–8:00 AM or 8:00–9:00 AM at checkout. Delivery is free on single orders above ₹299 and on all <a href="/plans">morning subscription passes</a>.</p></section>`;
+      <section><h2>6-Zone Kolkata Morning Delivery &amp; Cutoff Schedule</h2>
+        <table><thead><tr><th>Kolkata Zone</th><th>Pincode</th><th>Key Areas Covered</th><th>Morning Slots</th><th>Zone Advantage</th></tr></thead>
+        <tbody>${LOCALITY_PAGES.map((l) => `<tr><td><a href="${l.path}">${escapeHtml(l.name)}</a></td><td>${l.pincode}</td><td>${escapeHtml(l.coverage)}</td><td>6:00–8:00 AM &amp; 8:00–9:00 AM</td><td>${escapeHtml(l.perk)}</td></tr>`).join('')}</tbody></table>
+      </section>
+      <section><h2>How Our 4:30 AM – 9:00 AM Dawn Dispatch Works</h2><p>All fruit bowls, 28g protein paneer salads, sprouts, and cold-pressed juices are triple-ozonated washed and hand-prepared before sunrise in Salt Lake. Choose either 6:00–8:00 AM or 8:00–9:00 AM at checkout. Delivery is free on single orders above ₹299 and on all <a href="/plans">morning subscription passes</a>.</p></section>
+      <section><h2>Delivery Area FAQs</h2>${DELIVERY_AREAS_FAQS.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`;
     } else if (page.path === '/why-fruit-junction') {
       extra = `<section><h2>Your morning, sorted</h2><p>Most of us skip a proper breakfast. The alarm goes off, the traffic builds, and a biscuit with chai becomes the plan. Fruit Junction exists to fix that. Every morning, before your day gets busy, a fresh, hand-cut fruit bowl, a protein-rich salad or a cold-pressed juice arrives at your door. No shopping, no chopping, no waiting. We deliver across Salt Lake, New Town, Park Street and the rest of Kolkata, between 6 and 9 AM.</p></section>
       <section><h2>Why our fruit is the best</h2><ul>
@@ -402,7 +433,9 @@ async function main() {
   for (const cat of CATEGORY_PAGES) {
     const catProducts = cat.isCorporate
       ? products.filter((p) => ['Fresh Fruit Bowls', 'Healthy Salads', 'Fresh & Healthy Juices'].includes(p.category)).slice(0, 8)
-      : products.filter((p) => (p.category || '').toLowerCase() === cat.catalogCategory.toLowerCase());
+      : Array.isArray(cat.includedCategories) && cat.includedCategories.length > 0
+        ? products.filter((p) => cat.includedCategories.map((c) => c.toLowerCase()).includes((p.category || '').toLowerCase()))
+        : products.filter((p) => (p.category || '').toLowerCase() === cat.catalogCategory.toLowerCase());
     const schema = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -435,6 +468,11 @@ async function main() {
           : []),
       ],
     };
+    const comparisonHtml = cat.comparisonRows?.length
+      ? `<section><h2>${escapeHtml(cat.comparisonTitle || `${cat.name} Menu & Pricing`)}</h2>
+         <table><thead><tr>${(cat.comparisonColumns || []).map((col) => `<th>${escapeHtml(col)}</th>`).join('')}</tr></thead>
+         <tbody>${cat.comparisonRows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`
+      : '';
     const body = navShell(
       cat.h1,
       cat.lead,
@@ -447,6 +485,7 @@ async function main() {
            : '';
          return `<li><a href="${getProductPath(p)}"><strong>${escapeHtml(p.name)}</strong></a>${qty} — ₹${p.salePrice ?? p.price}. ${escapeHtml(p.description || p.detailedDescription || '')}${benefits}</li>`;
        }).join('')}</ul></section>
+       ${comparisonHtml}
        <section><h2>Morning Delivery &amp; Subscription Savings</h2>
          <p>Prepared fresh between 4:30 AM and 6:00 AM with triple-ozonated produce wash and zero added sugar. Choose <a href="/subscribe/trial-7-day">7-Day Fresh Trial (₹799)</a>, <a href="/subscribe/solo-morning">Solo Morning (₹1,999/mo)</a>, or <a href="/subscribe/health-routine">Health Routine (₹3,000/mo)</a> on our <a href="/plans">Morning Plans</a> page with free delivery above ₹299 and 8:00 PM IST skip/pause rollover.</p>
        </section>
@@ -639,16 +678,22 @@ async function main() {
     const relatedHtml = moreProducts.length
       ? `<section><h2>More Fresh Picks You Might Like</h2><ul>${moreProducts.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> — ₹${p.salePrice ?? p.price}</li>`).join('')}</ul></section>`
       : '';
+    const categoryLanding = getCategoryLandingForProduct(prod);
+    const productFaqs = buildProductFaqs(prod);
+    const faqSectionHtml = productFaqs.length
+      ? `<section><h2>Frequently Asked Questions</h2>${productFaqs.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}</section>`
+      : '';
     const body = navShell(
       `${prod.name} — ₹${price}`,
       prod.detailedDescription || prod.description || desc,
-      `<p><strong>Category:</strong> ${escapeHtml(prod.category)} · Hand-prepared fresh at 4:30 AM and delivered 6–9 AM across Kolkata with zero added sugar or preservatives.</p>
+      `<p><strong>Category:</strong> <a href="${categoryLanding.path}">${escapeHtml(prod.category)}</a> · Hand-prepared fresh at 4:30 AM and delivered 6–9 AM across Kolkata with zero added sugar or preservatives.</p>
       ${ingredientsHtml}
       ${benefitsHtml}
       ${detailsList}
       <section><h2>Delivery, Guarantee &amp; Morning Plans</h2>
         <p>Free Kolkata delivery on orders above ₹299 and all <a href="/plans">morning subscription passes</a> (from ₹799 for 7 days). Protected by our 4-hour freshness guarantee under our <a href="/refund-policy">Refund &amp; Replacement Policy</a>.</p>
       </section>
+      ${faqSectionHtml}
       ${relatedHtml}`,
       {
         src: prod.imageUrl || '/images/products/tropical_fruit_bowl.webp',

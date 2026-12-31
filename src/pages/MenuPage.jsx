@@ -47,7 +47,8 @@ export default function MenuPage() {
   const [searchParams] = useSearchParams();
   const categoryParam = searchParams.get('category');
   const queryParam = searchParams.get('q') || '';
-  const shouldFocusSearch = searchParams.get('focus') === 'search';
+  const focusParam = searchParams.get('focus');
+  const shouldFocusSearch = focusParam === 'search' || Boolean(location.state?.focusSearch);
   const searchInputRef = useRef(null);
 
   const { items: cartItems, addToCart, updateQuantity, removeFromCart, loading: cartLoading } = useCart();
@@ -99,14 +100,18 @@ export default function MenuPage() {
   }, [data]);
 
   const [searchQuery, setSearchQuery] = useState(queryParam);
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam || 'ALL');
+  const routeCategory = categoryParam || location.state?.category || 'ALL';
+  const [prevRouteCategory, setPrevRouteCategory] = useState(routeCategory);
+  const [selectedCategory, setSelectedCategory] = useState(routeCategory);
   const [sortBy, setSortBy] = useState('FEATURED');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 16;
+  const itemsPerPage = 24;
 
-  useEffect(() => {
-    setSelectedCategory(categoryParam || 'ALL');
-  }, [categoryParam]);
+  if (routeCategory !== prevRouteCategory) {
+    setPrevRouteCategory(routeCategory);
+    setSelectedCategory(routeCategory);
+    setCurrentPage(1);
+  }
 
   const filteredAndSortedProducts = useMemo(() => {
     let list = [...rawProducts];
@@ -133,12 +138,9 @@ export default function MenuPage() {
     return list;
   }, [rawProducts, selectedCategory, searchQuery, sortBy]);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, selectedCategory, sortBy]);
-
   const totalPages = Math.ceil(filteredAndSortedProducts.length / itemsPerPage) || 1;
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * itemsPerPage;
   const currentProducts = filteredAndSortedProducts.slice(startIndex, startIndex + itemsPerPage);
 
   const getCartEntry = (productId) =>
@@ -175,16 +177,19 @@ export default function MenuPage() {
     ],
   }), [rawProducts]);
 
+  const isFilteredQueryUrl = Boolean(categoryParam || queryParam.trim() || focusParam);
+
   return (
     <div className="menu-page-wrapper">
       <SEO
         title={
-          selectedCategory !== 'ALL'
+          isFilteredQueryUrl && selectedCategory !== 'ALL'
             ? `${selectedCategory} Kolkata | Fruit Junction`
             : CORE_PAGES[1].title
         }
         description={CORE_PAGES[1].description}
         path="/menu"
+        noindex={isFilteredQueryUrl}
         schema={menuSchema}
       />
       <Header />
@@ -204,13 +209,19 @@ export default function MenuPage() {
                 type="search"
                 placeholder="Search mango bowl, paneer salad..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
               />
               {searchQuery && (
                 <button
                   type="button"
                   className="stitch-search-clear"
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => {
+                    setSearchQuery('');
+                    setCurrentPage(1);
+                  }}
                   aria-label="Clear search"
                 >
                   <X size={16} />
@@ -220,7 +231,10 @@ export default function MenuPage() {
             <select
               className="stitch-sort-chip"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={(e) => {
+                setSortBy(e.target.value);
+                setCurrentPage(1);
+              }}
               aria-label="Sort menu"
             >
               <option value="FEATURED">Sort</option>
@@ -248,7 +262,10 @@ export default function MenuPage() {
                   role="tab"
                   aria-selected={active}
                   className={`stitch-cat-pill ${active ? 'active' : ''}`}
-                  onClick={() => setSelectedCategory(cat)}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setCurrentPage(1);
+                  }}
                 >
                   {label}
                 </button>
@@ -275,6 +292,7 @@ export default function MenuPage() {
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('ALL');
+                setCurrentPage(1);
               }}
             >
               Reset filters
@@ -382,8 +400,8 @@ export default function MenuPage() {
             <button
               type="button"
               className="pagination-btn"
-              disabled={currentPage === 1}
-              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={safePage === 1}
+              onClick={() => handlePageChange(safePage - 1)}
               aria-label="Previous page"
             >
               <ChevronLeft size={18} />
@@ -392,7 +410,7 @@ export default function MenuPage() {
               <button
                 key={pageNum}
                 type="button"
-                className={`pagination-btn ${currentPage === pageNum ? 'active' : ''}`}
+                className={`pagination-btn ${safePage === pageNum ? 'active' : ''}`}
                 onClick={() => handlePageChange(pageNum)}
               >
                 {pageNum}
@@ -401,8 +419,8 @@ export default function MenuPage() {
             <button
               type="button"
               className="pagination-btn"
-              disabled={currentPage === totalPages}
-              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={safePage === totalPages}
+              onClick={() => handlePageChange(safePage + 1)}
               aria-label="Next page"
             >
               <ChevronRight size={18} />

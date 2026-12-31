@@ -29,6 +29,10 @@ export default function CategoryLandingPage({ page }) {
         ['Fresh Fruit Bowls', 'Healthy Salads', 'Fresh & Healthy Juices'].includes(p.category),
       ).slice(0, 8);
     }
+    if (Array.isArray(page.includedCategories) && page.includedCategories.length > 0) {
+      const allowed = page.includedCategories.map((c) => c.toLowerCase());
+      return allProducts.filter((p) => allowed.includes((p.category || '').toLowerCase()));
+    }
     return allProducts.filter(
       (p) => (p.category || '').toLowerCase() === page.catalogCategory.toLowerCase(),
     );
@@ -135,7 +139,7 @@ export default function CategoryLandingPage({ page }) {
               <h2 id="cat-products-heading">
                 {page.isCorporate ? 'Popular Corporate & Office Picks' : `Order ${page.name} in Kolkata`}
               </h2>
-              <Link to={`/menu?category=${encodeURIComponent(page.catalogCategory)}`} className="seo-inline-link">
+              <Link to="/menu" state={{ category: page.catalogCategory }} className="seo-inline-link">
                 View in menu →
               </Link>
             </div>
@@ -184,6 +188,35 @@ export default function CategoryLandingPage({ page }) {
                   </article>
                 );
               })}
+            </div>
+          </section>
+        )}
+
+        {page.comparisonRows?.length > 0 && (
+          <section className="seo-section" aria-labelledby="cat-table-heading">
+            <h2 id="cat-table-heading" className="seo-subhead">
+              {page.comparisonTitle || `${page.name} Menu & Pricing`}
+            </h2>
+            <div className="seo-table-wrap" tabIndex={0} role="region" aria-labelledby="cat-table-heading">
+              <table className="seo-data-table">
+                <thead>
+                  <tr>
+                    {(page.comparisonColumns || []).map((col) => (
+                      <th key={col} scope="col">{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.comparisonRows.map((row) => (
+                    <tr key={row[0]}>
+                      <th scope="row">{row[0]}</th>
+                      {row.slice(1).map((cell, idx) => (
+                        <td key={idx}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}

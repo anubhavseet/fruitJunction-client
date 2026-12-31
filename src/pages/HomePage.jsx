@@ -5,6 +5,7 @@ import Products from '../components/Products';
 import Subscription from '../components/Subscription';
 import About from '../components/About';
 import Testimonials from '../components/Testimonials';
+import HomeDiscovery from '../components/HomeDiscovery';
 import FAQ from '../components/FAQ';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
@@ -22,7 +23,10 @@ const HOME_SCHEMA = {
       inLanguage: 'en-IN',
       potentialAction: {
         '@type': 'SearchAction',
-        target: `${SITE_URL}/menu?focus=search&q={search_term_string}`,
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${SITE_URL}/menu?q={search_term_string}`,
+        },
         'query-input': 'required name=search_term_string',
       },
     },
@@ -57,6 +61,7 @@ export default function HomePage() {
         <Subscription />
         <About />
         <Testimonials />
+        <HomeDiscovery />
         <FAQ />
       </main>
       <Footer />

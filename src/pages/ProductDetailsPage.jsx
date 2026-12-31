@@ -11,16 +11,18 @@ import SEO from '../components/SEO';
 import NotFoundPage from './NotFoundPage';
 import { trackViewItem } from '../utils/analytics';
 import { findProductByIdOrSlug, getProductPath, getProductSlug } from '../utils/slug';
+import { LOCALITY_PAGES } from '../data/seoPages';
 import {
+  buildProductFaqs,
   buildProductSchema,
   buildProductSeoDescription,
   buildProductSeoTitle,
+  getCategoryLandingForProduct,
 } from '../utils/productSchema';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
   Share2,
-  Star,
   CheckCircle2,
   Leaf,
   Droplets,
@@ -147,6 +149,14 @@ export default function ProductDetailsPage() {
     () => buildProductSchema(product, { imageUrl: imgSrc }),
     [product, imgSrc],
   );
+  const categoryLanding = useMemo(
+    () => getCategoryLandingForProduct(product),
+    [product],
+  );
+  const productFaqs = useMemo(
+    () => buildProductFaqs(product),
+    [product],
+  );
 
   const handleShare = async () => {
     const shareData = {
@@ -256,10 +266,6 @@ export default function ProductDetailsPage() {
                 <span className="price-num">
                   {product.inStock ? 'In stock' : 'Out of stock'} · {product.quantity}
                 </span>
-              </span>
-              <span className="pdp-rating-pill price-num">
-                <Star size={14} fill="#F59E0B" color="#F59E0B" />
-                <span>4.9 (140+)</span>
               </span>
             </div>
           </div>
@@ -378,6 +384,63 @@ export default function ProductDetailsPage() {
             </div>
           </div>
         </div>
+
+        <section className="pdp-info-grid" aria-label="Product nutrition, preparation and Kolkata delivery details">
+          {Array.isArray(product.keyBenefits) && product.keyBenefits.length > 0 && (
+            <article className="pdp-info-card">
+              <h2>Key Nutrition &amp; Health Benefits</h2>
+              <ul className="pdp-benefits-list">
+                {product.keyBenefits.map((benefit) => (
+                  <li key={benefit}>
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )}
+
+          <article className="pdp-info-card">
+            <h2>Portion, Prep &amp; Storage</h2>
+            <ul className="pdp-spec-list">
+              <li><strong>Serving weight:</strong> {product.details?.quantity || product.quantity}</li>
+              <li><strong>Preparation:</strong> {product.details?.preparation || 'Prepared fresh before sunrise with triple-ozonated wash'}</li>
+              <li><strong>Best consumed:</strong> {product.details?.shelfLife || 'Best consumed the same day'}</li>
+              <li><strong>Storage:</strong> {product.details?.storage || 'Keep refrigerated between 4°C and 8°C'}</li>
+              <li><strong>Kolkata delivery:</strong> 6:00–8:00 AM &amp; 8:00–9:00 AM (Mon–Sat) · Free above ₹299</li>
+            </ul>
+            <p className="pdp-info-links">
+              Explore more in{' '}
+              <Link to={categoryLanding.path}>{categoryLanding.name}</Link>, compare{' '}
+              <Link to="/plans">Morning Subscriptions (from ₹799)</Link>, or check our{' '}
+              <Link to="/refund-policy">4-hour freshness guarantee</Link>.
+            </p>
+            <div className="pdp-zone-chips" aria-label="Kolkata delivery zones">
+              {LOCALITY_PAGES.map((loc) => (
+                <Link key={loc.slug} to={loc.path} className="pdp-zone-chip">
+                  {loc.name} ({loc.pincode})
+                </Link>
+              ))}
+            </div>
+          </article>
+        </section>
+
+        {productFaqs.length > 0 && (
+          <section className="pdp-faq-section" aria-labelledby="pdp-faq-heading">
+            <h2 id="pdp-faq-heading">Frequently asked questions</h2>
+            <div className="faq-list" style={{ maxWidth: '100%' }}>
+              {productFaqs.map((faq) => (
+                <details key={faq.q} className="faq-item">
+                  <summary>
+                    <span>{faq.q}</span>
+                    <span className="faq-chevron" aria-hidden="true">+</span>
+                  </summary>
+                  <div className="faq-answer">{faq.a}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         {relatedProducts.length > 0 && (
           <section className="pdp-related">

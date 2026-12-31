@@ -189,7 +189,7 @@ export const BLOG_POSTS = [
     path: '/blog/7-day-detox-juice-routine-kolkata',
     title: '7-Day Detox Juice Routine: Lauki Mint, Amla Anar & Carrot Beet Ginger Guide',
     metaDescription:
-      'A practical 7-day Kolkata morning detox juice guide using raw cold-pressed lauki mint, amla anar, lemon cucumber, and carrot beet ginger — zero added sugar.',
+      'Follow a 7-day Kolkata morning detox juice plan from ₹89/bottle: raw bottle gourd (lauki) mint, amla anar, cucumber & carrot beet ginger. Zero sugar, 6–9 AM.',
     excerpt:
       'How to rotate bottle gourd, Indian gooseberry, cucumber, and beetroot cold-pressed tonics for a simple, sugar-free 7-day morning wellness routine.',
     category: 'Detox & Wellness',
@@ -352,7 +352,7 @@ export const BLOG_POSTS = [
     path: '/blog/mixed-fruit-box-delivery-kolkata-guide',
     title: 'Mixed Fruit Box & Cut Fruits Delivery in Kolkata: Sizes, Pricing & Morning Slots',
     metaDescription:
-      'Ordering fresh cut fruits or a mixed fruit box in Kolkata? Compare sizes (300g–350g), pricing from ₹209, ozonated hygiene, and 6–9 AM delivery zones.',
+      'Compare 300g–350g mixed fruit boxes & fresh cut fruits in Kolkata from ₹209 (or ₹77/day monthly). Triple-ozonated wash, zero sugar, 6–9 AM delivery.',
     excerpt:
       'Looking for fresh cut fruits or a ready-to-eat mixed fruit box near you in Kolkata? Here is what comes in each box, how it is washed, and morning pricing.',
     category: 'Fruit Bowls',

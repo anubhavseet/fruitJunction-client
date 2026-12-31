@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useAuth } from '../context/AuthContext';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -14,6 +14,7 @@ import {
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
+import NotFoundPage from './NotFoundPage';
 import { SUBSCRIPTION_PLAN_PAGES, LOCALITY_PAGES, SITE_URL } from '../data/seoPages';
 import { getOfferValidityDates } from '../utils/productSchema';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
@@ -41,9 +42,11 @@ function getSavedZonePincode() {
 
 export default function SubscriptionCheckoutPage() {
   const { slug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialSlot =
-    searchParams.get('slot') === 'SLOT_8_9_AM' ? 'SLOT_8_9_AM' : 'SLOT_6_8_AM';
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const slotQuery = searchParams.get('slot');
+  const routeSlot = slotQuery || location.state?.slot;
+  const initialSlot = routeSlot === 'SLOT_8_9_AM' ? 'SLOT_8_9_AM' : 'SLOT_6_8_AM';
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const isOnline = useNetworkStatus();
@@ -91,22 +94,34 @@ export default function SubscriptionCheckoutPage() {
     }
   }, [addresses, selectedAddressId, useManualAddress]);
 
+  const matchedSeoPlan = useMemo(
+    () => SUBSCRIPTION_PLAN_PAGES.find((p) => p.slug === slug),
+    [slug],
+  );
+  const fallbackPlan = useMemo(() => {
+    if (!matchedSeoPlan) return null;
+    return {
+      ...matchedSeoPlan,
+      description: matchedSeoPlan.lead || matchedSeoPlan.description,
+      features: matchedSeoPlan.highlights || [],
+      deliveryDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+    };
+  }, [matchedSeoPlan]);
+  const effectivePlan = plan || fallbackPlan;
+
   const schedulePreview = useMemo(() => {
-    if (!plan) return null;
-    return generateDeliveryPreview(startDate, plan.durationDays, plan.deliveryDays);
-  }, [plan, startDate]);
+    if (!effectivePlan) return null;
+    return generateDeliveryPreview(startDate, effectivePlan.durationDays, effectivePlan.deliveryDays);
+  }, [effectivePlan, startDate]);
 
   const sundaySelected = isSundayIso(startDate);
   const cutoffHint = useMemo(() => getCutoffMessage(), []);
-  const returnToPath = `/subscribe/${slug}?slot=${timeSlot}`;
+  const returnToPath = `/subscribe/${slug}`;
   const loginHref = `/login?redirect=${encodeURIComponent(returnToPath)}`;
   const registerHref = `/register?redirect=${encodeURIComponent(returnToPath)}`;
 
   const handleSlotChange = (nextSlot) => {
     setTimeSlot(nextSlot);
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set('slot', nextSlot);
-    setSearchParams(nextParams, { replace: true });
   };
 
   const handleSelectAddress = (addr) => {
@@ -117,6 +132,10 @@ export default function SubscriptionCheckoutPage() {
 
   const handleStartSubscription = async (e) => {
     e.preventDefault();
+    if (!plan?.id) {
+      toast.error('Subscription plan is still loading. Please try again in a moment.');
+      return;
+    }
     if (!isAuthenticated) {
       toast.error('Please sign in to activate your subscription');
       navigate(loginHref);
@@ -264,8 +283,6 @@ export default function SubscriptionCheckoutPage() {
     }
   };
 
-  const matchedSeoPlan = SUBSCRIPTION_PLAN_PAGES.find((p) => p.slug === slug);
-  const effectivePlan = plan || matchedSeoPlan;
   const siblingPlans = SUBSCRIPTION_PLAN_PAGES.filter((p) => p.slug !== slug);
 
   const planSchema = useMemo(() => {
@@ -306,20 +323,25 @@ export default function SubscriptionCheckoutPage() {
     return { '@context': 'https://schema.org', '@graph': graph };
   }, [effectivePlan, matchedSeoPlan, slug]);
 
+  if (!effectivePlan && !loadingPlan) {
+    return <NotFoundPage />;
+  }
+
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--surface-canvas)' }}>
       <SEO
         title={
           matchedSeoPlan?.title ||
-          (plan ? `${plan.name} | Fruit Junction Kolkata` : 'Morning Subscription | Fruit Junction')
+          (effectivePlan ? `${effectivePlan.name} | Fruit Junction Kolkata` : 'Morning Subscription | Fruit Junction')
         }
         description={
           matchedSeoPlan?.description ||
-          (plan
-            ? `Subscribe to ${plan.name} (${plan.durationDays} Mon–Sat drops, ₹${Number(plan.price).toLocaleString('en-IN')}) delivered 6–9 AM in Kolkata.`
+          (effectivePlan
+            ? `Subscribe to ${effectivePlan.name} (${effectivePlan.durationDays} Mon–Sat drops, ₹${Number(effectivePlan.price).toLocaleString('en-IN')}) delivered 6–9 AM in Kolkata.`
             : 'Start a morning fruit, salad & juice subscription across Kolkata.')
         }
         path={`/subscribe/${slug || ''}`}
+        noindex={Boolean(slotQuery)}
         schema={planSchema}
       />
       <Header />
@@ -331,43 +353,43 @@ export default function SubscriptionCheckoutPage() {
           <ArrowLeft size={16} /> Back to Plans
         </Link>
 
-        {loadingPlan && <p style={{ color: '#64748b' }}>Loading plan details...</p>}
+        {!effectivePlan && loadingPlan && <p style={{ color: '#64748b' }}>Loading plan details...</p>}
         {planError && (
-          <div style={{ background: '#fef2f2', color: '#b91c1c', padding: '1rem 1.25rem', borderRadius: '12px' }}>
-            Could not load this subscription plan. Please make sure the server is running and try again.
+          <div style={{ background: '#fef2f2', color: '#b91c1c', padding: '1rem 1.25rem', borderRadius: '12px', marginBottom: '1rem' }}>
+            Could not reach live checkout right now. Plan details are shown below — please refresh shortly to activate.
           </div>
         )}
 
-        {plan && (
+        {effectivePlan && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '1.25rem', alignItems: 'start' }}>
             {/* Left: Plan Summary */}
             <div style={{ background: '#fff', borderRadius: '20px', padding: '2rem', border: '1px solid #e2e8f0' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                {plan.badge ? (
+                {effectivePlan.badge ? (
                   <span style={{ display: 'inline-block', background: '#fff7ed', color: '#ea580c', fontSize: '0.75rem', fontWeight: 800, padding: '0.25rem 0.7rem', borderRadius: '999px' }}>
-                    {plan.badge}
+                    {effectivePlan.badge}
                   </span>
                 ) : <span />}
                 <Link to="/plans" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ea580c', textDecoration: 'none' }}>
                   Switch plan
                 </Link>
               </div>
-              <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>{plan.name}</h1>
-              <p style={{ color: '#64748b', fontSize: '0.92rem', lineHeight: 1.55, marginBottom: '1.25rem' }}>{plan.description}</p>
+              <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>{effectivePlan.name}</h1>
+              <p style={{ color: '#64748b', fontSize: '0.92rem', lineHeight: 1.55, marginBottom: '1.25rem' }}>{effectivePlan.description}</p>
 
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem', marginBottom: '0.6rem' }}>
                 <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#0f172a' }}>
-                  ₹{Number(plan.price).toLocaleString('en-IN')}
+                  ₹{Number(effectivePlan.price).toLocaleString('en-IN')}
                 </span>
-                <span style={{ color: '#64748b', fontWeight: 600 }}>/{plan.periodLabel}</span>
+                <span style={{ color: '#64748b', fontWeight: 600 }}>/{effectivePlan.periodLabel}</span>
               </div>
 
               <p style={{ fontSize: '0.85rem', color: '#16a34a', fontWeight: 700, marginBottom: '1.25rem' }}>
-                {plan.durationDays} Mon–Sat morning drops (~₹{Math.round(plan.price / plan.durationDays)}/drop) · Sundays off
+                {effectivePlan.durationDays} Mon–Sat morning drops (~₹{Math.round(effectivePlan.price / effectivePlan.durationDays)}/drop) · Sundays off
               </p>
 
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                {(plan.features || []).map((f, i) => (
+                {(effectivePlan.features || []).map((f, i) => (
                   <li key={i} style={{ display: 'flex', gap: '0.5rem', fontSize: '0.9rem', color: '#334155' }}>
                     <Check size={16} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <span>{f}</span>
@@ -540,7 +562,7 @@ export default function SubscriptionCheckoutPage() {
 
               <button
                 type="submit"
-                disabled={isSubmitting || !isOnline || !isAuthenticated}
+                disabled={isSubmitting || !isOnline || !isAuthenticated || !plan?.id}
                 style={{
                   width: '100%',
                   minHeight: '52px',
@@ -551,7 +573,7 @@ export default function SubscriptionCheckoutPage() {
                   color: '#fff',
                   fontSize: '1rem',
                   fontWeight: 800,
-                  cursor: isSubmitting || !isOnline || !isAuthenticated ? 'not-allowed' : 'pointer',
+                  cursor: isSubmitting || !isOnline || !isAuthenticated || !plan?.id ? 'not-allowed' : 'pointer',
                   boxShadow: isAuthenticated ? 'var(--shadow-citrus)' : 'none',
                 }}
               >
@@ -559,9 +581,13 @@ export default function SubscriptionCheckoutPage() {
                   ? 'Offline — reconnect to subscribe'
                   : !isAuthenticated
                     ? 'Sign in above to continue'
-                    : isSubmitting
-                      ? 'Activating...'
-                      : `Pay ₹${Number(plan.price).toLocaleString('en-IN')} & Activate`}
+                    : !plan?.id
+                      ? loadingPlan
+                        ? 'Syncing live pricing...'
+                        : 'Checkout temporarily unavailable'
+                      : isSubmitting
+                        ? 'Activating...'
+                        : `Pay ₹${Number(effectivePlan.price).toLocaleString('en-IN')} & Activate`}
               </button>
 
               <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', fontSize: '0.8rem', color: '#64748b', margin: 0 }}>

@@ -226,9 +226,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Morning Cut Fruit Bowls',
     name: 'Fresh Fruit Bowls',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Cut Fruit Bowls & Mixed Boxes Kolkata (6–9 AM)',
+    title: 'Fresh Cut Fruit Bowls Kolkata — From ₹209 (6–9 AM)',
     description:
-      'Hygienic dawn-cut fruit bowls in Kolkata from ₹209 or ₹799 7-day trial. Triple-ozonated wash, zero added sugar. Delivered 6–9 AM Mon–Sat.',
+      'Order fresh cut fruits & tropical fruit bowls in Kolkata from ₹209 or ₹799 7-day trial. Hand-cut at 4:30 AM, triple-ozonated, zero sugar, 6–9 AM delivery.',
     h1: 'Fresh Cut Fruit Bowl Delivery in Kolkata',
     lead: 'Zero-prep seasonal, tropical, and exotic fruit bowls hand-cut before sunrise, triple-ozonated washed, and sealed with zero added sugar or preservatives.',
     highlights: [
@@ -296,9 +296,9 @@ export const CATEGORY_PAGES = [
     eyebrow: '100% Pure Raw Juices',
     name: 'Cold-Pressed Juices',
     catalogCategory: 'Fresh & Healthy Juices',
-    title: 'Cold-Pressed Juice Delivery Kolkata | ₹89+ Raw',
+    title: 'Cold-Pressed Juice Home Delivery Kolkata — ₹99+',
     description:
-      'Raw cold-pressed orange, pomegranate, watermelon juices & berry smoothies in Kolkata from ₹99. Zero water, zero sugar — 6–9 AM delivery.',
+      '100% raw cold-pressed orange, pomegranate, watermelon juices & berry smoothies home delivered in Kolkata from ₹99. Zero water, zero sugar, 6–9 AM.',
     h1: 'Cold-Pressed Juice Delivery in Kolkata',
     lead: 'Unpasteurized, raw cold-pressed fruit juices and probiotic berry smoothies extracted fresh every morning with zero water dilution and zero added sugar.',
     highlights: [
@@ -331,9 +331,9 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Diabetic-Safe Wellness Blends',
     name: 'Detox Drinks',
     catalogCategory: 'Detox & Wellness Drinks',
-    title: 'Detox Juice Delivery Kolkata | Lauki, Amla ₹89+',
+    title: 'Lauki, Amla & Detox Juice Delivery Kolkata (₹89+)',
     description:
-      'Cold-pressed lauki mint, amla anar, lemon cucumber & carrot-beet-ginger detox juices delivered 6–9 AM in Kolkata from ₹89. Zero added sugar.',
+      'Raw bottle gourd (lauki) mint, amla anar, cucumber & carrot-beet-ginger vegetable juices in Kolkata from ₹89. Zero added sugar, 6–9 AM delivery.',
     h1: 'Detox Juice Delivery in Kolkata',
     lead: 'Fresh, diabetic-safe vegetable and Indian superfood blends — bottle gourd (lauki), wild amla, beetroot, carrot, ginger, and mint — cold-pressed every morning.',
     highlights: [
@@ -398,11 +398,18 @@ export const CATEGORY_PAGES = [
     name: 'Corporate Fruit Boxes',
     catalogCategory: 'Fresh Fruit Bowls',
     isCorporate: true,
-    title: 'Corporate Fruit Boxes Salt Lake & Kolkata | FJ',
+    title: 'Corporate Fruit Boxes Kolkata: Salt Lake & New Town',
     description:
       'Daily cut-fruit boxes, 28g protein salads & cold-pressed juices for Salt Lake Sector V, New Town & Park Street offices and gyms (10+ boxes).',
     h1: 'Corporate Fruit Boxes & Bulk Delivery in Kolkata',
     lead: 'Upgrade team breakfasts, gym pantries, and event catering with sealed, date-stamped fruit bowls, protein salads, and cold-pressed juices across Salt Lake Sector V, New Town, and Central Kolkata.',
+    comparisonTitle: 'Corporate & Office Pantry Plans in Kolkata (10+ Daily Boxes)',
+    comparisonColumns: ['Team Size', 'Recommended Daily Mix', 'Delivery Slot', 'Billing & Support'],
+    comparisonRows: [
+      ['10–24 Boxes / Day', 'Mixed cut fruit bowls + 300 ml cold-pressed juices', '7:00–9:00 AM', 'Weekly invoice · WhatsApp coordinator'],
+      ['25–49 Boxes / Day', 'Fruit bowls + 28g paneer/sprout salads + detox shots', '7:00–9:30 AM', 'Consolidated weekly/monthly GST/invoice'],
+      ['50+ Boxes / Events', 'Custom curated wellness trays, nuts & juices', 'Custom office window', 'Dedicated Sector V / New Town route van'],
+    ],
     highlights: [
       'Reliable morning drop slots tailored to office desk hours (7:00–10:00 AM)',
       'Individual hygienically sealed bowls with zero-mess cutlery options',
@@ -433,11 +440,21 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Cut Fruits & Mixed Fruit Boxes',
     name: 'Mixed Fruit Boxes',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Mixed Fruit Box Delivery Kolkata — From ₹209',
+    includedCategories: ['Fresh Fruit Bowls', 'Healthy Dry Fruits & Nuts', 'Healthy Seeds'],
+    title: 'Mixed Fruit Box Kolkata — Cut Fruits from ₹209',
     description:
-      'Order fresh mixed fruit boxes & cut fruits in Kolkata. Hand-diced at 4:30 AM, zero added sugar, 6–9 AM delivery across 6 Kolkata zones.',
+      'Fresh mixed fruit boxes & cut fruits delivered 6–9 AM in Kolkata from ₹209 (300g–350g) or ₹77/day monthly. Triple-ozonated, zero sugar, 6 Kolkata zones.',
     h1: 'Mixed Fruit Box & Cut Fruits Delivery in Kolkata',
     lead: 'Ready-to-eat mixed fruit boxes packed before sunrise with Washington apples, Alphonso mango, kiwi, pink dragon fruit, blueberries, and pomegranate — zero chopping, zero added sugar.',
+    comparisonTitle: 'Mixed Fruit Box Options, Weights & Pricing in Kolkata',
+    comparisonColumns: ['Box / Pass', 'Portion / Drops', 'Price', 'What Is Inside'],
+    comparisonRows: [
+      ['Tropical Mango Fruit Bowl', '350g single box', '₹209', 'Alphonso mango, pineapple, papaya, watermelon, mint & chia'],
+      ['Exotic Fruit Mix Bowl', '300g single box', '₹219', 'Pink dragon fruit, imported blueberries, kiwi, red grapes & apple'],
+      ['Creamy Fruit Bowl Deluxe', '350g single box', '₹249', 'Apple, mango, kiwi, pomegranate & banana in Greek honey-yogurt'],
+      ['7-Day Fresh Trial Pass', '7 Mon–Sat mornings', '₹799 (~₹114/day)', 'Rotating mixed cut-fruit boxes + cold-pressed juices (free delivery)'],
+      ['Solo Morning Monthly', '26 Mon–Sat mornings', '₹1,999 (~₹77/day)', 'Daily cut-fruit box or 300 ml juice with 8 PM skip rollover'],
+    ],
     highlights: [
       'Handpicked daily & cut between 4:30 AM and 6:00 AM — never stored overnight',
       'Triple-ozonated rinse for spotless hygiene instead of street-side fruit plates',
@@ -468,11 +485,22 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Hygienic Fruit & Protein Salads',
     name: 'Fruit Salad Delivery',
     catalogCategory: 'Fresh Fruit Bowls',
-    title: 'Fruit Salad Delivery Kolkata — Fresh from ₹169',
+    includedCategories: ['Fresh Fruit Bowls', 'Healthy Sprouts', 'Healthy Salads'],
+    title: 'Fruit Salad Online Order Kolkata — From ₹169 (6–9 AM)',
     description:
-      'Safe, sugar-free cut fruit salads & sprout bowls delivered chilled 6–9 AM across Salt Lake, New Town & Kolkata from ₹169. Zero preservatives.',
+      'Order hygienic fruit salads, sprout bowls & paneer salads online in Kolkata from ₹169 to ₹349. Zero sugar, ozonated wash, chilled 6–9 AM delivery.',
     h1: 'Fresh Fruit Salad Delivery in Kolkata',
-    lead: 'Clean, ready-to-eat fruit salads and high-protein vegetarian salads prepared before sunrise — a safe, sugar-free upgrade over street-side fruit chaat.',
+    lead: 'Clean, ready-to-eat fruit salads, living sprout salads, and high-protein vegetarian salads prepared before sunrise — a safe, sugar-free upgrade over street-side fruit chaat.',
+    comparisonTitle: 'Kolkata Fruit Salad & Protein Salad Price List (6–9 AM Delivery)',
+    comparisonColumns: ['Salad Bowl', 'Portion', 'Price', 'Prep & Dressing'],
+    comparisonRows: [
+      ['Nutritious Sprout Salad', '250g bowl', '₹169', 'Live green moong, kala chana, pomegranate & fresh lemon'],
+      ['Paneer Protein Salad Classic', '250g bowl', '₹189', 'Fresh malai paneer, cucumber, tomato, mint & roasted jeera'],
+      ['Cream Chia Paneer Salad', '250g bowl', '₹199', '28g protein paneer, chia seeds, bell peppers & lemon-herb olive dressing'],
+      ['Tropical Mango Fruit Bowl', '350g bowl', '₹209', 'Fresh cut mango, pineapple, papaya, watermelon & chia'],
+      ['Exotic Fruit Mix Bowl', '300g bowl', '₹219', 'Dragon fruit, blueberries, kiwi, red grapes & Washington apple'],
+      ['Creamy Fruit Bowl Deluxe', '350g bowl', '₹249', 'Seasonal cut fruit medley in probiotic Greek honey-yogurt'],
+    ],
     highlights: [
       'Triple-ozonated wash with sealed, date-stamped food-grade bowls',
       'Zero chaat-syrup dilution, zero artificial sweeteners, zero preservatives',
@@ -499,11 +527,23 @@ export const CATEGORY_PAGES = [
     eyebrow: 'Order Juice Online · Kolkata',
     name: 'Order Fresh Juice Online',
     catalogCategory: 'Fresh & Healthy Juices',
-    title: 'Order Cold-Pressed Juice Online Kolkata — ₹89+',
+    includedCategories: ['Fresh & Healthy Juices', 'Detox & Wellness Drinks'],
+    title: 'Order Fresh Juice Online Kolkata — ₹89+ (6–9 AM)',
     description:
-      '100% raw orange, anar, watermelon & detox juices pressed at 5 AM in Kolkata from ₹89. Zero water or sugar. Chilled 6–9 AM delivery.',
+      'Order 100% raw Nagpur orange, anar, watermelon & lauki detox juices online in Kolkata from ₹89 (300 ml). Pressed at 5 AM, zero water or sugar.',
     h1: 'Order Fresh Cold-Pressed Juice Online in Kolkata',
-    lead: '100% raw Nagpur orange, ruby pomegranate, watermelon, and Ayurvedic detox juices pressed at 5 AM and delivered chilled across Kolkata with zero water or sugar.',
+    lead: '100% raw Nagpur orange, ruby pomegranate, watermelon, and Ayurvedic lauki-amla detox juices pressed at 5 AM and delivered chilled across Kolkata with zero water or sugar.',
+    comparisonTitle: 'Order Fresh Juice Online: 300 ml Menu & Prices in Kolkata',
+    comparisonColumns: ['Cold-Pressed Juice', 'Size', 'Price', 'Main Ingredients'],
+    comparisonRows: [
+      ['Lemon Mint Green Cooler', '300 ml', '₹89', 'Field cucumber, peppermint, yellow lemon & pink salt'],
+      ['Loki (Lauki) Mint Detox', '300 ml', '₹99', 'Tender bottle gourd (lauki), fresh mint, ginger & lemon'],
+      ['Watermelon Fresh Juice', '300 ml', '₹99', 'Ripe Indian watermelon, lemon hint & mint'],
+      ['Carrot Beet Ginger Detox', '300 ml', '₹119', 'Sweet farm carrots, ruby beetroot, ginger & lemon'],
+      ['Pure Cold Pressed Orange Juice', '300 ml', '₹129', '100% Nagpur oranges with natural citrus pulp'],
+      ['Amla Anar Detox Juice', '300 ml', '₹129', 'Wild Indian gooseberry (amla), pomegranate & ginger'],
+      ['Fresh Pomegranate Juice', '300 ml', '₹149', '100% pure Maharashtra anar arils (zero water)'],
+    ],
     highlights: [
       'Pure single-fruit juices & diabetic-safe detox blends starting at ₹89 (300 ml)',
       'Zero water dilution, zero added sugar, never pasteurized',
@@ -785,6 +825,21 @@ export const HOME_FAQS = [
     q: 'Can I order fresh cold-pressed juice online for morning delivery in Kolkata?',
     aText:
       'Yes — order 100% raw cold-pressed orange, pomegranate, watermelon, and detox juices starting at ₹89 per 300 ml bottle at fruitjunction.in/order-fresh-juice-online-kolkata with zero added water or sugar.',
+  },
+];
+
+export const DELIVERY_AREAS_FAQS = [
+  {
+    q: 'What are the morning delivery slots across Kolkata?',
+    a: 'We deliver Monday to Saturday in two morning slots: 6:00–8:00 AM (ideal for early risers and family breakfast) and 8:00–9:00 AM (ideal for office commutes). Sundays are automatically off.',
+  },
+  {
+    q: 'Which pincodes currently qualify for free morning delivery?',
+    a: 'All six serviceable zones — Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala (700034), and Dum Dum (700028) — enjoy free delivery on orders above ₹299 and on every morning subscription pass.',
+  },
+  {
+    q: 'Can I request delivery to a nearby Kolkata pincode not listed here?',
+    a: 'Yes! Message your exact street and pincode on WhatsApp (+91 7890437011). We actively onboard adjacent Kolkata complexes and corporate offices with 10+ daily boxes.',
   },
 ];
 

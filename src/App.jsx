@@ -10,24 +10,25 @@ import InstallPrompt from './components/InstallPrompt';
 import ReloadPrompt from './components/ReloadPrompt';
 import SEO from './components/SEO';
 import HomePage from './pages/HomePage';
+import MenuPage from './pages/MenuPage';
+import PlansPage from './pages/PlansPage';
+import ProductDetailsPage from './pages/ProductDetailsPage';
+import DeliveryAreasPage from './pages/DeliveryAreasPage';
+import CategoryLandingPage from './pages/CategoryLandingPage';
+import LocalityLandingPage from './pages/LocalityLandingPage';
+import WhyFruitJunctionPage from './pages/WhyFruitJunctionPage';
+import BlogIndexPage from './pages/BlogIndexPage';
+import BlogPostPage from './pages/BlogPostPage';
+import SubscriptionCheckoutPage from './pages/SubscriptionCheckoutPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsPage from './pages/TermsPage';
+import RefundPolicyPage from './pages/RefundPolicyPage';
+import NotFoundPage from './pages/NotFoundPage';
 import { CATEGORY_PAGES, LOCALITY_PAGES } from './data/seoPages';
 import { trackPageView } from './utils/analytics';
 import './App.css';
 
-// Lazy-load secondary & heavy routes to shrink the initial landing-page bundle
-const MenuPage = lazy(() => import('./pages/MenuPage'));
-const PlansPage = lazy(() => import('./pages/PlansPage'));
-const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage'));
-const DeliveryAreasPage = lazy(() => import('./pages/DeliveryAreasPage'));
-const CategoryLandingPage = lazy(() => import('./pages/CategoryLandingPage'));
-const LocalityLandingPage = lazy(() => import('./pages/LocalityLandingPage'));
-const WhyFruitJunctionPage = lazy(() => import('./pages/WhyFruitJunctionPage'));
-const BlogIndexPage = lazy(() => import('./pages/BlogIndexPage'));
-const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
-const TermsPage = lazy(() => import('./pages/TermsPage'));
-const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
+// Lazy-load non-indexed auth, cart, checkout & account dashboards to keep public SEO routes instant
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
@@ -35,7 +36,6 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
-const SubscriptionCheckoutPage = lazy(() => import('./pages/SubscriptionCheckoutPage'));
 
 function NoIndexWrapper({ title, path, children }) {
   return (

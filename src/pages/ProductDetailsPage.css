@@ -400,6 +400,108 @@
   cursor: not-allowed;
 }
 
+/* Product Benefits, Prep Specs & FAQs */
+.pdp-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.15rem;
+}
+
+.pdp-info-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 20px;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pdp-info-card h2,
+.pdp-faq-section h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+}
+
+.pdp-benefits-list,
+.pdp-spec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.pdp-benefits-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.pdp-benefits-list svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--leaf-green);
+}
+
+.pdp-spec-list strong {
+  color: var(--ink);
+}
+
+.pdp-info-links {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.pdp-info-links a {
+  color: #9a3412;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pdp-info-links a:hover {
+  text-decoration: underline;
+}
+
+.pdp-zone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.pdp-zone-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.68rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--surface-sunwash);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pdp-zone-chip:hover {
+  border-color: var(--citrus-orange);
+  color: #9a3412;
+}
+
+.pdp-faq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
 /* Related Products */
 .pdp-related {
   border-top: 1px solid var(--border-color);
@@ -473,9 +575,12 @@
 /* Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
   .pdp-desktop-header,
-  .pdp-desktop-actions,
-  .pdp-desktop-footer {
+  .pdp-desktop-actions {
     display: none;
+  }
+
+  .pdp-desktop-footer .footer {
+    padding-bottom: calc(5.5rem + var(--safe-bottom));
   }
 
   .pdp-mobile-header {
@@ -522,7 +627,7 @@
 
   .pdp-main {
     margin-top: 0;
-    padding: 0.9rem 0.9rem calc(92px + var(--safe-bottom));
+    padding: 0.9rem 0.9rem 2rem;
     gap: 1.75rem;
   }
 

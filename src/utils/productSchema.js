@@ -2,8 +2,12 @@
  * Shared Product SEO title, description, and JSON-LD builders used by
  * ProductDetailsPage (React runtime) and scripts/prerender-seo.mjs (build time).
  */
-import { SITE_URL } from '../data/seoPages.js';
-import { getProductPath } from './slug.js';
+import { CATEGORY_PAGES, SITE_URL } from '../data/seoPages.js';
+import { getProductPath, getProductSlug } from './slug.js';
+
+const PRODUCT_SEO_TITLE_OVERRIDES = {
+  'loki-mint-detox-juice-300-ml': 'Lauki (Loki) Mint Detox Juice — ₹99 | Kolkata',
+};
 
 function cleanTrimToWord(text, maxLen) {
   const s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -16,6 +20,10 @@ function cleanTrimToWord(text, maxLen) {
 
 export function buildProductSeoTitle(product) {
   if (!product) return 'Product | Fruit Junction Kolkata';
+  const slug = getProductSlug(product);
+  if (PRODUCT_SEO_TITLE_OVERRIDES[slug]) {
+    return PRODUCT_SEO_TITLE_OVERRIDES[slug];
+  }
   const price = Math.round(Number(product.salePrice ?? product.price ?? 0));
   const priceTag = price > 0 ? ` — ₹${price}` : '';
   const full = `${product.name}${priceTag} | Kolkata`;
@@ -63,6 +71,42 @@ export function getOfferValidityDates() {
   return { validFrom, priceValidUntil };
 }
 
+export function getCategoryLandingForProduct(product) {
+  if (!product?.category) return CATEGORY_PAGES[0];
+  const catLower = String(product.category).toLowerCase();
+  return (
+    CATEGORY_PAGES.find(
+      (c) => !c.isCorporate && c.catalogCategory.toLowerCase() === catLower,
+    ) || CATEGORY_PAGES[0]
+  );
+}
+
+export function buildProductFaqs(product) {
+  if (!product) return [];
+  const price = Math.round(Number(product.salePrice ?? product.price ?? 0));
+  const isJuiceOrDetox = /juice|drink|smoothie/i.test(product.category || '');
+  const prepLine = product.details?.preparation || 'Hand-prepared fresh before sunrise using triple-ozonated washing';
+  const shelfLine = product.details?.shelfLife || 'Best consumed the same day';
+  const storageLine = product.details?.storage || 'Keep refrigerated between 4°C and 8°C';
+
+  return [
+    {
+      q: `Is ${product.name} prepared fresh with zero added sugar?`,
+      a: `Yes. ${product.name} (₹${price}) is prepared at dawn (${prepLine.toLowerCase()}) with zero added sugar, zero artificial colors, and zero preservatives.`,
+    },
+    {
+      q: `What time does ${product.name} arrive in Kolkata?`,
+      a: `We deliver Monday to Saturday between 6:00–8:00 AM and 8:00–9:00 AM across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala (700034), and Dum Dum (700028). Delivery is free above ₹299 and on all morning subscription plans.`,
+    },
+    {
+      q: isJuiceOrDetox
+        ? `How should I store ${product.name} and can I subscribe daily?`
+        : `How long does ${product.name} stay fresh and can I subscribe daily?`,
+      a: `${shelfLine}. ${storageLine}. You can order single packs anytime or save with our 7-Day Fresh Trial (₹799) and Mon–Sat monthly subscriptions (skip or pause before 8:00 PM IST).`,
+    },
+  ];
+}
+
 export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {}) {
   if (!product) return null;
   const productPath = getProductPath(product);
@@ -70,6 +114,7 @@ export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {
   const absImage = toAbsoluteSiteImage(imageUrl || product.imageUrl, siteUrl);
   const description = buildProductSeoDescription(product);
   const { validFrom, priceValidUntil } = getOfferValidityDates();
+  const faqs = buildProductFaqs(product);
 
   return {
     '@context': 'https://schema.org',
@@ -144,6 +189,18 @@ export function buildProductSchema(product, { siteUrl = SITE_URL, imageUrl } = {
           },
         },
       },
+      ...(faqs.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqs.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }
