@@ -18,7 +18,7 @@ const ProductCategories = () => {
             <div className="bento-copy">
               <span className="bento-badge-yellow">Bestseller</span>
               <h3>Fruit Bowls</h3>
-              <p className="price-num">6 seasonal mixes · From ₹179</p>
+              <p className="price-num">3 fresh mixes · From ₹209</p>
             </div>
             <img
               src="/images/products/creamy_fruit_bowl-sm.webp"
@@ -87,7 +87,7 @@ const ProductCategories = () => {
           >
             <div className="bento-copy">
               <h3>Detox Blends</h3>
-              <p className="price-num">Loki mint, ash gourd &amp; amla · From ₹99</p>
+              <p className="price-num">Lauki mint, amla &amp; carrot-beet · From ₹89</p>
             </div>
             <img
               src="/images/products/green_detox_juice-sm.webp"

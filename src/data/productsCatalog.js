@@ -54,7 +54,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated at 4°C - 8°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/paneer_salad.png',
+    imageUrl: '/images/products/rajma_salad.webp',
     inStock: true,
     onSale: true
   },
@@ -83,7 +83,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated at 4°C - 8°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/paneer_salad.png',
+    imageUrl: '/images/products/vegetable_salad.webp',
     inStock: true,
     onSale: true
   },
@@ -170,7 +170,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated at 4°C - 8°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/fruit_salad_classic.png',
+    imageUrl: '/images/products/exotic_fruit_mix.webp',
     inStock: true,
     onSale: true
   },
@@ -257,7 +257,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated below 6°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/amla_anar_juice.png',
+    imageUrl: '/images/products/loki_mint_juice.webp',
     inStock: true,
     onSale: true
   },
@@ -286,7 +286,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated below 6°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/amla_anar_juice.png',
+    imageUrl: '/images/products/amla_anar_juice.webp',
     inStock: true,
     onSale: true
   },
@@ -315,7 +315,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated below 6°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/orange_juice.png',
+    imageUrl: '/images/products/green_detox_juice.webp',
     inStock: true,
     onSale: true
   },
@@ -344,7 +344,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Keep refrigerated below 6°C',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/pomegranate_juice.png',
+    imageUrl: '/images/products/carrot_beet_juice.webp',
     inStock: true,
     onSale: true
   },
@@ -489,7 +489,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Store in cool dry place or airtight container',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/exotic_fruit_mix.png',
+    imageUrl: '/images/products/dry_fruits_bowl.webp',
     inStock: true,
     onSale: true
   },
@@ -518,7 +518,7 @@ export const PRODUCTS_CATALOG = [
       storage: 'Store in cool, dry place',
       delivery: 'Delivered chilled 6–9 AM across Kolkata'
     },
-    imageUrl: '/images/products/exotic_fruit_mix.png',
+    imageUrl: '/images/products/seven_seeds_blend.webp',
     inStock: true,
     onSale: true
   }

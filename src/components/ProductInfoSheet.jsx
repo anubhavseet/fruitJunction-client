@@ -1,12 +1,13 @@
 import { ShoppingBag, ArrowRight, Sparkles, Check } from 'lucide-react';
 import BottomSheet from './BottomSheet';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
+import { getProductImageAlt } from '../utils/productMeta';
 
 export default function ProductInfoSheet({ product, onClose, onAddToCart, onViewDetails }) {
   if (!product) return null;
 
   const rawImg = product.imageUrl || product.image;
-  const imgSrc = resolveProductImage(rawImg);
+  const imgSrc = resolveProductImage(rawImg, product);
   const price = product.salePrice ?? product.price;
   const hasDiscount = product.salePrice && product.salePrice < product.price;
 
@@ -47,7 +48,7 @@ export default function ProductInfoSheet({ product, onClose, onAddToCart, onView
           {imgSrc ? (
             <img
               src={imgSrc}
-              alt={product.name}
+              alt={getProductImageAlt(product)}
               onError={(e) => handleProductImageError(e, rawImg)}
             />
           ) : (

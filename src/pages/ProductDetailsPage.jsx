@@ -5,6 +5,7 @@ import { GET_PRODUCT, GET_PRODUCTS } from '../lib/graphql/queries';
 import { useCart } from '../context/CartContext';
 import { PRODUCTS_CATALOG } from '../data/productsCatalog';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
+import { getProductImageAlt } from '../utils/productMeta';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
@@ -18,6 +19,7 @@ import {
   buildProductSeoDescription,
   buildProductSeoTitle,
   getCategoryLandingForProduct,
+  getProductEditorialInsights,
 } from '../utils/productSchema';
 import { toast } from 'sonner';
 import {
@@ -123,7 +125,7 @@ export default function ProductDetailsPage() {
   const savings = hasDiscount ? product.price - product.salePrice : 0;
   const weeklyPerUnit = Math.round(effectivePrice * 0.9);
   const monthlyPerUnit = Math.round(effectivePrice * 0.8);
-  const imgSrc = product ? resolveProductImage(product.imageUrl) : '';
+  const imgSrc = product ? resolveProductImage(product.imageUrl, product) : '';
 
   const ingredients =
     product && Array.isArray(product.ingredients) && product.ingredients.length > 0
@@ -155,6 +157,10 @@ export default function ProductDetailsPage() {
   );
   const productFaqs = useMemo(
     () => buildProductFaqs(product),
+    [product],
+  );
+  const editorialInsights = useMemo(
+    () => getProductEditorialInsights(product),
     [product],
   );
 
@@ -249,7 +255,7 @@ export default function ProductDetailsPage() {
             {imgSrc ? (
               <img
                 src={imgSrc}
-                alt={product.name}
+                alt={getProductImageAlt(product)}
                 className="pdp-image"
                 width="520"
                 height="520"
@@ -386,6 +392,19 @@ export default function ProductDetailsPage() {
         </div>
 
         <section className="pdp-info-grid" aria-label="Product nutrition, preparation and Kolkata delivery details">
+          {editorialInsights && (
+            <article className="pdp-info-card">
+              <h2>{editorialInsights.bestForTitle}</h2>
+              <p style={{ margin: '0 0 0.75rem', fontSize: '0.92rem', lineHeight: 1.55, color: 'var(--ink-secondary)' }}>
+                {editorialInsights.bestForCopy}
+              </p>
+              <p className="pdp-info-links" style={{ margin: 0 }}>
+                {editorialInsights.pairingCopy}{' '}
+                <Link to={editorialInsights.pairingPath}>{editorialInsights.pairingLabel} →</Link>
+              </p>
+            </article>
+          )}
+
           {Array.isArray(product.keyBenefits) && product.keyBenefits.length > 0 && (
             <article className="pdp-info-card">
               <h2>Key Nutrition &amp; Health Benefits</h2>
@@ -447,7 +466,7 @@ export default function ProductDetailsPage() {
             <h2>You might also like</h2>
             <div className="pdp-related-grid">
               {relatedProducts.map((item) => {
-                const relImg = resolveProductImage(item.imageUrl);
+                const relImg = resolveProductImage(item.imageUrl, item);
                 return (
                   <Link
                     key={item.id}
@@ -458,7 +477,7 @@ export default function ProductDetailsPage() {
                       {relImg ? (
                         <img
                           src={relImg}
-                          alt={item.name}
+                          alt={getProductImageAlt(item)}
                           loading="lazy"
                           onError={(e) => handleProductImageError(e, item.imageUrl)}
                         />

@@ -8,9 +8,9 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import ProductInfoSheet from '../components/ProductInfoSheet';
 import SEO from '../components/SEO';
-import { CORE_PAGES, SITE_URL } from '../data/seoPages';
+import { CORE_PAGES, CATEGORY_PAGES, LOCALITY_PAGES, SITE_URL } from '../data/seoPages';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
-import { getDietaryBadge, getShortSpec } from '../utils/productMeta';
+import { getDietaryBadge, getProductImageAlt, getShortSpec } from '../utils/productMeta';
 import { getProductPath } from '../utils/slug';
 import {
   Search,
@@ -303,7 +303,7 @@ export default function MenuPage() {
             {currentProducts.map((prod) => {
               const effectivePrice = prod.salePrice ?? prod.price;
               const hasDiscount = prod.salePrice && prod.salePrice < prod.price;
-              const imgSrc = resolveProductImage(prod.imageUrl);
+              const imgSrc = resolveProductImage(prod.imageUrl, prod);
               const badge = getDietaryBadge(prod);
               const spec = getShortSpec(prod);
               const cartEntry = getCartEntry(prod.id);
@@ -316,7 +316,7 @@ export default function MenuPage() {
                       {imgSrc ? (
                         <img
                           src={imgSrc}
-                          alt={prod.name}
+                          alt={getProductImageAlt(prod)}
                           width="240"
                           height="240"
                           loading="lazy"
@@ -427,6 +427,40 @@ export default function MenuPage() {
             </button>
           </div>
         )}
+
+        <section
+          aria-label="Explore Fruit Junction Kolkata categories and delivery areas"
+          style={{
+            marginTop: '2rem',
+            padding: '1.25rem 1.4rem',
+            background: '#fff',
+            borderRadius: '18px',
+            border: '1px solid var(--border-color)',
+          }}
+        >
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', margin: '0 0 0.45rem', color: 'var(--ink)' }}>
+            Order by Category &amp; Kolkata Morning Zone
+          </h2>
+          <p style={{ margin: '0 0 0.85rem', fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+            Prepared at 4:30 AM with zero added sugar and delivered 6:00–9:00 AM Mon–Sat. Free delivery above ₹299 and on all{' '}
+            <Link to="/plans" style={{ color: 'var(--citrus-orange)', fontWeight: 700 }}>morning subscription plans (from ₹799)</Link>.
+          </p>
+          <div className="seo-chip-row">
+            {CATEGORY_PAGES.map((cat) => (
+              <Link key={cat.slug} to={cat.path} className="seo-chip">
+                {cat.name}
+              </Link>
+            ))}
+            <Link to="/delivery-areas" className="seo-chip">
+              All Kolkata delivery zones
+            </Link>
+            {LOCALITY_PAGES.map((loc) => (
+              <Link key={loc.slug} to={loc.path} className="seo-chip">
+                {loc.name} ({loc.pincode})
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
 
       <ProductInfoSheet

@@ -7,7 +7,7 @@ import { GET_PRODUCTS } from '../lib/graphql/queries';
 import { Plus, Minus } from 'lucide-react';
 import ProductInfoSheet from './ProductInfoSheet';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
-import { getDietaryBadge } from '../utils/productMeta';
+import { getDietaryBadge, getProductImageAlt } from '../utils/productMeta';
 import { getProductPath } from '../utils/slug';
 
 const Products = () => {
@@ -42,7 +42,7 @@ const Products = () => {
     const hasDiscount = product.salePrice && product.salePrice < product.price;
     const effectivePrice = product.salePrice ?? product.price;
     const rawImg = product.imageUrl || product.image;
-    const imgSrc = resolveProductImage(rawImg);
+    const imgSrc = resolveProductImage(rawImg, product);
     const badge = getDietaryBadge(product);
     const cartEntry = getCartEntry(product.id);
     const inCartQty = cartEntry?.quantity || 0;
@@ -57,7 +57,7 @@ const Products = () => {
             {imgSrc ? (
               <img
                 src={imgSrc}
-                alt={product.name}
+                alt={getProductImageAlt(product)}
                 width="240"
                 height="240"
                 loading="lazy"

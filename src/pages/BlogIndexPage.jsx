@@ -7,7 +7,7 @@ import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import { GET_BLOG_POSTS } from '../lib/graphql/queries';
 import { BLOG_META, BLOG_POSTS } from '../data/blogPosts';
-import { normalizeBlogPost } from '../utils/blogContent';
+import { mergeBlogPosts, normalizeBlogPost } from '../utils/blogContent';
 import { CATEGORY_PAGES, LOCALITY_PAGES, SITE_URL } from '../data/seoPages';
 import './InfoPages.css';
 
@@ -25,9 +25,9 @@ export default function BlogIndexPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const { data } = useQuery(GET_BLOG_POSTS, { fetchPolicy: 'cache-and-network' });
 
-  // Use live published posts from GraphQL when available; fall back gracefully to local seed data
+  // Merge live published posts from GraphQL with local seed articles so new guides always surface
   const posts = useMemo(() => {
-    const raw = data?.blogPosts?.length ? data.blogPosts : BLOG_POSTS;
+    const raw = mergeBlogPosts(data?.blogPosts, BLOG_POSTS);
     return raw.map(normalizeBlogPost).filter(Boolean);
   }, [data]);
 

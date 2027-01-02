@@ -5,7 +5,7 @@ import { ArrowRight, Clock } from 'lucide-react';
 import { GET_BLOG_POSTS, GET_PRODUCTS } from '../lib/graphql/queries';
 import { PRODUCTS_CATALOG } from '../data/productsCatalog';
 import { BLOG_META, BLOG_POSTS } from '../data/blogPosts';
-import { normalizeBlogPost } from '../utils/blogContent';
+import { mergeBlogPosts, normalizeBlogPost } from '../utils/blogContent';
 import { getProductPath } from '../utils/slug';
 
 export default function HomeDiscovery() {
@@ -18,7 +18,7 @@ export default function HomeDiscovery() {
   }, [productsData]);
 
   const blogPosts = useMemo(() => {
-    const raw = blogData?.blogPosts?.length ? blogData.blogPosts : BLOG_POSTS;
+    const raw = mergeBlogPosts(blogData?.blogPosts, BLOG_POSTS);
     return raw.map(normalizeBlogPost).filter(Boolean);
   }, [blogData]);
 

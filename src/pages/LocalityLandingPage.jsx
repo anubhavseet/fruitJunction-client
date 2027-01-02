@@ -10,6 +10,7 @@ import { PRODUCTS_CATALOG } from '../data/productsCatalog';
 import { CATEGORY_PAGES, LOCALITY_PAGES, SITE_URL, WHATSAPP_URL } from '../data/seoPages';
 import { useCart } from '../context/CartContext';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
+import { getProductImageAlt } from '../utils/productMeta';
 import { getProductPath } from '../utils/slug';
 import './InfoPages.css';
 
@@ -152,7 +153,7 @@ export default function LocalityLandingPage({ locality }) {
           <div className="seo-product-grid">
             {popularProducts.map((prod) => {
               const effectivePrice = prod.salePrice ?? prod.price;
-              const imgSrc = resolveProductImage(prod.imageUrl);
+              const imgSrc = resolveProductImage(prod.imageUrl, prod);
               return (
                 <article key={prod.id} className="seo-product-card">
                   <Link to={getProductPath(prod)} className="seo-product-link">
@@ -160,7 +161,7 @@ export default function LocalityLandingPage({ locality }) {
                       {imgSrc ? (
                         <img
                           src={imgSrc}
-                          alt={`${prod.name} delivered in ${locality.name}, Kolkata`}
+                          alt={getProductImageAlt(prod, `${locality.name}, Kolkata`)}
                           width="240"
                           height="240"
                           loading="lazy"

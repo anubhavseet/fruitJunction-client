@@ -12,6 +12,7 @@ import {
 } from '../src/data/seoPages.js';
 import { getProductPath } from '../src/utils/slug.js';
 import { BLOG_META, BLOG_POSTS } from '../src/data/blogPosts.js';
+import { mergeBlogPosts } from '../src/utils/blogContent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_SITEMAP = path.resolve(__dirname, '../public/sitemap.xml');
@@ -55,10 +56,14 @@ async function fetchBlogPosts() {
     const json = await res.json();
     const items = json?.data?.blogPosts;
     if (Array.isArray(items) && items.length > 0) {
-      return items.map((p) => ({
-        path: `/blog/${p.slug}`,
-        publishedAt: p.publishedAt || p.updatedAt,
-      }));
+      return mergeBlogPosts(
+        items.map((p) => ({
+          slug: p.slug,
+          path: `/blog/${p.slug}`,
+          publishedAt: p.publishedAt || p.updatedAt,
+        })),
+        BLOG_POSTS,
+      );
     }
   } catch (err) {
     console.warn(`[sitemap] Using local BLOG_POSTS fallback (${err.message})`);

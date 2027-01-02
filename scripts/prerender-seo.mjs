@@ -23,10 +23,13 @@ import {
   buildProductSeoTitle,
   getCategoryLandingForProduct,
   getOfferValidityDates,
+  getProductEditorialInsights,
   toAbsoluteSiteImage,
 } from '../src/utils/productSchema.js';
+import { resolveProductImage } from '../src/utils/imageUrl.js';
+import { getProductImageAlt } from '../src/utils/productMeta.js';
 import { BLOG_META, BLOG_POSTS } from '../src/data/blogPosts.js';
-import { getBlogSeoTitle, normalizeBlogPost } from '../src/utils/blogContent.js';
+import { getBlogSeoTitle, mergeBlogPosts, normalizeBlogPost } from '../src/utils/blogContent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -41,13 +44,13 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
-function toRelWebp(img) {
-  if (!img) return '/images/og-cover.jpg';
-  return img.startsWith('/images/products/') ? img.replace(/\.png$/i, '.webp') : img;
+function toRelWebp(img, product = null) {
+  const resolved = resolveProductImage(img, product);
+  return resolved || '/images/og-cover.jpg';
 }
 
-function toAbsImage(img) {
-  return toAbsoluteSiteImage(img, SITE_URL);
+function toAbsImage(img, product = null) {
+  return toAbsoluteSiteImage(img, SITE_URL, product);
 }
 
 async function fetchProducts() {
@@ -95,7 +98,7 @@ async function fetchBlogPosts() {
     const json = await res.json();
     const items = json?.data?.blogPosts;
     if (Array.isArray(items) && items.length > 0) {
-      return items.map(normalizeBlogPost).filter(Boolean);
+      return mergeBlogPosts(items, BLOG_POSTS).map(normalizeBlogPost).filter(Boolean);
     }
   } catch (err) {
     console.warn(`[prerender] Using local BLOG_POSTS fallback (${err.message})`);
@@ -184,7 +187,7 @@ function navShell(h1, lead, contentHtml = '', heroImage = null) {
   const catLinks = CATEGORY_PAGES.map((c) => `<li><a href="${c.path}">${escapeHtml(c.name)}</a></li>`).join('');
   const locLinks = LOCALITY_PAGES.map((l) => `<li><a href="${l.path}">${escapeHtml(l.name)} (${l.pincode})</a></li>`).join('');
   const imgHtml = heroImage?.src
-    ? `<figure style="margin:1rem 0"><img src="${escapeHtml(toRelWebp(heroImage.src))}" alt="${escapeHtml(heroImage.alt || h1)}" width="${heroImage.width || 420}" height="${heroImage.height || 420}" loading="eager" /></figure>`
+    ? `<figure style="margin:1rem 0"><img src="${escapeHtml(toRelWebp(heroImage.src, heroImage.product))}" alt="${escapeHtml(heroImage.alt || h1)}" width="${heroImage.width || 420}" height="${heroImage.height || 420}" loading="eager" /></figure>`
     : '';
   return `<main style="max-width:960px;margin:0 auto;padding:2rem 1.25rem;font-family:system-ui,sans-serif;color:#1f1612">
     <header><a href="/"><strong>Fruit Junction</strong></a> · <a href="/menu">Menu</a> · <a href="/plans">Morning Plans</a> · <a href="/blog">Blog</a> · <a href="/delivery-areas">Delivery Areas</a> · <a href="/why-fruit-junction">Why Us</a></header>
@@ -228,14 +231,6 @@ async function main() {
         name: 'Fruit Junction',
         url: `${SITE_URL}/`,
         inLanguage: 'en-IN',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: `${SITE_URL}/menu?q={search_term_string}`,
-          },
-          'query-input': 'required name=search_term_string',
-        },
       },
       {
         '@type': 'FAQPage',
@@ -310,7 +305,8 @@ async function main() {
         };
     let extra = '';
     if (page.path === '/menu') {
-      extra = `<ul>${products.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> (${escapeHtml(p.category)}) — ₹${p.salePrice ?? p.price}. ${escapeHtml(p.description || '')}</li>`).join('')}</ul>`;
+      extra = `<section><h2>All Fresh Bowls, Salads &amp; Cold-Pressed Juices</h2><ul>${products.map((p) => `<li><a href="${getProductPath(p)}">${escapeHtml(p.name)}</a> (${escapeHtml(p.category)}) — ₹${p.salePrice ?? p.price}. ${escapeHtml(p.description || '')}</li>`).join('')}</ul></section>
+      <section><h2>Order by Category &amp; Kolkata Morning Zone</h2><p>Free delivery above ₹299 and on all <a href="/plans">morning subscription plans (from ₹799)</a>. Browse <a href="/delivery-areas">all 6 Kolkata delivery zones</a>.</p></section>`;
     } else if (page.path === '/plans') {
       schema = {
         '@context': 'https://schema.org',
@@ -652,9 +648,14 @@ async function main() {
   for (const prod of products) {
     const productPath = getProductPath(prod);
     const price = Number(prod.salePrice ?? prod.price ?? 0);
+    const resolvedImg = toRelWebp(prod.imageUrl, prod);
     const seoTitle = buildProductSeoTitle(prod);
     const desc = buildProductSeoDescription(prod);
-    const schema = buildProductSchema(prod, { siteUrl: SITE_URL, imageUrl: prod.imageUrl });
+    const schema = buildProductSchema(prod, { siteUrl: SITE_URL, imageUrl: resolvedImg });
+    const editorialInsights = getProductEditorialInsights(prod);
+    const editorialHtml = editorialInsights
+      ? `<section><h2>${escapeHtml(editorialInsights.bestForTitle)}</h2><p>${escapeHtml(editorialInsights.bestForCopy)}</p><p>${escapeHtml(editorialInsights.pairingCopy)} <a href="${escapeHtml(editorialInsights.pairingPath)}">${escapeHtml(editorialInsights.pairingLabel)}</a>.</p></section>`
+      : '';
     const ingredientsHtml = Array.isArray(prod.ingredients) && prod.ingredients.length
       ? `<section><h2>Fresh Ingredients</h2><ul>${prod.ingredients.map((ing) => `<li>${escapeHtml(ing)}</li>`).join('')}</ul></section>`
       : '';
@@ -687,6 +688,7 @@ async function main() {
       `${prod.name} — ₹${price}`,
       prod.detailedDescription || prod.description || desc,
       `<p><strong>Category:</strong> <a href="${categoryLanding.path}">${escapeHtml(prod.category)}</a> · Hand-prepared fresh at 4:30 AM and delivered 6–9 AM across Kolkata with zero added sugar or preservatives.</p>
+      ${editorialHtml}
       ${ingredientsHtml}
       ${benefitsHtml}
       ${detailsList}
@@ -696,8 +698,9 @@ async function main() {
       ${faqSectionHtml}
       ${relatedHtml}`,
       {
-        src: prod.imageUrl || '/images/products/tropical_fruit_bowl.webp',
-        alt: `${prod.name} — Fruit Junction Kolkata`,
+        src: resolvedImg,
+        product: prod,
+        alt: getProductImageAlt(prod),
         width: 480,
         height: 480,
       },
@@ -706,7 +709,7 @@ async function main() {
       title: seoTitle,
       description: desc,
       canonicalPath: productPath,
-      image: prod.imageUrl,
+      image: resolvedImg,
       ogType: 'product',
       schema,
       bodyHtml: body,

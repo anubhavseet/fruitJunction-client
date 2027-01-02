@@ -34,6 +34,28 @@ export function getShortSpec(product) {
   return catShort ? `${qty} · ${catShort}` : qty;
 }
 
+export function getProductImageAlt(product, zoneName = 'Kolkata') {
+  if (!product) {
+    return `Fresh cut fruit bowl, protein salad and cold-pressed juice delivered in ${zoneName}`;
+  }
+  const qty =
+    product?.quantity ||
+    product?.details?.quantity ||
+    (/juice|drink|smoothie/i.test(product?.category || '') ? '300 ml' : '250g');
+  const cat = String(product?.category || '').toLowerCase();
+
+  if (cat.includes('fruit bowl')) {
+    return `${product.name} (${qty}) — fresh cut mixed fruit bowl delivered 6–9 AM in ${zoneName}`;
+  }
+  if (cat.includes('salad') || cat.includes('sprout')) {
+    return `${product.name} (${qty}) — fresh high-protein vegetarian salad delivered in ${zoneName}`;
+  }
+  if (cat.includes('detox') || cat.includes('juice')) {
+    return `${product.name} (${qty}) — 100% raw cold-pressed juice with zero added sugar in ${zoneName}`;
+  }
+  return `${product.name} (${qty}) — fresh morning delivery in ${zoneName}`;
+}
+
 export const KOLKATA_ZONES = [
   { label: 'Salt Lake', pincode: '700091' },
   { label: 'New Town', pincode: '700156' },

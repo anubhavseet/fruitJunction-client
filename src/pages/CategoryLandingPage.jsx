@@ -10,7 +10,7 @@ import { PRODUCTS_CATALOG } from '../data/productsCatalog';
 import { CATEGORY_PAGES, LOCALITY_PAGES, SITE_URL, WHATSAPP_URL } from '../data/seoPages';
 import { useCart } from '../context/CartContext';
 import { resolveProductImage, handleProductImageError } from '../utils/imageUrl';
-import { getDietaryBadge, getShortSpec } from '../utils/productMeta';
+import { getDietaryBadge, getProductImageAlt, getShortSpec } from '../utils/productMeta';
 import { getProductPath } from '../utils/slug';
 import './InfoPages.css';
 
@@ -147,7 +147,7 @@ export default function CategoryLandingPage({ page }) {
               {products.map((prod) => {
                 const effectivePrice = prod.salePrice ?? prod.price;
                 const hasDiscount = prod.salePrice && prod.salePrice < prod.price;
-                const imgSrc = resolveProductImage(prod.imageUrl);
+                const imgSrc = resolveProductImage(prod.imageUrl, prod);
                 const badge = getDietaryBadge(prod);
                 return (
                   <article key={prod.id} className="seo-product-card">
@@ -156,7 +156,7 @@ export default function CategoryLandingPage({ page }) {
                         {imgSrc ? (
                           <img
                             src={imgSrc}
-                            alt={`${prod.name} delivered in Kolkata`}
+                            alt={getProductImageAlt(prod)}
                             width="240"
                             height="240"
                             loading="lazy"

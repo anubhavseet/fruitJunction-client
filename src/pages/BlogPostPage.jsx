@@ -8,7 +8,7 @@ import SEO from '../components/SEO';
 import NotFoundPage from './NotFoundPage';
 import { GET_BLOG_POST, GET_BLOG_POSTS } from '../lib/graphql/queries';
 import { BLOG_META, BLOG_POSTS, getBlogPostBySlug } from '../data/blogPosts';
-import { getBlogSeoTitle, normalizeBlogPost } from '../utils/blogContent';
+import { getBlogSeoTitle, mergeBlogPosts, normalizeBlogPost } from '../utils/blogContent';
 import {
   CATEGORY_PAGES,
   LOCALITY_PAGES,
@@ -62,7 +62,7 @@ export default function BlogPostPage() {
 
   const relatedPosts = useMemo(() => {
     if (!post) return [];
-    const pool = (listData?.blogPosts?.length ? listData.blogPosts : BLOG_POSTS)
+    const pool = mergeBlogPosts(listData?.blogPosts, BLOG_POSTS)
       .map(normalizeBlogPost)
       .filter(Boolean);
     return pool.filter((p) => p.slug !== post.slug).slice(0, 3);

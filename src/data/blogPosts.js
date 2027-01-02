@@ -535,6 +535,212 @@ export const BLOG_POSTS = [
       },
     ],
   },
+  {
+    slug: 'lauki-bottle-gourd-vegetable-juice-delivery-kolkata',
+    path: '/blog/lauki-bottle-gourd-vegetable-juice-delivery-kolkata',
+    title: 'Fresh Lauki & Vegetable Juice Delivery in Kolkata: Benefits, Safety & Prices (₹89+)',
+    metaDescription:
+      'Order raw cold-pressed bottle gourd (lauki) mint, carrot-beet-ginger & cucumber vegetable juices in Kolkata from ₹89. Zero water or sugar, 6–9 AM delivery.',
+    excerpt:
+      'Searching for fresh lauki juice or raw vegetable juices near you in Kolkata? Learn how dawn cold-pressing, bitterness checks, and zero-sugar blends keep mornings safe and light.',
+    category: 'Detox & Wellness',
+    publishedAt: '2027-01-02',
+    readTime: '5 min read',
+    coverImage: '/images/products/loki_mint_juice.webp',
+    coverAlt: 'Fresh cold-pressed Lauki (bottle gourd) mint detox juice 300 ml in Kolkata',
+    relatedCategories: ['/detox-drinks-kolkata', '/order-fresh-juice-online-kolkata', '/plans'],
+    relatedLocalities: ['/delivery/salt-lake', '/delivery/ballygunge', '/delivery/behala'],
+    sections: [
+      {
+        heading: 'Why Kolkata mornings turn to fresh bottle gourd (lauki) and vegetable juices',
+        paragraphs: [
+          'Between humid mornings, late dinners, and hurried office commutes, heavy sugary fruit concentrates often leave people feeling bloated rather than refreshed. Raw bottle gourd (lauki), tender cucumber, farm carrots, ruby beetroot, and wild amla offer hydration, natural electrolytes, and gentle digestive relief with minimal calories.',
+          'At Fruit Junction, our Loki Mint Detox Juice (300 ml · ₹99), Lemon Mint Green Cooler (300 ml · ₹89), Carrot Beet Ginger Detox (300 ml · ₹119), and Amla Anar Detox Juice (300 ml · ₹129) are cold-pressed raw before sunrise with zero added sugar, zero water dilution, and zero preservatives.',
+        ],
+      },
+      {
+        heading: 'Quality and safety checks for raw lauki juice',
+        paragraphs: [
+          'Drinking fresh bottle gourd juice safely starts with careful produce selection: bitter lauki must never be pressed. Every morning batch in our Salt Lake kitchen is hand-inspected, triple-ozonated washed, and pressed fresh before dawn rather than stored overnight in bulk vats.',
+        ],
+        bullets: [
+          'Loki Mint Detox Juice (300 ml — ₹99): Tender bottle gourd (lauki), fresh garden peppermint, ginger root, yellow lemon, and pink Himalayan salt.',
+          'Lemon Mint Green Cooler (300 ml — ₹89): Field cucumber, fresh mint, lemon juice, Himalayan pink salt, and tender coconut splash.',
+          'Carrot Beet Ginger Detox (300 ml — ₹119): Sweet red carrots, deep ruby beetroot, spicy ginger root, and lemon juice for stamina.',
+          'Amla Anar Detox Juice (300 ml — ₹129): Wild Indian gooseberry (amla) paired with ruby pomegranate arils and ginger.',
+        ],
+        callout: {
+          title: 'Zero sugar, diabetic-friendly vegetable blends',
+          text: 'Our Loki Mint, Lemon Mint Green Cooler, and Amla Anar blends contain no added sugar or fruit-juice fillers. If you manage blood sugar or kidney conditions, consult your doctor on daily portion timing.',
+        },
+      },
+      {
+        heading: 'Best time to drink vegetable juices & how Kolkata delivery works',
+        paragraphs: [
+          'Most regulars take their chilled 300 ml vegetable juice 20–30 minutes before breakfast on an empty stomach, keeping bottles refrigerated below 6°C and finishing them the same day.',
+          'Orders above ₹299 qualify for free delivery across Salt Lake (700091), New Town (700156), Park Street (700016), Ballygunge (700019), Behala (700034), and Dum Dum (700028) between 6:00 AM and 9:00 AM (Mon–Sat).',
+        ],
+      },
+    ],
+    cta: {
+      heading: 'Order fresh lauki & vegetable juices for tomorrow morning',
+      text: 'Cold-pressed raw before dawn starting at ₹89 per 300 ml bottle, or save 20% with a Mon–Sat morning subscription.',
+      primaryLabel: 'Explore Detox Drinks',
+      primaryTo: '/detox-drinks-kolkata',
+      secondaryLabel: 'Order Fresh Juice Online',
+      secondaryTo: '/order-fresh-juice-online-kolkata',
+    },
+    faqs: [
+      {
+        q: 'Where can I order fresh lauki (bottle gourd) juice near me in Kolkata?',
+        a: 'Order Loki Mint Detox Juice (300 ml · ₹99) online at fruitjunction.in/detox-drinks-kolkata for chilled 6:00–9:00 AM doorstep delivery across Salt Lake, New Town, Park Street, Ballygunge, Behala, and Dum Dum.',
+      },
+      {
+        q: 'Do you add water, ice, or sugar to your vegetable juices?',
+        a: 'No. Every bottle is 100% raw cold-pressed vegetable and herb extract with zero added water, ice, refined sugar, or preservatives.',
+      },
+      {
+        q: 'Which vegetable juice is best for morning acidity and hydration?',
+        a: 'Loki Mint Detox Juice (₹99) helps soothe morning acidity, while Lemon Mint Green Cooler (₹89) and Carrot Beet Ginger Detox (₹119) support daytime hydration and pre-workout stamina.',
+      },
+    ],
+  },
+  {
+    slug: 'fruit-bowl-menu-prices-calories-kolkata',
+    path: '/blog/fruit-bowl-menu-prices-calories-kolkata',
+    title: 'Fruit Bowl Menu & Prices in Kolkata: Exotic, Tropical & Creamy Bowls (300g–350g)',
+    metaDescription:
+      'Compare the complete Fruit Junction Kolkata fruit bowl menu: Exotic Dragonfruit & Blueberry (₹219), Tropical Mango (₹209), Creamy Yogurt Deluxe (₹249) & 7-day trial.',
+    excerpt:
+      'Looking at fruit bowl menu options and prices near you in Kolkata? Here is every cut-fruit bowl weight, ingredient list, price, and subscription rate side by side.',
+    category: 'Fruit Bowls',
+    publishedAt: '2027-01-02',
+    readTime: '5 min read',
+    coverImage: '/images/products/exotic_fruit_mix.webp',
+    coverAlt: 'Exotic cut fruit bowl with dragon fruit, kiwi, and berries on Fruit Junction Kolkata menu',
+    relatedCategories: ['/fruit-bowls-kolkata', '/mixed-fruit-box-kolkata', '/fruit-salad-delivery-kolkata'],
+    relatedLocalities: ['/delivery/salt-lake', '/delivery/new-town', '/delivery/park-street'],
+    sections: [
+      {
+        heading: 'Full Kolkata cut-fruit bowl menu & pricing at a glance',
+        paragraphs: [
+          'Every cut-fruit bowl on the Fruit Junction menu is prepared between 4:30 AM and 6:00 AM after a triple-ozonated rinse, sealed in food-grade containers, and delivered chilled between 6:00 AM and 9:00 AM (Mon–Sat).',
+        ],
+        bullets: [
+          'Tropical Mango Fruit Bowl (350g — ₹209, MRP ₹259): Alphonso mango, Queen pineapple, honey papaya, watermelon, mint & roasted chia sprinkles.',
+          'Exotic Fruit Mix Bowl (300g — ₹219, MRP ₹279): Pink dragon fruit, imported blueberries, Zespri green kiwi, red globe grapes, Washington red apple & chia seeds.',
+          'Creamy Fruit Bowl Deluxe (350g — ₹249, MRP ₹299): Washington apples, Alphonso mango, kiwi, pomegranate arils & banana tossed in probiotic Greek yogurt and wildflower honey.',
+          'Nutritious Sprout Salad (250g — ₹169) & Paneer Protein Salads (from ₹189): Savoury add-ons when you want extra protein alongside morning fruit.',
+        ],
+      },
+      {
+        heading: 'Choosing between Tropical, Exotic & Creamy bowls',
+        paragraphs: [
+          'If you prefer light hydration and digestive enzymes (bromelain and papain) first thing in the morning, pick the 350g Tropical Mango Fruit Bowl (₹209). For antioxidant-rich berries, dragon fruit, and crisp imported crunch without yogurt, choose Exotic Fruit Mix Bowl (₹219).',
+          'For a fuller breakfast replacement with gut-friendly probiotics, Creamy Fruit Bowl Deluxe (₹249) pairs cut fruit with light Greek honey-yogurt—never sugary whipped cream or canned syrup.',
+        ],
+        callout: {
+          title: 'Single bowl vs. morning pass savings',
+          text: 'Single orders above ₹299 ship free across 6 Kolkata zones. Switching to the 7-Day Fresh Trial (₹799) or Solo Morning monthly pass (₹1,999 for 26 Mon–Sat drops) brings per-morning cost down to ~₹77–₹114/day with free delivery every morning.',
+        },
+      },
+      {
+        heading: 'Pairings & morning delivery slots across Kolkata',
+        paragraphs: [
+          'Select either 6:00–8:00 AM (early risers and school/gym mornings) or 8:00–9:00 AM (office desk arrivals) across Salt Lake, New Town, Park Street, Ballygunge, Behala, and Dum Dum. Travelling tomorrow? Skip or pause before 8:00 PM IST for automatic day rollover.',
+        ],
+      },
+    ],
+    cta: {
+      heading: 'Pick your morning fruit bowl from our menu',
+      text: 'Order single 300g–350g cut-fruit bowls from ₹209 or start a zero-commitment 7-Day Fresh Trial (₹799).',
+      primaryLabel: 'Browse Fruit Bowls',
+      primaryTo: '/fruit-bowls-kolkata',
+      secondaryLabel: 'Open Full Menu',
+      secondaryTo: '/menu',
+    },
+    faqs: [
+      {
+        q: 'What is the starting price on the Fruit Junction fruit bowl menu?',
+        a: 'Fresh cut-fruit bowls start at ₹209 for the 350g Tropical Mango Fruit Bowl, ₹219 for the 300g Exotic Fruit Mix Bowl, and ₹249 for the 350g Creamy Fruit Bowl Deluxe.',
+      },
+      {
+        q: 'Are cut-fruit bowls delivered free across Kolkata?',
+        a: 'Yes — delivery is free on single orders above ₹299 and on every morning subscription plan across Salt Lake, New Town, Park Street, Ballygunge, Behala, and Dum Dum.',
+      },
+      {
+        q: 'How fresh are the fruits in Exotic and Tropical bowls?',
+        a: 'All produce is triple-ozonated washed and hand-cut at 4:30 AM the same morning—never sitting in overnight cold-storage supermarket trays.',
+      },
+    ],
+  },
+  {
+    slug: 'monthly-fruit-box-subscription-kolkata',
+    path: '/blog/monthly-fruit-box-subscription-kolkata',
+    title: 'Monthly Fruit Box Subscription in Kolkata: Seasonal Menu & ₹77/Day Plans',
+    metaDescription:
+      'Compare monthly fruit box subscriptions in Kolkata: 7-Day Trial (₹799), Solo Morning (₹1,999/mo · ~₹77/day), Health Routine (₹3,000/mo) & Family Basket (₹5,499/mo).',
+    excerpt:
+      'Want a reliable fruit-of-the-month morning box in Kolkata? See how prepaid Mon–Sat passes work, what rotates weekly, and how 8 PM pause rollovers save wasted produce.',
+    category: 'Subscriptions',
+    publishedAt: '2027-01-02',
+    readTime: '5 min read',
+    coverImage: '/images/products/seasonal_fruit_mix.webp',
+    coverAlt: 'Seasonal monthly fruit box rotation with apples, oranges, grapes, and pomegranate in Kolkata',
+    relatedCategories: ['/plans', '/mixed-fruit-box-kolkata', '/corporate-fruit-boxes-kolkata'],
+    relatedLocalities: ['/delivery/salt-lake', '/delivery/new-town', '/delivery/ballygunge'],
+    sections: [
+      {
+        heading: 'How a monthly fruit box subscription works in Kolkata',
+        paragraphs: [
+          'Buying a variety of fruits every week means managing five different vendors, washing and peeling every morning, and throwing away bruised leftovers. A prepaid monthly fruit box subscription turns fresh seasonal fruit into a quiet 6:00–9:00 AM doorstep routine six days a week (Mon–Sat, Sundays off).',
+          'Unlike auto-debit memberships, all Fruit Junction passes are one-time Razorpay prepaid plans covering exact delivery days—not calendar days—with automatic rollover whenever you pause before 8:00 PM IST.',
+        ],
+      },
+      {
+        heading: 'Compare all 4 morning fruit box passes',
+        bullets: [
+          '7-Day Fresh Trial (₹799 · ~₹114/day): 7 Mon–Sat mornings rotating Tropical, Exotic & Creamy bowls + fresh juices to test quality first.',
+          'Solo Morning (₹1,999/month · ~₹77/day): 26 Mon–Sat mornings with your choice of daily cut-fruit bowl or 300 ml cold-pressed juice.',
+          'Health Routine (₹3,000/month · ~₹115/day — Most Popular): 26 Mon–Sat dual drops pairing 1 fresh fruit bowl + 1 cold-pressed juice or sprout salad, plus a free insulated doorstep bag in Salt Lake & New Town.',
+          'Family Basket (₹5,499/month · ~₹212/day): 26 generous Mon–Sat deliveries portioned for 3–4 family members combining whole fruits, cut bowls, and juices.',
+        ],
+      },
+      {
+        heading: 'What rotates inside your seasonal monthly fruit box',
+        paragraphs: [
+          'Depending on peak harvest quality, weekly rotations combine crisp Washington red apples, Alphonso mangoes, pink dragon fruit, imported blueberries, Zespri kiwi, ruby pomegranate arils, sweet pineapple, papaya, watermelon, and Nagpur orange or anar cold-pressed bottles.',
+          'Need household customizations like no papaya, diabetic-friendly swaps, or low citrus? Add notes at checkout or message our kitchen on WhatsApp (+91 7890437011) anytime.',
+        ],
+        callout: {
+          title: 'Zero wasted days when travelling',
+          text: 'Skipping a single morning drop or pausing for a week takes seconds from My Subscriptions before 8:00 PM IST—every skipped drop extends your plan end date automatically.',
+        },
+      },
+    ],
+    cta: {
+      heading: 'Start your morning fruit box plan this week',
+      text: 'Test 7 mornings for ₹799 or lock in 26 Mon–Sat drops from ₹1,999/month with free Kolkata delivery.',
+      primaryLabel: 'Compare Morning Plans',
+      primaryTo: '/plans',
+      secondaryLabel: 'Try 7-Day Fresh Trial',
+      secondaryTo: '/subscribe/trial-7-day',
+    },
+    faqs: [
+      {
+        q: 'Which is the cheapest monthly fruit box subscription in Kolkata?',
+        a: 'Our Solo Morning pass is ₹1,999 for 26 Mon–Sat morning deliveries (~₹77/day) with free delivery across all 6 Kolkata zones and zero auto-debit.',
+      },
+      {
+        q: 'Are Sundays counted in the 26-delivery monthly pass?',
+        a: 'No. Every plan counts exact Mon–Sat delivery drops, never calendar days. Sundays and any skipped days before 8:00 PM IST extend your schedule automatically.',
+      },
+      {
+        q: 'Can families customize fruits in the Family Basket plan?',
+        a: 'Yes! Share dietary preferences (e.g., diabetic-safe swaps or specific fruit exclusions) at checkout or on WhatsApp (+91 7890437011).',
+      },
+    ],
+  },
 ];
 
 export const BLOG_CATEGORIES = [

@@ -115,12 +115,28 @@ export function sectionsToMarkdown(sections = []) {
 const SHORT_BLOG_TITLES = {
   'cut-fruit-subscription-vs-quick-commerce-kolkata': 'Cut Fruit Subscription vs Zepto & Blinkit (₹77/day)',
   'high-protein-vegetarian-breakfast-kolkata': 'High-Protein Veg Breakfasts Kolkata (28g · ₹169+)',
-  '7-day-detox-juice-routine-kolkata': '7-Day Detox Juice Plan (₹89+): Lauki, Amla & Beet',
+  '7-day-detox-juice-routine-kolkata': '7-Day Detox Juice Plan Kolkata (₹89+): Lauki & Amla',
   'corporate-office-fruit-boxes-salt-lake-new-town': 'Office Fruit Boxes Salt Lake Sec V & New Town (10+)',
-  'mixed-fruit-box-delivery-kolkata-guide': 'Mixed Fruit Box Kolkata: Prices from ₹209 (6–9 AM)',
+  'mixed-fruit-box-delivery-kolkata-guide': 'Cut Fruits & Mixed Fruit Box Guide: Sizes & Prices',
   'hygienic-fruit-salad-vs-street-fruit-chaat-kolkata': 'Fruit Salad Delivery vs Street Chaat Kolkata (₹169+)',
-  'order-fresh-cold-pressed-juice-online-kolkata': 'Order Fresh Cold-Pressed Juice Kolkata — ₹89+ Raw',
+  'order-fresh-cold-pressed-juice-online-kolkata': 'Raw vs Pasteurized Juice in Kolkata: Buyer Guide',
+  'lauki-bottle-gourd-vegetable-juice-delivery-kolkata': 'Lauki & Vegetable Juice Delivery Kolkata (₹89+ Raw)',
+  'fruit-bowl-menu-prices-calories-kolkata': 'Fruit Bowl Menu & Prices Kolkata: 300g–350g Guide',
+  'monthly-fruit-box-subscription-kolkata': 'Monthly Fruit Box Subscription Kolkata — ₹77/Day',
 };
+
+export function mergeBlogPosts(apiPosts = [], localPosts = []) {
+  const merged = new Map();
+  for (const post of localPosts || []) {
+    if (post?.slug) merged.set(post.slug, post);
+  }
+  for (const post of apiPosts || []) {
+    if (post?.slug) merged.set(post.slug, post);
+  }
+  return Array.from(merged.values()).sort((a, b) =>
+    String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')),
+  );
+}
 
 export function getBlogSeoTitle(post) {
   if (!post) return 'Fruit Junction Blog | Kolkata';
